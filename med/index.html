@@ -87,6 +87,32 @@
     white-space: nowrap;
   }
 
+  /* Alert Ringing Banner */
+  .ring-banner {
+    display: none;
+    background: var(--pending);
+    color: #FFFFFF;
+    border-radius: 18px;
+    padding: 16px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: var(--shadow);
+  }
+  .ring-banner.show { display: flex; }
+  .ring-text { font-size: 16px; font-weight: 700; }
+  .ring-stop {
+    border: none;
+    background: #FFFFFF;
+    color: #1E2420;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
   /* Today Hero Card */
   .hero {
     background: var(--card);
@@ -134,12 +160,10 @@
     gap: 14px;
     background: var(--card-sub);
     color: var(--text);
-    transition: transform 0.14s ease, background 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.14s ease, background 0.2s ease;
     text-align: left;
   }
-  .check-btn:active {
-    transform: scale(0.985);
-  }
+  .check-btn:active { transform: scale(0.985); }
   .check-btn.done {
     background: var(--accent);
     color: #FFFFFF;
@@ -191,6 +215,72 @@
     color: #1B8A5A;
   }
 
+  /* Alarm Settings Card */
+  .alarm-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .alarm-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .alarm-title {
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .alarm-desc {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .alarm-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .time-input {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 8px 10px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--card-sub);
+    color: var(--text);
+  }
+  .btn-pill {
+    border: 1px solid var(--line);
+    background: var(--card-sub);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 9px 13px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-pill.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+  }
+  .alarm-note {
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--card-sub);
+    padding: 9px 12px;
+    border-radius: 12px;
+  }
+
   /* Stats row */
   .stats {
     display: grid;
@@ -234,10 +324,7 @@
     font-size: 16px;
     font-weight: 700;
   }
-  .cal-nav {
-    display: flex;
-    gap: 6px;
-  }
+  .cal-nav { display: flex; gap: 6px; }
   .nav-btn {
     border: 1px solid var(--line);
     background: var(--card-sub);
@@ -280,14 +367,8 @@
     cursor: pointer;
     padding: 0;
   }
-  .day-cell.empty {
-    background: transparent;
-    cursor: default;
-  }
-  .day-cell.future {
-    opacity: 0.38;
-    cursor: default;
-  }
+  .day-cell.empty { background: transparent; cursor: default; }
+  .day-cell.future { opacity: 0.38; cursor: default; }
   .day-cell.today {
     border-color: var(--accent);
     box-shadow: inset 0 0 0 1px var(--accent);
@@ -296,10 +377,7 @@
     background: var(--accent-soft);
     color: var(--accent-ink);
   }
-  .day-mark {
-    font-size: 11px;
-    line-height: 1;
-  }
+  .day-mark { font-size: 11px; line-height: 1; }
   .cal-hint {
     margin-top: 12px;
     font-size: 12px;
@@ -312,11 +390,16 @@
   <main class="wrap">
     <header class="header">
       <div class="title-block">
-        <h1>아침 10시 약 체크</h1>
+        <h1>아침 약 체크</h1>
         <div class="sub">매일 한 번, 복용 후 바로 눌러 기록하세요</div>
       </div>
-      <div class="time-badge">⏰ 10:00</div>
+      <div class="time-badge" id="headerTimeBadge">⏰ 10:00</div>
     </header>
+
+    <div class="ring-banner" id="ringBanner">
+      <div class="ring-text">💊 주인님, 약 드세요!</div>
+      <button type="button" class="ring-stop" id="stopRingBtn">소리 끄기</button>
+    </div>
 
     <section class="hero">
       <div class="hero-top">
@@ -338,6 +421,23 @@
         </div>
         <div class="stamp-circle" id="stampCircle">○</div>
       </button>
+    </section>
+
+    <section class="alarm-card">
+      <div class="alarm-row">
+        <div>
+          <div class="alarm-title">음성 알람 설정</div>
+          <div class="alarm-desc">멘트: "주인님, 약 드세요!"</div>
+        </div>
+        <div class="alarm-controls">
+          <input type="time" class="time-input" id="alarmTimeInput" value="10:00" aria-label="알람 시간" />
+          <button type="button" class="btn-pill" id="testVoiceBtn">🔊 테스트</button>
+          <button type="button" class="btn-pill" id="toggleAlarmBtn">알람 켜기</button>
+        </div>
+      </div>
+      <div class="alarm-note" id="alarmNote">
+        화면이 열려 있는 동안 설정한 시각이 되면 "주인님, 약 드세요!" 음성이 울립니다. (iPhone 정책상 화면이 잠겨 있거나 창을 닫아 두면 웹 소리는 울리지 않아요)
+      </div>
     </section>
 
     <section class="stats">
@@ -374,6 +474,8 @@
 <script>
 (function () {
   const PREFIX = "med_";
+  const ALARM_TIME_KEY = "med_alarm_time";
+  const ALARM_ON_KEY = "med_alarm_enabled";
   const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
 
   function pad(n) { return String(n).padStart(2, "0"); }
@@ -416,10 +518,107 @@
   const calTitle = document.getElementById("calTitle");
   const calDays = document.getElementById("calDays");
 
+  const headerTimeBadge = document.getElementById("headerTimeBadge");
+  const alarmTimeInput = document.getElementById("alarmTimeInput");
+  const toggleAlarmBtn = document.getElementById("toggleAlarmBtn");
+  const testVoiceBtn = document.getElementById("testVoiceBtn");
+  const ringBanner = document.getElementById("ringBanner");
+  const stopRingBtn = document.getElementById("stopRingBtn");
+
   todayDateText.textContent = `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${WEEKDAYS[now.getDay()]})`;
 
+  let lastRangDate = "";
+  let ringTimer = null;
+
+  function speakAlarm() {
+    if ("speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance("주인님, 약 드세요!");
+        u.lang = "ko-KR";
+        u.rate = 0.96;
+        u.pitch = 1.05;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+  }
+
+  function startRinging() {
+    ringBanner.classList.add("show");
+    speakAlarm();
+    let count = 0;
+    if (ringTimer) clearInterval(ringTimer);
+    ringTimer = setInterval(() => {
+      count++;
+      if (count >= 4 || isTaken(dateKey(new Date()))) {
+        stopRinging();
+        return;
+      }
+      speakAlarm();
+    }, 5000);
+  }
+
+  function stopRinging() {
+    ringBanner.classList.remove("show");
+    if (ringTimer) {
+      clearInterval(ringTimer);
+      ringTimer = null;
+    }
+    if ("speechSynthesis" in window) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+  }
+
+  function renderAlarmUI() {
+    const savedTime = localStorage.getItem(ALARM_TIME_KEY) || "10:00";
+    const enabled = localStorage.getItem(ALARM_ON_KEY) === "1";
+    alarmTimeInput.value = savedTime;
+    headerTimeBadge.textContent = (enabled ? "🔔 " : "⏰ ") + savedTime;
+    toggleAlarmBtn.classList.toggle("active", enabled);
+    toggleAlarmBtn.textContent = enabled ? "알람 켜짐" : "알람 켜기";
+  }
+
+  alarmTimeInput.addEventListener("change", () => {
+    const val = alarmTimeInput.value || "10:00";
+    localStorage.setItem(ALARM_TIME_KEY, val);
+    lastRangDate = "";
+    renderAlarmUI();
+  });
+
+  toggleAlarmBtn.addEventListener("click", () => {
+    const next = localStorage.getItem(ALARM_ON_KEY) !== "1";
+    localStorage.setItem(ALARM_ON_KEY, next ? "1" : "0");
+    if (next) {
+      // Unlock speech synthesis on user gesture
+      speakAlarm();
+    } else {
+      stopRinging();
+    }
+    renderAlarmUI();
+  });
+
+  testVoiceBtn.addEventListener("click", () => {
+    speakAlarm();
+  });
+
+  stopRingBtn.addEventListener("click", () => {
+    stopRinging();
+  });
+
+  setInterval(() => {
+    if (localStorage.getItem(ALARM_ON_KEY) !== "1") return;
+    const d = new Date();
+    const curDate = dateKey(d);
+    if (isTaken(curDate)) return;
+    const target = localStorage.getItem(ALARM_TIME_KEY) || "10:00";
+    const curHM = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    if (curHM === target && lastRangDate !== curDate) {
+      lastRangDate = curDate;
+      startRinging();
+    }
+  }, 5000);
+
   function calcStats() {
-    // Streak ending today (or yesterday if today not yet taken)
     let streak = 0;
     const cursor = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     if (!isTaken(dateKey(cursor))) {
@@ -430,13 +629,12 @@
       cursor.setDate(cursor.getDate() - 1);
     }
 
-    // Current month & total
     const ymPrefix = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-`;
     let monthCount = 0;
     let totalCount = 0;
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (k && k.startsWith(PREFIX) && localStorage.getItem(k)) {
+      if (k && k.startsWith(PREFIX) && k !== ALARM_TIME_KEY && k !== ALARM_ON_KEY && localStorage.getItem(k)) {
         totalCount++;
         if (k.slice(PREFIX.length).startsWith(ymPrefix)) {
           monthCount++;
@@ -459,6 +657,7 @@
       btnLabel.textContent = "오늘 약 복용 완료";
       btnSub.textContent = val === "완료" ? "체크됨 · 다시 누르면 취소됩니다" : `${val} 체크됨 · 다시 누르면 취소됩니다`;
       stampCircle.textContent = "✓";
+      stopRinging();
     } else {
       btnLabel.textContent = "오늘 약 먹었어요";
       btnSub.textContent = "터치하면 지금 시각으로 체크됩니다";
@@ -517,6 +716,7 @@
     renderToday();
     calcStats();
     renderCalendar();
+    renderAlarmUI();
   }
 
   todayBtn.addEventListener("click", () => {
