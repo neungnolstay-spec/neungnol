@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="아침 약 체크" />
+<title>아침 10시 약 체크</title>
+<style>
+  :root {
+    --bg: #F6F4EE;
+    --card: #FFFFFF;
+    --card-sub: #EFECE3;
+    --text: #1E2420;
+    --muted: #6E7670;
+    --line: #E2DDD0;
+    --accent: #1B8A5A;
+    --accent-soft: #E5F5EC;
+    --accent-ink: #0F5C3B;
+    --pending: #D97706;
+    --pending-soft: #FEF3C7;
+    --shadow: 0 8px 24px rgba(30, 36, 32, 0.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121614;
+      --card: #1B211E;
+      --card-sub: #242C28;
+      --text: #EEF2EF;
+      --muted: #98A39B;
+      --line: #2B352F;
+      --accent: #34D399;
+      --accent-soft: rgba(52, 211, 153, 0.14);
+      --accent-ink: #A7F3D0;
+      --pending: #FBBF24;
+      --pending-soft: rgba(251, 191, 36, 0.14);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    line-height: 1.45;
+  }
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 20px 16px calc(32px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 2px;
+  }
+  .title-block h1 {
+    margin: 0;
+    font-family: "Jua", "Pretendard", sans-serif;
+    font-size: 24px;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+  .title-block .sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .time-badge {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  /* Today Hero Card */
+  .hero {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 20px 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .today-date {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .status-pill {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--pending-soft);
+    color: var(--pending);
+  }
+  .status-pill.done {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+
+  .check-btn {
+    width: 100%;
+    border: none;
+    border-radius: 18px;
+    padding: 20px 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    background: var(--card-sub);
+    color: var(--text);
+    transition: transform 0.14s ease, background 0.2s ease, box-shadow 0.2s ease;
+    text-align: left;
+  }
+  .check-btn:active {
+    transform: scale(0.985);
+  }
+  .check-btn.done {
+    background: var(--accent);
+    color: #FFFFFF;
+  }
+  .check-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+  .pill-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: var(--card);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .check-btn.done .pill-icon {
+    background: rgba(255,255,255,0.2);
+    box-shadow: none;
+  }
+  .check-label {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .check-sub {
+    font-size: 13px;
+    opacity: 0.78;
+    margin-top: 2px;
+  }
+  .stamp-circle {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 2px dashed var(--muted);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .check-btn.done .stamp-circle {
+    border: none;
+    background: #FFFFFF;
+    color: #1B8A5A;
+  }
+
+  /* Stats row */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .stat-box {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 13px 12px;
+    text-align: center;
+  }
+  .stat-num {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .stat-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Calendar Card */
+  .cal-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 18px 16px;
+    box-shadow: var(--shadow);
+  }
+  .cal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .cal-title {
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .cal-nav {
+    display: flex;
+    gap: 6px;
+  }
+  .nav-btn {
+    border: 1px solid var(--line);
+    background: var(--card-sub);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 6px 11px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+    margin-bottom: 6px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .day-cell {
+    aspect-ratio: 1 / 1;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    background: var(--card-sub);
+    color: var(--text);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    cursor: pointer;
+    padding: 0;
+  }
+  .day-cell.empty {
+    background: transparent;
+    cursor: default;
+  }
+  .day-cell.future {
+    opacity: 0.38;
+    cursor: default;
+  }
+  .day-cell.today {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  .day-cell.taken {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+  .day-mark {
+    font-size: 11px;
+    line-height: 1;
+  }
+  .cal-hint {
+    margin-top: 12px;
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="header">
+      <div class="title-block">
+        <h1>아침 10시 약 체크</h1>
+        <div class="sub">매일 한 번, 복용 후 바로 눌러 기록하세요</div>
+      </div>
+      <div class="time-badge">⏰ 10:00</div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-top">
+        <span class="today-date" id="todayDateText">-</span>
+        <span class="status-pill" id="statusPill">복용 전</span>
+      </div>
+      <button type="button" class="check-btn" id="todayBtn" aria-pressed="false">
+        <div class="check-left">
+          <div class="pill-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+              <path d="M10.5 3.5a4.95 4.95 0 0 1 7 7l-7 7a4.95 4.95 0 1 1-7-7l7-7Z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M7.5 7.5l9 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="check-label" id="btnLabel">오늘 약 먹었어요</div>
+            <div class="check-sub" id="btnSub">터치하면 지금 시각으로 체크됩니다</div>
+          </div>
+        </div>
+        <div class="stamp-circle" id="stampCircle">○</div>
+      </button>
+    </section>
+
+    <section class="stats">
+      <div class="stat-box">
+        <div class="stat-num" id="streakNum">0일</div>
+        <div class="stat-label">연속 복용</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="monthNum">0일</div>
+        <div class="stat-label">이번 달</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="totalNum">0일</div>
+        <div class="stat-label">누적 체크</div>
+      </div>
+    </section>
+
+    <section class="cal-card">
+      <div class="cal-head">
+        <div class="cal-title" id="calTitle">2026년 12월</div>
+        <div class="cal-nav">
+          <button type="button" class="nav-btn" id="prevMonth">이전</button>
+          <button type="button" class="nav-btn" id="nextMonth">다음</button>
+        </div>
+      </div>
+      <div class="weekdays">
+        <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+      </div>
+      <div class="days" id="calDays"></div>
+      <div class="cal-hint">지난 날짜를 누르면 복용 여부를 수정할 수 있어요</div>
+    </section>
+  </main>
+
+<script>
+(function () {
+  const PREFIX = "med_";
+  const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+
+  function pad(n) { return String(n).padStart(2, "0"); }
+  function dateKey(d) {
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+  function nowTimeText() {
+    const n = new Date();
+    return `${pad(n.getHours())}:${pad(n.getMinutes())}`;
+  }
+  function isTaken(key) {
+    return Boolean(localStorage.getItem(PREFIX + key));
+  }
+  function getVal(key) {
+    return localStorage.getItem(PREFIX + key);
+  }
+  function toggleDate(key, useNowTime) {
+    const full = PREFIX + key;
+    if (localStorage.getItem(full)) {
+      localStorage.removeItem(full);
+    } else {
+      localStorage.setItem(full, useNowTime ? nowTimeText() : "완료");
+    }
+  }
+
+  const now = new Date();
+  const todayStr = dateKey(now);
+  let viewYear = now.getFullYear();
+  let viewMonth = now.getMonth();
+
+  const todayDateText = document.getElementById("todayDateText");
+  const statusPill = document.getElementById("statusPill");
+  const todayBtn = document.getElementById("todayBtn");
+  const btnLabel = document.getElementById("btnLabel");
+  const btnSub = document.getElementById("btnSub");
+  const stampCircle = document.getElementById("stampCircle");
+  const streakNum = document.getElementById("streakNum");
+  const monthNum = document.getElementById("monthNum");
+  const totalNum = document.getElementById("totalNum");
+  const calTitle = document.getElementById("calTitle");
+  const calDays = document.getElementById("calDays");
+
+  todayDateText.textContent = `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${WEEKDAYS[now.getDay()]})`;
+
+  function calcStats() {
+    // Streak ending today (or yesterday if today not yet taken)
+    let streak = 0;
+    const cursor = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (!isTaken(dateKey(cursor))) {
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    while (isTaken(dateKey(cursor))) {
+      streak++;
+      cursor.setDate(cursor.getDate() - 1);
+    }
+
+    // Current month & total
+    const ymPrefix = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-`;
+    let monthCount = 0;
+    let totalCount = 0;
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(PREFIX) && localStorage.getItem(k)) {
+        totalCount++;
+        if (k.slice(PREFIX.length).startsWith(ymPrefix)) {
+          monthCount++;
+        }
+      }
+    }
+    streakNum.textContent = `${streak}일`;
+    monthNum.textContent = `${monthCount}일`;
+    totalNum.textContent = `${totalCount}일`;
+  }
+
+  function renderToday() {
+    const val = getVal(todayStr);
+    const done = Boolean(val);
+    todayBtn.classList.toggle("done", done);
+    todayBtn.setAttribute("aria-pressed", done ? "true" : "false");
+    statusPill.classList.toggle("done", done);
+    statusPill.textContent = done ? "복용 완료" : "복용 전";
+    if (done) {
+      btnLabel.textContent = "오늘 약 복용 완료";
+      btnSub.textContent = val === "완료" ? "체크됨 · 다시 누르면 취소됩니다" : `${val} 체크됨 · 다시 누르면 취소됩니다`;
+      stampCircle.textContent = "✓";
+    } else {
+      btnLabel.textContent = "오늘 약 먹었어요";
+      btnSub.textContent = "터치하면 지금 시각으로 체크됩니다";
+      stampCircle.textContent = "○";
+    }
+  }
+
+  function renderCalendar() {
+    calTitle.textContent = `${viewYear}년 ${viewMonth + 1}월`;
+    calDays.innerHTML = "";
+    const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+    const lastDate = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+    for (let i = 0; i < firstDay; i++) {
+      const empty = document.createElement("div");
+      empty.className = "day-cell empty";
+      calDays.appendChild(empty);
+    }
+
+    for (let d = 1; d <= lastDate; d++) {
+      const cellDate = new Date(viewYear, viewMonth, d);
+      const k = dateKey(cellDate);
+      const isFuture = k > todayStr;
+      const taken = isTaken(k);
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "day-cell";
+      if (k === todayStr) btn.classList.add("today");
+      if (taken) btn.classList.add("taken");
+      if (isFuture) {
+        btn.classList.add("future");
+        btn.disabled = true;
+      }
+
+      const numSpan = document.createElement("span");
+      numSpan.textContent = d;
+      const markSpan = document.createElement("span");
+      markSpan.className = "day-mark";
+      markSpan.textContent = taken ? "✓" : "·";
+
+      btn.appendChild(numSpan);
+      btn.appendChild(markSpan);
+
+      if (!isFuture) {
+        btn.addEventListener("click", () => {
+          toggleDate(k, k === todayStr);
+          renderAll();
+        });
+      }
+      calDays.appendChild(btn);
+    }
+  }
+
+  function renderAll() {
+    renderToday();
+    calcStats();
+    renderCalendar();
+  }
+
+  todayBtn.addEventListener("click", () => {
+    toggleDate(todayStr, true);
+    renderAll();
+  });
+
+  document.getElementById("prevMonth").addEventListener("click", () => {
+    viewMonth--;
+    if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+    renderCalendar();
+  });
+  document.getElementById("nextMonth").addEventListener("click", () => {
+    viewMonth++;
+    if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+    renderCalendar();
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
