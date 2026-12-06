@@ -23,6 +23,7 @@
     --accent-ink: #0F5C3B;
     --pending: #D97706;
     --pending-soft: #FEF3C7;
+    --danger: #DC2626;
     --shadow: 0 8px 24px rgba(30, 36, 32, 0.06);
   }
   @media (prefers-color-scheme: dark) {
@@ -38,6 +39,7 @@
       --accent-ink: #A7F3D0;
       --pending: #FBBF24;
       --pending-soft: rgba(251, 191, 36, 0.14);
+      --danger: #EF4444;
       --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
     }
   }
@@ -235,15 +237,8 @@
     gap: 10px;
     flex-wrap: wrap;
   }
-  .alarm-title {
-    font-size: 15px;
-    font-weight: 700;
-  }
-  .alarm-desc {
-    font-size: 12px;
-    color: var(--muted);
-    margin-top: 2px;
-  }
+  .alarm-title { font-size: 15px; font-weight: 700; }
+  .alarm-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
   .alarm-controls {
     display: flex;
     align-items: center;
@@ -302,11 +297,7 @@
     font-weight: 700;
     color: var(--text);
   }
-  .stat-label {
-    font-size: 12px;
-    color: var(--muted);
-    margin-top: 2px;
-  }
+  .stat-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
   /* Calendar Card */
   .cal-card {
@@ -322,10 +313,7 @@
     justify-content: space-between;
     margin-bottom: 14px;
   }
-  .cal-title {
-    font-size: 16px;
-    font-weight: 700;
-  }
+  .cal-title { font-size: 16px; font-weight: 700; }
   .cal-nav { display: flex; gap: 6px; }
   .nav-btn {
     border: 1px solid var(--line);
@@ -386,6 +374,57 @@
     color: var(--muted);
     text-align: center;
   }
+
+  /* Confirmation Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    width: 100%;
+    max-width: 340px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 22px 20px 18px;
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.28);
+    text-align: center;
+  }
+  .modal-icon { font-size: 32px; margin-bottom: 8px; }
+  .modal-title { font-size: 18px; font-weight: 700; margin: 0; }
+  .modal-desc { font-size: 14px; color: var(--muted); margin: 8px 0 18px; }
+  .modal-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .modal-btn {
+    border: none;
+    border-radius: 14px;
+    padding: 13px 12px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .modal-btn.cancel {
+    background: var(--card-sub);
+    color: var(--text);
+  }
+  .modal-btn.confirm {
+    background: var(--accent);
+    color: #FFFFFF;
+  }
+  .modal-btn.confirm.danger {
+    background: var(--danger);
+    color: #FFFFFF;
+  }
 </style>
 </head>
 <body>
@@ -393,7 +432,7 @@
     <header class="header">
       <div class="title-block">
         <h1>아침 약 체크</h1>
-        <div class="sub">매일 한 번, 복용 후 바로 눌러 기록하세요</div>
+        <div class="sub">매일 한 번, 복용 후 눌러 기록하세요</div>
       </div>
       <div class="time-badge" id="headerTimeBadge">⏰ 10:00</div>
     </header>
@@ -418,7 +457,7 @@
           </div>
           <div>
             <div class="check-label" id="btnLabel">오늘 약 먹었어요</div>
-            <div class="check-sub" id="btnSub">터치하면 지금 시각으로 체크됩니다</div>
+            <div class="check-sub" id="btnSub">누르면 확인 팝업이 뜹니다</div>
           </div>
         </div>
         <div class="stamp-circle" id="stampCircle">○</div>
@@ -438,7 +477,7 @@
         </div>
       </div>
       <div class="alarm-note" id="alarmNote">
-        화면이 열려 있는 동안 설정한 시각이 되면 "주인님, 약 드세요!" 음성이 울립니다. (iPhone 정책상 화면이 잠겨 있거나 창을 닫아 두면 웹 소리는 울리지 않아요)
+        화면이 열려 있는 동안 설정한 시각이 되면 "주인님, 약 드세요!" 음성이 울립니다.
       </div>
     </section>
 
@@ -469,9 +508,22 @@
         <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
       </div>
       <div class="days" id="calDays"></div>
-      <div class="cal-hint">지난 날짜를 누르면 복용 여부를 수정할 수 있어요</div>
+      <div class="cal-hint">지난 날짜도 누르면 확인 팝업 후 수정할 수 있어요</div>
     </section>
   </main>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <div class="modal-icon" id="modalIcon">💊</div>
+      <h2 class="modal-title" id="modalTitle">약 복용 확인</h2>
+      <p class="modal-desc" id="modalDesc">복용 완료로 체크할까요?</p>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn cancel" id="modalCancel">취소</button>
+        <button type="button" class="modal-btn confirm" id="modalConfirm">확인</button>
+      </div>
+    </div>
+  </div>
 
 <script>
 (function () {
@@ -527,7 +579,50 @@
   const ringBanner = document.getElementById("ringBanner");
   const stopRingBtn = document.getElementById("stopRingBtn");
 
+  const confirmModal = document.getElementById("confirmModal");
+  const modalIcon = document.getElementById("modalIcon");
+  const modalTitle = document.getElementById("modalTitle");
+  const modalDesc = document.getElementById("modalDesc");
+  const modalCancel = document.getElementById("modalCancel");
+  const modalConfirm = document.getElementById("modalConfirm");
+  let pendingKey = null;
+
   todayDateText.textContent = `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${WEEKDAYS[now.getDay()]})`;
+
+  function openConfirm(key, labelText) {
+    pendingKey = key;
+    const already = isTaken(key);
+    if (already) {
+      modalIcon.textContent = "↩️";
+      modalTitle.textContent = "복용 체크 해제";
+      modalDesc.textContent = `${labelText} 약 복용 체크를 해제할까요?`;
+      modalConfirm.textContent = "해제";
+      modalConfirm.classList.add("danger");
+    } else {
+      modalIcon.textContent = "💊";
+      modalTitle.textContent = "약 복용 확인";
+      modalDesc.textContent = `${labelText} 약 복용을 체크할까요?`;
+      modalConfirm.textContent = "확인";
+      modalConfirm.classList.remove("danger");
+    }
+    confirmModal.classList.add("open");
+  }
+
+  function closeConfirm() {
+    pendingKey = null;
+    confirmModal.classList.remove("open");
+  }
+
+  modalCancel.addEventListener("click", closeConfirm);
+  confirmModal.addEventListener("click", (e) => {
+    if (e.target === confirmModal) closeConfirm();
+  });
+  modalConfirm.addEventListener("click", () => {
+    if (!pendingKey) return;
+    toggleDate(pendingKey, pendingKey === todayStr);
+    closeConfirm();
+    renderAll();
+  });
 
   let lastRangDate = "";
   let ringTimer = null;
@@ -591,7 +686,6 @@
     const next = localStorage.getItem(ALARM_ON_KEY) !== "1";
     localStorage.setItem(ALARM_ON_KEY, next ? "1" : "0");
     if (next) {
-      // Unlock speech synthesis on user gesture
       speakAlarm();
     } else {
       stopRinging();
@@ -657,12 +751,12 @@
     statusPill.textContent = done ? "복용 완료" : "복용 전";
     if (done) {
       btnLabel.textContent = "오늘 약 복용 완료";
-      btnSub.textContent = val === "완료" ? "체크됨 · 다시 누르면 취소됩니다" : `${val} 체크됨 · 다시 누르면 취소됩니다`;
+      btnSub.textContent = val === "완료" ? "체크됨 · 누르면 해제 팝업이 뜹니다" : `${val} 체크됨 · 누르면 해제 팝업이 뜹니다`;
       stampCircle.textContent = "✓";
       stopRinging();
     } else {
       btnLabel.textContent = "오늘 약 먹었어요";
-      btnSub.textContent = "터치하면 지금 시각으로 체크됩니다";
+      btnSub.textContent = "누르면 확인 팝업이 뜹니다";
       stampCircle.textContent = "○";
     }
   }
@@ -706,8 +800,7 @@
 
       if (!isFuture) {
         btn.addEventListener("click", () => {
-          toggleDate(k, k === todayStr);
-          renderAll();
+          openConfirm(k, k === todayStr ? "오늘" : `${viewMonth + 1}월 ${d}일`);
         });
       }
       calDays.appendChild(btn);
@@ -722,8 +815,7 @@
   }
 
   todayBtn.addEventListener("click", () => {
-    toggleDate(todayStr, true);
-    renderAll();
+    openConfirm(todayStr, "오늘");
   });
 
   document.getElementById("prevMonth").addEventListener("click", () => {
