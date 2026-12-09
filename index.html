@@ -335,6 +335,25 @@
   .duechip{font-size:11px; font-weight:800; color:#8a6213; background:#fff3d6;
     border:1px solid #f0dfae; border-radius:999px; padding:2px 8px;}
   .meter.due .duechip{color:#fff; background:#e0900a; border-color:#e0900a;}
+  /* 계량기 객실(3층 헤윰 · 6층 오롯) 구분 */
+  .meterroom{border:1px solid #cdd9e8; border-radius:16px; padding:10px 10px 11px; margin:0 0 12px;
+    background:#f5f8fc;}
+  .meterroom:last-of-type{margin-bottom:0;}
+  .mr-head{display:flex; align-items:center; gap:7px; margin:0 0 9px; flex-wrap:wrap;}
+  .mr-name{font-size:14.5px; font-weight:800; color:#12243b; letter-spacing:-.3px;}
+  .mr-sub{font-size:11px; font-weight:800; color:#5b7fae; background:#e6eefb;
+    border-radius:999px; padding:2px 8px;}
+  .mr-badge{margin-left:auto; font-size:11px; font-weight:800; color:#93a2b3; background:#eef1f5;
+    border-radius:999px; padding:2px 8px;}
+  .mr-badge.on{color:var(--green); background:var(--green-soft);}
+  .mr-badge.warn{color:#8a5a08; background:#fff3d6;}
+  .meterlegacy{border:1px dashed #e0c58a; border-radius:16px; padding:10px 10px 11px;
+    margin:12px 0 0; background:#fffdf6;}
+  .meterlegacy .mr-name{color:#7a5a14;}
+  .movebox{display:flex; gap:7px; margin-top:9px; flex-wrap:wrap;}
+  .movebtn{flex:1; min-width:120px; min-height:38px; border:1px solid #d9c58f; border-radius:11px;
+    background:#fff; color:#7a5a14; font-family:inherit; font-size:12.5px; font-weight:800; padding:0 10px;}
+  .movebtn:active{background:#fdf3dd;}
   .timerow{display:flex; align-items:center; gap:8px; margin-top:8px;}
   .timerow input[type="time"]{flex:1; min-height:46px; border:1px solid var(--line); border-radius:12px;
     padding:8px 10px; font-family:inherit; font-size:16px; background:#fbfcfe; color:var(--ink);
@@ -797,24 +816,71 @@
     <p class="note">체크 버튼 없이 메모와 사진으로 적습니다. 누가 언제 적었는지 위에 함께 남아요.</p>
   </section>
 
-  <!-- 월간 계량기 사진(수도 7일 · 도시가스 25일) -->
+  <!-- 월간 계량기 사진(수도 7일 · 도시가스 25일) — 3층 헤윰 · 6층 오롯 따로 저장 -->
   <section class="card" id="meterCard">
     <h2><span class="dot"></span>월간 계량기 사진 <span class="badge" id="meterMonth">2026년 11월</span></h2>
+    <p class="note" id="meterSplitNote">3층 헤윰과 6층 오롯의 계량기 사진을 <b>따로</b> 남깁니다. 각 객실 칸에 그 객실 계량기만 올려 주세요.</p>
 
-    <div class="meter" id="meterWaterBox">
-      <div class="label">수도계량기 <span class="hint">매달 7일 촬영</span> <span class="duechip" id="waterDue">7일</span> <span class="pendtag hidden" id="pendTag-water">⏳ 사장님 승인 대기 중</span></div>
-      <p class="note" id="waterGuide">매달 7일 기준으로 계량기 사진을 남겨 주세요. 다른 날에도 올릴 수 있어요.</p>
-      <div class="photos" id="waterPhotos"></div>
-      <p class="ph-sum hidden" id="waterSum"></p>
-      <div class="pendbox hidden" id="pendBox-water"></div>
+    <div class="meterroom" id="meterRoomBox-h">
+      <div class="mr-head"><span class="mr-name">3층 헤윰 계량기</span><span class="mr-sub">수도·도시가스</span><span class="mr-badge" id="meterBadge-h">아직 없음</span></div>
+
+      <div class="meter" id="box-h-water">
+        <div class="label">수도계량기 <span class="hint">매달 7일 촬영</span> <span class="duechip" id="due-h-water">7일</span> <span class="pendtag hidden" id="pendTag-h-water">⏳ 사장님 승인 대기 중</span></div>
+        <p class="note" id="guide-h-water">매달 7일 기준으로 계량기 사진을 남겨 주세요. 다른 날에도 올릴 수 있어요.</p>
+        <div class="photos" id="ph-h-water"></div>
+        <p class="ph-sum hidden" id="sum-h-water"></p>
+        <div class="pendbox hidden" id="pendBox-h-water"></div>
+      </div>
+
+      <div class="meter" id="box-h-gas">
+        <div class="label">도시가스 <span class="hint">매달 25일 촬영</span> <span class="duechip" id="due-h-gas">25일</span> <span class="pendtag hidden" id="pendTag-h-gas">⏳ 사장님 승인 대기 중</span></div>
+        <p class="note" id="guide-h-gas">매달 25일 기준으로 계량기 사진을 남겨 주세요. 다른 날에도 올릴 수 있어요.</p>
+        <div class="photos" id="ph-h-gas"></div>
+        <p class="ph-sum hidden" id="sum-h-gas"></p>
+        <div class="pendbox hidden" id="pendBox-h-gas"></div>
+      </div>
     </div>
 
-    <div class="meter" id="meterGasBox">
-      <div class="label">도시가스 <span class="hint">매달 25일 촬영</span> <span class="duechip" id="gasDue">25일</span> <span class="pendtag hidden" id="pendTag-gas">⏳ 사장님 승인 대기 중</span></div>
-      <p class="note" id="gasGuide">매달 25일 기준으로 계량기 사진을 남겨 주세요. 다른 날에도 올릴 수 있어요.</p>
-      <div class="photos" id="gasPhotos"></div>
-      <p class="ph-sum hidden" id="gasSum"></p>
-      <div class="pendbox hidden" id="pendBox-gas"></div>
+    <div class="meterroom" id="meterRoomBox-o">
+      <div class="mr-head"><span class="mr-name">6층 오롯 계량기</span><span class="mr-sub">수도·도시가스</span><span class="mr-badge" id="meterBadge-o">아직 없음</span></div>
+
+      <div class="meter" id="box-o-water">
+        <div class="label">수도계량기 <span class="hint">매달 7일 촬영</span> <span class="duechip" id="due-o-water">7일</span> <span class="pendtag hidden" id="pendTag-o-water">⏳ 사장님 승인 대기 중</span></div>
+        <p class="note" id="guide-o-water">매달 7일 기준으로 계량기 사진을 남겨 주세요. 다른 날에도 올릴 수 있어요.</p>
+        <div class="photos" id="ph-o-water"></div>
+        <p class="ph-sum hidden" id="sum-o-water"></p>
+        <div class="pendbox hidden" id="pendBox-o-water"></div>
+      </div>
+
+      <div class="meter" id="box-o-gas">
+        <div class="label">도시가스 <span class="hint">매달 25일 촬영</span> <span class="duechip" id="due-o-gas">25일</span> <span class="pendtag hidden" id="pendTag-o-gas">⏳ 사장님 승인 대기 중</span></div>
+        <p class="note" id="guide-o-gas">매달 25일 기준으로 계량기 사진을 남겨 주세요. 다른 날에도 올릴 수 있어요.</p>
+        <div class="photos" id="ph-o-gas"></div>
+        <p class="ph-sum hidden" id="sum-o-gas"></p>
+        <div class="pendbox hidden" id="pendBox-o-gas"></div>
+      </div>
+    </div>
+
+    <!-- 객실을 나누기 전(구버전)에 올린 기록: 지우지 않고 그대로 보여 준다 -->
+    <div class="meterlegacy hidden" id="meterLegacy">
+      <div class="mr-head"><span class="mr-name">이전 기록 (객실 구분 전)</span><span class="mr-badge warn">어느 객실인지 모름</span></div>
+      <p class="note" id="meterLegacyNote">객실을 나누기 전에 올린 사진이라 3층 헤윰·6층 오롯 중 어느 계량기인지 함께 저장돼 있지 않아요. 사장님이 사진을 보고 해당 객실로 옮겨 주시면 그 객실 기록이 됩니다.</p>
+
+      <div class="meter" id="box-l-water">
+        <div class="label">수도계량기 <span class="pendtag hidden" id="pendTag-l-water">⏳ 사장님 승인 대기 중</span></div>
+        <div class="photos" id="ph-l-water"></div>
+        <p class="ph-sum hidden" id="sum-l-water"></p>
+        <div class="pendbox hidden" id="pendBox-l-water"></div>
+        <div class="movebox" id="move-l-water"></div>
+      </div>
+
+      <div class="meter" id="box-l-gas">
+        <div class="label">도시가스 <span class="pendtag hidden" id="pendTag-l-gas">⏳ 사장님 승인 대기 중</span></div>
+        <div class="photos" id="ph-l-gas"></div>
+        <p class="ph-sum hidden" id="sum-l-gas"></p>
+        <div class="pendbox hidden" id="pendBox-l-gas"></div>
+        <div class="movebox" id="move-l-gas"></div>
+      </div>
     </div>
   </section>
 
@@ -940,8 +1006,10 @@
 <input type="file" id="niFile1" class="hidden" accept="image/*" multiple data-photo="note" data-idx="1">
 <input type="file" id="niFile2" class="hidden" accept="image/*" multiple data-photo="note" data-idx="2">
 <input type="file" id="niFile3" class="hidden" accept="image/*" multiple data-photo="note" data-idx="3">
-<input type="file" id="meterFileWater" class="hidden" accept="image/*" multiple data-photo="meter" data-kind="water">
-<input type="file" id="meterFileGas" class="hidden" accept="image/*" multiple data-photo="meter" data-kind="gas">
+<input type="file" id="meterFile-h-water" class="hidden" accept="image/*" multiple data-photo="meter" data-meterroom="h" data-kind="water">
+<input type="file" id="meterFile-h-gas" class="hidden" accept="image/*" multiple data-photo="meter" data-meterroom="h" data-kind="gas">
+<input type="file" id="meterFile-o-water" class="hidden" accept="image/*" multiple data-photo="meter" data-meterroom="o" data-kind="water">
+<input type="file" id="meterFile-o-gas" class="hidden" accept="image/*" multiple data-photo="meter" data-meterroom="o" data-kind="gas">
 <input type="file" id="reqFile" class="hidden" accept="image/*" multiple data-photo="req">
 <input type="file" id="supFile" class="hidden" accept="image/*" multiple data-photo="sup">
 
@@ -1012,8 +1080,13 @@
   var NOTE_LEGACY_MAX = 6;
 
 
-  // 월간 계량기: 매달 수도 7일 · 도시가스 25일
+  // 월간 계량기: 매달 수도 7일 · 도시가스 25일 — 3층 헤윰(h)·6층 오롯(o) 따로 저장
   var METER_KINDS = ['water', 'gas'];
+  // 계량기를 나눠 저장하는 객실 (h · o) 과, 나누기 전 구버전 기록 자리(l)
+  var METER_ROOMS = ['h', 'o'];
+  var METER_LEGACY = 'l';
+  var METER_ROOM_NAME = { h: '3층 헤윰', o: '6층 오롯', l: '이전 기록(객실 구분 전)' };
+  var METER_ROOM_FULL = { h: '능놀스테이 헤윰(3층)', o: '능놀스테이 오롯(6층)' };
   var WEEKDAY_KO = ['일', '월', '화', '수', '목', '금', '토'];
   var METER_DAY = { water: 7, gas: 25 };
   var METER_NAME = { water: '수도계량기', gas: '도시가스' };
@@ -1387,7 +1460,9 @@
     try { localStorage.removeItem(IMG_PREFIX + text(id)); } catch (e) {}
   }
 
-  // 월간 계량기 저장분(월별·항목별 사진 목록)
+  // 월간 계량기 저장분(월별 · 객실(h/o)별 · 항목별 사진 목록)
+  // 저장 모습: meters['2026-12'] = { rooms: { h: 칸, o: 칸 } }  (칸 = water·gas·committed·pendingEdits)
+  // 예전(객실 구분 전) 저장분의 water·gas·committed·pendingEdits는 월 칸 맨 위에 그대로 남겨 둔다.
   function cleanMeters(v) {
     var out = {};
     if (!v || typeof v !== 'object') return out;
@@ -1396,17 +1471,73 @@
       if (!/^\d{4}-\d{2}$/.test(mk)) continue;
       var src = v[mk];
       if (!src || typeof src !== 'object') continue;
-      var day = {};
+      var day = { rooms: {} };
+      for (var r = 0; r < METER_ROOMS.length; r++) {
+        var rk = METER_ROOMS[r];
+        var rs = (src.rooms && typeof src.rooms === 'object') ? src.rooms[rk] : null;
+        day.rooms[rk] = cleanMeterBucket(rs);
+      }
+      // 객실을 나누기 전(구버전) 기록은 깨뜨리지 않고 그대로 보관한다
+      var lg = cleanMeterBucket(src);
       for (var i = 0; i < METER_KINDS.length; i++) {
         var k = METER_KINDS[i];
-        if (src[k] && typeof src[k] === 'object') day[k] = readMeterEntry(src[k]);
+        if (lg[k]) day[k] = lg[k];
       }
-      // 확정본·승인 대기 요청도 함께 읽는다
-      day.committed = cleanCommitted(src.committed, METER_KINDS);
-      day.pendingEdits = cleanPending(src.pendingEdits, METER_KINDS);
+      if (hasKeys(lg.committed)) day.committed = lg.committed;
+      if (hasKeys(lg.pendingEdits)) day.pendingEdits = lg.pendingEdits;
       out[mk] = day;
     }
     return out;
+  }
+
+  // 한 객실(또는 구버전 자리)의 계량기 칸을 안전하게 읽는다
+  function cleanMeterBucket(src) {
+    var b = { water: null, gas: null, committed: {}, pendingEdits: {} };
+    if (!src || typeof src !== 'object') return b;
+    for (var i = 0; i < METER_KINDS.length; i++) {
+      var k = METER_KINDS[i];
+      if (src[k] && typeof src[k] === 'object') b[k] = readMeterEntry(src[k]);
+    }
+    // 확정본·승인 대기 요청도 함께 읽는다
+    b.committed = cleanCommitted(src.committed, METER_KINDS);
+    b.pendingEdits = cleanPending(src.pendingEdits, METER_KINDS);
+    return b;
+  }
+
+  // 이 칸(객실/구버전)에 남길 내용이 있는지
+  function meterBucketFilled(b) {
+    if (!b || typeof b !== 'object') return false;
+    for (var i = 0; i < METER_KINDS.length; i++) {
+      var e = b[METER_KINDS[i]];
+      if (!e || typeof e !== 'object') continue;
+      if (isArray(e.photos) && e.photos.length) return true;
+      if (text(e.by) || Math.round(num(e.at, 0)) > 0) return true;
+    }
+    return hasKeys(b.committed) || hasKeys(b.pendingEdits);
+  }
+
+  // 구버전 앱(객실 칸 없는 구조)이 올린 저장분에서 객실별 칸을 잃지 않게 지킨니다
+  function mergeMeterRooms(next, prev, raw) {
+    if (!next || !prev || typeof next !== 'object' || typeof prev !== 'object') return next;
+    for (var mk in prev) {
+      if (!Object.prototype.hasOwnProperty.call(prev, mk)) continue;
+      if (!/^\d{4}-\d{2}$/.test(mk)) continue;
+      var pnode = prev[mk];
+      if (!pnode || typeof pnode !== 'object') continue;
+      if (!pnode.rooms || typeof pnode.rooms !== 'object' || !hasKeys(pnode.rooms)) continue;
+      var filled = false;
+      for (var pi = 0; pi < METER_ROOMS.length; pi++) {
+        if (meterBucketFilled(pnode.rooms[METER_ROOMS[pi]])) { filled = true; break; }
+      }
+      if (!filled) continue;
+      var nnode = next[mk];
+      if (!nnode || typeof nnode !== 'object') continue;
+      // 들어온 원본에 객실 칸이 없으면 구버전 앱이 올린 것이므로 이 기기의 객실 칸을 그대로 둔다
+      var rawNode = (raw && raw[mk] && typeof raw[mk] === 'object') ? raw[mk] : null;
+      var senderHasRooms = !!(rawNode && rawNode.rooms && typeof rawNode.rooms === 'object' && hasKeys(rawNode.rooms));
+      if (!senderHasRooms) nnode.rooms = pnode.rooms;
+    }
+    return next;
   }
 
   function readMeterEntry(src) {
@@ -1721,7 +1852,8 @@
 
   function pendingFor(key) { return pendingIn(cur(), key); }
 
-  function meterDay(month, create) {
+  // 이번 달(또는 지정한 달)의 계량기 칸. 객실 자리(room)는 'h'·'o', 구버전은 'l'.
+  function meterMonthNode(month, create) {
     var mk = text(month);
     if (!/^\d{4}-\d{2}$/.test(mk)) return null;
     if (!state.meters || typeof state.meters !== 'object') {
@@ -1735,23 +1867,58 @@
     return state.meters[mk];
   }
 
-  function meterPending(kind) {
-    var day = meterDay(monthKey(), false);
-    if (!day || !day.pendingEdits || typeof day.pendingEdits !== 'object') return null;
-    return day.pendingEdits[text(kind)] || null;
+  // 객실 한 칸의 계량기(수도·도시가스·확정본·승인 대기). 구버전 자리('l')는 월 칸 맨 위를 그대로 쓴다.
+  function meterBucket(month, room, create) {
+    var node = meterMonthNode(month, create);
+    if (!node) return null;
+    var rk = text(room) || 'h';
+    if (rk === METER_LEGACY) return node; // 객실 구분 전 기록(읽기·정리용)
+    if (METER_ROOMS.indexOf(rk) < 0) return null;
+    if (!node.rooms || typeof node.rooms !== 'object') {
+      if (!create) return null;
+      node.rooms = {};
+    }
+    var b = node.rooms[rk];
+    if (!b || typeof b !== 'object') {
+      if (!create) return null;
+      b = node.rooms[rk] = { committed: {}, pendingEdits: {} };
+    }
+    if (!b.committed || typeof b.committed !== 'object') {
+      if (create) b.committed = {};
+    }
+    if (!b.pendingEdits || typeof b.pendingEdits !== 'object') {
+      if (create) b.pendingEdits = {};
+    }
+    return b;
   }
 
-  function meterCommittedMap(month, create) {
-    var day = meterDay(month || monthKey(), false);
-    if (!day) {
-      if (!create) return null;
-      day = meterDay(month || monthKey(), true);
+  function meterPending(room, kind) {
+    var b = meterBucket(monthKey(), room, false);
+    if (!b || !b.pendingEdits || typeof b.pendingEdits !== 'object') return null;
+    return b.pendingEdits[text(kind)] || null;
+  }
+
+  // 한 달의 계량기 칸들(객실 h·o + 객실 구분 전 기록이 있으면 그것까지)
+  function meterBucketsOf(month) {
+    var out = [];
+    var node = meterMonthNode(month, false);
+    if (!node) return out;
+    for (var i = 0; i < METER_ROOMS.length; i++) {
+      var b = (node.rooms && typeof node.rooms === 'object') ? node.rooms[METER_ROOMS[i]] : null;
+      if (b && typeof b === 'object') out.push(b);
     }
-    if (!day.committed || typeof day.committed !== 'object') {
+    if (meterBucketFilled(node)) out.push(node);
+    return out;
+  }
+
+  function meterCommittedMap(month, room, create) {
+    var b = meterBucket(month || monthKey(), room, create);
+    if (!b) return null;
+    if (!b.committed || typeof b.committed !== 'object') {
       if (!create) return null;
-      day.committed = {};
+      b.committed = {};
     }
-    return day.committed;
+    return b.committed;
   }
 
   // 고른 날짜가 오늘보다 앞서는지(직원은 지난 날짜를 고칠 수 없다)
@@ -1783,17 +1950,19 @@
           else delete room.committed[k];
         }
       }
-      var mday = meterDay(monthKey(), false);
-      if (mday) {
-        var mc = meterCommittedMap(monthKey(), true) || {};
-        if (!mday.pendingEdits || typeof mday.pendingEdits !== 'object') mday.pendingEdits = {};
+      for (var mr = 0; mr < METER_ROOMS.length; mr++) {
+        var mroom = METER_ROOMS[mr];
+        var mif = meterBucket(monthKey(), mroom, false);
+        if (!mif) continue;
+        var mc = meterCommittedMap(monthKey(), mroom, true) || {};
+        if (!mif.pendingEdits || typeof mif.pendingEdits !== 'object') mif.pendingEdits = {};
         for (i = 0; i < METER_KINDS.length; i++) {
           k = METER_KINDS[i];
-          var mp = mday.pendingEdits[k];
-          var e = mday[k];
+          var mp = mif.pendingEdits[k];
+          var e = mif[k];
           var s = meterSnap(e);
           if (mp) {
-            if (!sameSnap(k, s, mp.before)) { delete mday.pendingEdits[k]; mc[k] = s; }
+            if (!sameSnap(k, s, mp.before)) { delete mif.pendingEdits[k]; mc[k] = s; }
             continue;
           }
           if (snapHasContent(k, s)) mc[k] = s;
@@ -1825,10 +1994,12 @@
       applySnap(r, k, base);
       made++;
     }
-    var md = meterDay(monthKey(), false);
-    if (md) {
+    for (var mr2 = 0; mr2 < METER_ROOMS.length; mr2++) {
+      var mroom2 = METER_ROOMS[mr2];
+      var md = meterBucket(monthKey(), mroom2, false);
+      if (!md) continue;
       if (!md.pendingEdits || typeof md.pendingEdits !== 'object') md.pendingEdits = {};
-      var cm = meterCommittedMap(monthKey(), true) || {};
+      var cm = meterCommittedMap(monthKey(), mroom2, true) || {};
       for (i = 0; i < METER_KINDS.length; i++) {
         k = METER_KINDS[i];
         if (md.pendingEdits[k]) continue;
@@ -1837,7 +2008,7 @@
         if (!mb) { if (snapHasContent(k, ms)) cm[k] = ms; continue; }
         if (sameSnap(k, mb, ms)) continue;
         md.pendingEdits[k] = {
-          k: k, kind: 'meter', before: cleanSnap(mb, k), after: ms,
+          k: k, kind: 'meter', room: mroom2, before: cleanSnap(mb, k), after: ms,
           by: writerName(), at: now
         };
         if (md[k]) {
@@ -1875,29 +2046,53 @@
     for (var mk in state.meters) {
       if (!Object.prototype.hasOwnProperty.call(state.meters, mk)) continue;
       if (!/^\d{4}-\d{2}$/.test(mk)) continue;
-      var mday = state.meters[mk];
-      if (!mday || typeof mday !== 'object') continue;
-      if (!mday.committed || typeof mday.committed !== 'object') mday.committed = {};
-      if (!mday.pendingEdits || typeof mday.pendingEdits !== 'object') mday.pendingEdits = {};
-      for (i = 0; i < METER_KINDS.length; i++) {
-        k = METER_KINDS[i];
-        if (mday.committed[k] || mday.pendingEdits[k]) continue;
-        if (!mday[k]) continue;
-        var ms = meterSnap(mday[k]);
-        if (snapHasContent(k, ms)) mday.committed[k] = ms;
+      var mnode = state.meters[mk];
+      if (!mnode || typeof mnode !== 'object') continue;
+      // 객실별 칸(h·o)과 객실 구분 전 자리(l = 월 칸 맨 위)를 각각 맞춥니다
+      for (var mri = 0; mri < METER_ROOMS.length + 1; mri++) {
+        var mroom = (mri < METER_ROOMS.length) ? METER_ROOMS[mri] : METER_LEGACY;
+        var mday = (mroom === METER_LEGACY) ? mnode
+          : ((mnode.rooms && typeof mnode.rooms === 'object') ? mnode.rooms[mroom] : null);
+        if (!mday || typeof mday !== 'object') continue;
+        // 객실 구분 전 기록이 없는 달에는 빈 칸을 만들지 않는다
+        if (mroom === METER_LEGACY && !meterBucketFilled(mday)) continue;
+        if (!mday.committed || typeof mday.committed !== 'object') mday.committed = {};
+        if (!mday.pendingEdits || typeof mday.pendingEdits !== 'object') mday.pendingEdits = {};
+        for (i = 0; i < METER_KINDS.length; i++) {
+          k = METER_KINDS[i];
+          if (mday.committed[k] || mday.pendingEdits[k]) continue;
+          if (!mday[k]) continue;
+          var ms = meterSnap(mday[k]);
+          if (snapHasContent(k, ms)) mday.committed[k] = ms;
+        }
       }
     }
   }
 
   // 승인 대기 요청을 찾는다(객실 항목 · 계량기 항목)
+  // 계량기는 roomKey를 'meter:h' · 'meter:o' · 'meter:l'(객실 구분 전)로 받는다.
+  function meterRoomOfKey(roomKey) {
+    var rk = text(roomKey);
+    if (rk.indexOf('meter') !== 0) return '';
+    var room = (rk.indexOf('meter:') === 0) ? rk.slice(6) : '';
+    if (METER_ROOMS.indexOf(room) >= 0 || room === METER_LEGACY) return room;
+    return ''; // 예전 이름('meter')은 아래에서 골라 준다
+  }
+
   function pendingTarget(date, roomKey, key) {
     var d = RE_DATE.test(text(date)) ? text(date) : text(state.date);
     var rk = text(roomKey);
-    if (rk === 'meter') {
+    if (rk.indexOf('meter') === 0) {
       var mk = d.slice(0, 7);
-      var md = meterDay(mk, false);
+      var room = meterRoomOfKey(rk);
+      if (!room) {
+        // 예전 이름('meter')으로 온 요청: 객실 구분 전 기록에 있으면 그것부터
+        if (meterBucket(mk, METER_LEGACY, false) && meterPending(METER_LEGACY, key)) room = METER_LEGACY;
+        else room = (meterPending('h', key) || !meterPending('o', key)) ? 'h' : 'o';
+      }
+      var md = meterBucket(mk, room, false);
       if (!md || !md.pendingEdits || typeof md.pendingEdits !== 'object') return null;
-      return { kind: 'meter', date: d, month: mk, map: md.pendingEdits, day: md };
+      return { kind: 'meter', date: d, month: mk, meterRoom: room, map: md.pendingEdits, bucket: md };
     }
     var day = state.byDate[d];
     if (!day || !day.rooms) return null;
@@ -1927,11 +2122,17 @@
     for (var mk in state.meters) {
       if (!Object.prototype.hasOwnProperty.call(state.meters, mk)) continue;
       if (!/^\d{4}-\d{2}$/.test(mk)) continue;
-      var md = state.meters[mk];
-      if (!md || !md.pendingEdits || typeof md.pendingEdits !== 'object') continue;
-      for (k in md.pendingEdits) {
-        if (!Object.prototype.hasOwnProperty.call(md.pendingEdits, k)) continue;
-        out.push({ date: mk + '-01', month: mk, room: 'meter', key: k, pe: md.pendingEdits[k] });
+      var mnode = state.meters[mk];
+      if (!mnode || typeof mnode !== 'object') continue;
+      for (var mj = 0; mj < METER_ROOMS.length + 1; mj++) {
+        var mroom = (mj < METER_ROOMS.length) ? METER_ROOMS[mj] : METER_LEGACY;
+        var mbk = (mroom === METER_LEGACY) ? mnode
+          : ((mnode.rooms && typeof mnode.rooms === 'object') ? mnode.rooms[mroom] : null);
+        if (!mbk || !mbk.pendingEdits || typeof mbk.pendingEdits !== 'object') continue;
+        for (k in mbk.pendingEdits) {
+          if (!Object.prototype.hasOwnProperty.call(mbk.pendingEdits, k)) continue;
+          out.push({ date: mk + '-01', month: mk, room: 'meter:' + mroom, meterRoom: mroom, key: k, pe: mbk.pendingEdits[k] });
+        }
       }
     }
     out.sort(function (a, b) { return num(b.pe.at, 0) - num(a.pe.at, 0); });
@@ -1951,13 +2152,15 @@
       t.room.committed[key] = cleanSnap(pe.after, key);
       t.room.touched = true;
     } else {
-      if (!t.day[key] || typeof t.day[key] !== 'object') t.day[key] = { photos: [], by: '', at: 0 };
-      var e = t.day[key];
+      var mbucket = t.bucket;
+      if (!mbucket) return false;
+      if (!mbucket[key] || typeof mbucket[key] !== 'object') mbucket[key] = { photos: [], by: '', at: 0 };
+      var e = mbucket[key];
       e.photos = copyPhotos(pe.after.photos);
       e.by = text(pe.after.by);
       e.at = Math.max(0, Math.round(num(pe.after.at, 0)));
-      if (!t.day.committed || typeof t.day.committed !== 'object') t.day.committed = {};
-      t.day.committed[key] = cleanSnap(pe.after, key);
+      if (!mbucket.committed || typeof mbucket.committed !== 'object') mbucket.committed = {};
+      mbucket.committed[key] = cleanSnap(pe.after, key);
     }
     delete t.map[key];
     recordEdit(false, itemRecordKind(key));
@@ -2029,18 +2232,54 @@
       if (!Object.prototype.hasOwnProperty.call(state.meters, mk)) continue;
       var md = state.meters[mk];
       if (!md || typeof md !== 'object') continue;
-      if (inSnaps(md.pendingEdits) || inCommitted(md.committed)) return true;
+      for (var mpi = 0; mpi < METER_ROOMS.length + 1; mpi++) {
+        var mpr = (mpi < METER_ROOMS.length) ? METER_ROOMS[mpi] : METER_LEGACY;
+        var mpb = (mpr === METER_LEGACY) ? md
+          : ((md.rooms && typeof md.rooms === 'object') ? md.rooms[mpr] : null);
+        if (!mpb) continue;
+        if (inSnaps(mpb.pendingEdits) || inCommitted(mpb.committed)) return true;
+      }
     }
     return false;
+  }
+
+  // 계량기 사진 칸 주소: 'meter:<객실:h|o|l>:<수도|가스>'
+  function meterWhere(room, kind) { return 'meter:' + text(room) + ':' + text(kind); }
+
+  function meterRoomName(room) { return METER_ROOM_NAME[text(room)] || METER_ROOM_NAME.l; }
+
+  // 객실별 계량기 칸의 화면 id (h·o·l × water·gas)
+  function meterPhotoBoxId(room, kind) { return 'ph-' + text(room) + '-' + text(kind); }
+  function meterSumId(room, kind) { return 'sum-' + text(room) + '-' + text(kind); }
+  function meterBoxId(room, kind) { return 'box-' + text(room) + '-' + text(kind); }
+  function meterDueId(room, kind) { return 'due-' + text(room) + '-' + text(kind); }
+  function meterGuideId(room, kind) { return 'guide-' + text(room) + '-' + text(kind); }
+  function meterPendTagId(room, kind) { return 'pendTag-' + text(room) + '-' + text(kind); }
+  function meterPendBoxId(room, kind) { return 'pendBox-' + text(room) + '-' + text(kind); }
+  function meterMoveBoxId(room, kind) { return 'move-' + text(room) + '-' + text(kind); }
+
+  function meterWhereParts(where) {
+    var p = text(where).split(':');
+    if (p[0] !== 'meter') return null;
+    if (p.length >= 3) return { room: p[1], kind: p[2] };
+    // 예전 주소('meter:water')는 3층 헤윰으로 본다
+    return { room: 'h', kind: text(p[1]) };
   }
 
   // 이 칸의 사진을 지금 바꿀 수 있는지(지난 날짜 · 승인 대기 · 사장님 전용 칸)
   function canPhotoChange(where) {
     var w = text(where);
     if (w.indexOf('req:') === 0) return isOwner();
+    if (w.indexOf('meter') === 0) {
+      var mp = meterWhereParts(w);
+      if (!mp) return isOwner();
+      // 객실 구분 전(이전) 기록은 사장님만 정리한다
+      if (mp.room === METER_LEGACY) return isOwner();
+      if (isOwner()) return true;
+      return !isPastDate() && !meterPending(mp.room, mp.kind);
+    }
     if (isOwner()) return true;
     if (isPastDate()) return false;
-    if (w.indexOf('meter:') === 0) return !meterPending(w.slice(6));
     if (w === 'sup:') return !pendingFor('supplies');
     if (w.indexOf('note:') === 0) return !pendingFor('note' + Math.round(num(w.slice(5), -1)));
     return true;
@@ -2120,12 +2359,13 @@
   function pendCard(ctx) {
     var pe = ctx.pe;
     var box = mkEl('div', 'pend-one');
-    var who = ctx.room === 'meter'
-      ? (METER_NAME[ctx.key] || itemLabel(ctx.key))
+    var isMeter = text(ctx.room).indexOf('meter') === 0;
+    var who = isMeter
+      ? (meterRoomName(meterRoomOfKey(ctx.room)) + ' ' + (METER_NAME[ctx.key] || itemLabel(ctx.key)))
       : (itemLabel(ctx.key) + ' · ' + shortName(ctx.room));
     box.appendChild(mkEl('div', 'pend-head', '⏳ ' + who + ' · ' + (pe.by || '직원') + ' 요청' +
       (pe.at > 0 ? (' · ' + formatStamp(pe.at)) : '')));
-    var head = mkEl('div', 'pend-meta', ctx.room === 'meter'
+    var head = mkEl('div', 'pend-meta', isMeter
       ? attendMonthLabel(ctx.month || text(ctx.date).slice(0, 7))
       : formatDateKo(ctx.date));
     box.appendChild(head);
@@ -2203,24 +2443,27 @@
         box.classList.add('hidden');
       }
     }
-    for (var m = 0; m < METER_KINDS.length; m++) {
-      var kind = METER_KINDS[m];
-      var mp = meterPending(kind);
-      setPendTag('pendTag-' + kind, !!mp);
-      var mb = el('pendBox-' + kind);
-      if (!mb) continue;
-      if (mp && !staff) {
-        var msig = pendSig(mp);
-        if (mb.__pendSig !== msig) {
-          mb.__pendSig = msig;
+    for (var mr = 0; mr < METER_ROOMS.length + 1; mr++) {
+      var mroom = (mr < METER_ROOMS.length) ? METER_ROOMS[mr] : METER_LEGACY;
+      for (var m = 0; m < METER_KINDS.length; m++) {
+        var kind = METER_KINDS[m];
+        var mp = meterPending(mroom, kind);
+        setPendTag(meterPendTagId(mroom, kind), !!mp);
+        var mb = el(meterPendBoxId(mroom, kind));
+        if (!mb) continue;
+        if (mp && !staff) {
+          var msig = pendSig(mp);
+          if (mb.__pendSig !== msig) {
+            mb.__pendSig = msig;
+            clearNode(mb);
+            mb.appendChild(pendCard({ date: state.date, month: monthKey(), room: 'meter:' + mroom, key: kind, pe: mp }));
+          }
+          mb.classList.remove('hidden');
+        } else {
+          mb.__pendSig = '';
           clearNode(mb);
-          mb.appendChild(pendCard({ date: state.date, month: monthKey(), room: 'meter', key: kind, pe: mp }));
+          mb.classList.add('hidden');
         }
-        mb.classList.remove('hidden');
-      } else {
-        mb.__pendSig = '';
-        clearNode(mb);
-        mb.classList.add('hidden');
       }
     }
 
@@ -2345,10 +2588,11 @@
     if (state.log.length > LOG_MAX) state.log = state.log.slice(0, LOG_MAX);
   }
 
-  function recordEdit(forceNew, kindOfField) {
+  function recordEdit(forceNew, kindOfField, roomKeyWanted) {
     var w = writerName();
     var now = new Date().getTime();
-    var roomKey = state.active;
+    var roomKey = (typeof roomKeyWanted === 'string' && ROOM_KEYS.indexOf(roomKeyWanted) >= 0)
+      ? roomKeyWanted : state.active;
     var d = state.date;
     var f = kindOfField || 'a';
     var top = state.log.length ? state.log[0] : null;
@@ -2570,25 +2814,21 @@
 
   function monthKey() { return text(state.date).slice(0, 7); }
 
-  function meterEntry(kind, create) {
+  // 계량기 한 칸(객실 x 수도/도시가스)의 사진 목록. 구버전 자리('l')는 새 칸을 만들지 않는다.
+  function meterEntry(room, kind, create) {
     if (METER_KINDS.indexOf(kind) < 0) return null;
     var mk = monthKey();
     if (!RE_DATE.test(text(mk + '-01'))) return null;
-    if (!state.meters || typeof state.meters !== 'object') {
-      if (!create) return null;
-      state.meters = {};
+    var rk = text(room) || 'h';
+    var canCreate = !!create && rk !== METER_LEGACY;
+    var bucket = meterBucket(mk, rk, canCreate);
+    if (!bucket) return null;
+    if (!bucket[kind] || typeof bucket[kind] !== 'object') {
+      if (!canCreate) return null;
+      bucket[kind] = { photos: [], by: '', at: 0 };
     }
-    if (!state.meters[mk] || typeof state.meters[mk] !== 'object') {
-      if (!create) return null;
-      state.meters[mk] = {};
-    }
-    var day = state.meters[mk];
-    if (!day[kind] || typeof day[kind] !== 'object') {
-      if (!create) return null;
-      day[kind] = { photos: [], by: '', at: 0 };
-    }
-    if (!isArray(day[kind].photos)) day[kind].photos = [];
-    return day[kind];
+    if (!isArray(bucket[kind].photos)) bucket[kind].photos = [];
+    return bucket[kind];
   }
 
   // 'note:0' / 'meter:water' → 사진 목록(없으면 null)
@@ -2614,7 +2854,8 @@
       return rs.supPhotos;
     }
     if (parts[0] === 'meter') {
-      var e = meterEntry(parts[1], false);
+      var mp = meterWhereParts(text(where));
+      var e = meterEntry(mp ? mp.room : 'h', mp ? mp.kind : text(parts[1]), false);
       return e ? e.photos : null;
     }
     return null;
@@ -2626,12 +2867,13 @@
     return r.noteItems[idx] || null;
   }
 
-  // 사진 목록 + '사진 추가' 버튼을 그린다
-  function renderPhotos(boxId, kind, key) {
+  // 사진 목록 + '사진 추가' 버튼을 그린다 (meterRoom은 계량기일 때 객실 h·o·l)
+  function renderPhotos(boxId, kind, key, meterRoom, noAdd) {
     var box = el(boxId);
     if (!box) return;
+    var room = text(meterRoom) || 'h';
     var where = kind === 'note' ? ('note:' + key) : (kind === 'req' ? 'req:' :
-      (kind === 'sup' ? 'sup:' : ('meter:' + key)));
+      (kind === 'sup' ? 'sup:' : meterWhere(room, key)));
     var list;
     if (kind === 'note') {
       var it = noteItemAt(key);
@@ -2641,7 +2883,7 @@
     } else if (kind === 'sup') {
       list = isArray(cur().supPhotos) ? cur().supPhotos : [];
     } else {
-      var e = meterEntry(key, false);
+      var e = meterEntry(room, key, false);
       list = e ? e.photos : [];
     }
     var canChange = canPhotoChange(where);
@@ -2678,7 +2920,7 @@
       }
       box.appendChild(wrap);
     }
-    if (canChange && list.length < PHOTO_MAX_ITEMS) {
+    if (canChange && !noAdd && list.length < PHOTO_MAX_ITEMS) {
       var add = document.createElement('button');
       add.setAttribute('type', 'button');
       add.className = 'photoadd';
@@ -2735,7 +2977,10 @@
     if (parts[0] === 'note') input = el('niFile' + Math.round(num(parts[1], -1)));
     else if (parts[0] === 'req') input = el('reqFile');
     else if (parts[0] === 'sup') input = el('supFile');
-    else if (parts[0] === 'meter') input = el(parts[1] === 'gas' ? 'meterFileGas' : 'meterFileWater');
+    else if (parts[0] === 'meter') {
+      var mpk = meterWhereParts(text(where));
+      input = el('meterFile-' + (mpk ? mpk.room : 'h') + '-' + (mpk ? mpk.kind : 'water'));
+    }
     if (input && input.click) { try { input.click(); return true; } catch (e) {} }
     return false;
   }
@@ -2762,7 +3007,8 @@
     }
     var list;
     if (parts[0] === 'meter') {
-      var me = meterEntry(parts[1], true);
+      var mpa = meterWhereParts(text(where));
+      var me = mpa ? meterEntry(mpa.room, mpa.kind, true) : null;
       list = me ? me.photos : null;
     } else if (parts[0] === 'req') {
       if (!isOwner()) {
@@ -2814,10 +3060,11 @@
       r.touched = true;
       recordEdit(false, 's');
     } else {
-      var e = meterEntry(parts[1], true);
+      var mpe = meterWhereParts(text(where));
+      var e = mpe ? meterEntry(mpe.room, mpe.kind, true) : null;
       if (e) { e.by = writerName(); e.at = now; }
-      r.touched = true;
-      recordEdit(false, 'm');
+      // 계량기 사진은 그 날 객실 체크(인원·수건 등)를 입력한 것으로 치지 않는다
+      recordEdit(false, 'm', mpe && METER_ROOM_FULL[mpe.room] ? METER_ROOM_FULL[mpe.room] : '');
     }
     render(false);
     saveNow();
@@ -2845,8 +3092,11 @@
     list.splice(idx, 1);
     // 확정본·승인 대기 요청이 아직 쓰는 사진이면 본문은 남긴다
     if (!imageProtected(id)) removeImage(id);
-    recordEdit(false, text(where).indexOf('meter:') === 0 ? 'm'
-      : (text(where).indexOf('sup:') === 0 ? 's' : 'n'));
+    var dw = text(where);
+    var dmp = meterWhereParts(dw);
+    recordEdit(false, dw.indexOf('meter') === 0 ? 'm'
+      : (dw.indexOf('sup:') === 0 ? 's' : 'n'),
+      (dmp && METER_ROOM_FULL[dmp.room]) ? METER_ROOM_FULL[dmp.room] : '');
     render(false);
     saveNow();
     toast('사진을 지웠어요.');
@@ -2956,7 +3206,7 @@
     if (!node || !node.files || !node.files.length) return false;
     if (node.__busy) return false;
     var where = (node.getAttribute('data-photo') === 'meter')
-      ? ('meter:' + text(node.getAttribute('data-kind')))
+      ? meterWhere(node.getAttribute('data-meterroom'), node.getAttribute('data-kind'))
       : (node.getAttribute('data-photo') === 'req'
         ? 'req:'
         : (node.getAttribute('data-photo') === 'sup'
@@ -2976,9 +3226,10 @@
     var have = 0;
     if (list) {
       have = list.length;
-    } else if (text(where).indexOf('meter:') === 0) {
+    } else if (text(where).indexOf('meter') === 0) {
       // 아직 이번 달 칸이 없어도 담을 수 있다(장수는 0에서 시작)
-      var prevMeter = meterEntry(text(where).split(':')[1], false);
+      var prevMp = meterWhereParts(text(where));
+      var prevMeter = prevMp ? meterEntry(prevMp.room, prevMp.kind, false) : null;
       have = prevMeter ? prevMeter.photos.length : 0;
     } else {
       resetInput();
@@ -3024,38 +3275,131 @@
     return true;
   }
 
-  // 월간 계량기 두 칸(수도 7일 · 도시가스 25일)을 그린다
+  // 월간 계량기: 3층 헤윰·6층 오롯 칸을 따로 그린다(수도 7일 · 도시가스 25일)
   function renderMeters() {
     var m = parseISO(state.date);
     var mt = el('meterMonth');
     if (mt) mt.textContent = m ? ((m.getFullYear()) + '년 ' + (m.getMonth() + 1) + '월') : monthKey();
     var day = m ? m.getDate() : 0;
+    for (var r = 0; r < METER_ROOMS.length; r++) {
+      var room = METER_ROOMS[r];
+      var total = 0;
+      for (var i = 0; i < METER_KINDS.length; i++) {
+        var k = METER_KINDS[i];
+        var due = (day === METER_DAY[k]);
+        var box = el(meterBoxId(room, k));
+        if (box) {
+          if (due) box.classList.add('due'); else box.classList.remove('due');
+        }
+        var chip = el(meterDueId(room, k));
+        if (chip) chip.textContent = due ? ('오늘 ' + METER_DAY[k] + '일 · 촬영') : ('매달 ' + METER_DAY[k] + '일');
+        var guide = el(meterGuideId(room, k));
+        if (guide) {
+          guide.textContent = due
+            ? ('오늘이 ' + METER_DAY[k] + '일이에요. ' + meterRoomName(room) + ' 계량기 사진을 지금 남겨 주세요.')
+            : ('매달 ' + METER_DAY[k] + '일 기준으로 ' + meterRoomName(room) + ' 계량기 사진을 남겨 주세요. 다른 날에도 올릴 수 있어요.');
+        }
+        var e = meterEntry(room, k, false);
+        var n = (e && isArray(e.photos)) ? e.photos.length : 0;
+        total += n;
+        var sum = el(meterSumId(room, k));
+        if (sum) {
+          sum.textContent = n
+            ? ((e.by ? ('올린 사람: ' + e.by + ' · ') : '') + '사진 ' + n + '장')
+            : '아직 사진이 없어요.';
+          sum.classList.remove('hidden');
+        }
+        renderPhotos(meterPhotoBoxId(room, k), 'meter', k, room, false);
+      }
+      var rbadge = el('meterBadge-' + room);
+      if (rbadge) {
+        rbadge.textContent = total ? ('사진 ' + total + '장') : '아직 없음';
+        rbadge.className = 'mr-badge' + (total ? ' on' : '');
+      }
+    }
+    renderMeterLegacy();
+  }
+
+  // 객실을 나누기 전(구버전) 기록: 지우지 않고 보여 주고, 사장님은 해당 객실로 옮길 수 있다
+  function renderMeterLegacy() {
+    var wrap = el('meterLegacy');
+    if (!wrap) return;
+    var node = meterMonthNode(monthKey(), false);
+    var shown = meterBucketFilled(node);
+    if (!shown) { wrap.classList.add('hidden'); return; }
+    wrap.classList.remove('hidden');
     for (var i = 0; i < METER_KINDS.length; i++) {
       var k = METER_KINDS[i];
-      var box = el(k === 'water' ? 'meterWaterBox' : 'meterGasBox');
-      var due = (day === METER_DAY[k]);
-      if (box) {
-        if (due) box.classList.add('due'); else box.classList.remove('due');
-      }
-      var chip = el(k === 'water' ? 'waterDue' : 'gasDue');
-      if (chip) chip.textContent = due ? ('오늘 ' + METER_DAY[k] + '일 · 촬영') : ('매달 ' + METER_DAY[k] + '일');
-      var guide = el(k === 'water' ? 'waterGuide' : 'gasGuide');
-      if (guide) {
-        guide.textContent = due
-          ? ('오늘이 ' + METER_DAY[k] + '일이에요. 지금 계량기 사진을 남겨 주세요.')
-          : ('매달 ' + METER_DAY[k] + '일 기준으로 계량기 사진을 남겨 주세요. 다른 날에도 올릴 수 있어요.');
-      }
-      var e = meterEntry(k, false);
-      var n = e ? e.photos.length : 0;
-      var sum = el(k === 'water' ? 'waterSum' : 'gasSum');
+      var e = meterEntry(METER_LEGACY, k, false);
+      var n = (e && isArray(e.photos)) ? e.photos.length : 0;
+      var box = el(meterBoxId(METER_LEGACY, k));
+      // 승인 대기 요청이 있으면 지금 사진이 없어도 칸을 보여 준다(사장님이 승인·반려할 수 있게)
+      if (box) box.classList.remove('hidden');
+      var sum = el(meterSumId(METER_LEGACY, k));
       if (sum) {
         sum.textContent = n
           ? ((e.by ? ('올린 사람: ' + e.by + ' · ') : '') + '사진 ' + n + '장')
           : '아직 사진이 없어요.';
         sum.classList.remove('hidden');
       }
-      renderPhotos(k === 'water' ? 'waterPhotos' : 'gasPhotos', 'meter', k);
+      renderPhotos(meterPhotoBoxId(METER_LEGACY, k), 'meter', k, METER_LEGACY, true);
+      var mvb = el(meterMoveBoxId(METER_LEGACY, k));
+      if (mvb) {
+        clearNode(mvb);
+        if (isOwner() && n) {
+          for (var r = 0; r < METER_ROOMS.length; r++) {
+            var room = METER_ROOMS[r];
+            var b = mkEl('button', 'movebtn', meterRoomName(room) + '(으)로 옮기기');
+            b.setAttribute('type', 'button');
+            b.setAttribute('data-act', 'moveMeterLegacy');
+            b.setAttribute('data-kind', k);
+            b.setAttribute('data-room', room);
+            mvb.appendChild(b);
+          }
+        }
+      }
     }
+  }
+
+  // 이전(객실 구분 전) 사진을 사장님이 해당 객실 칸으로 옮긴다
+  function moveMeterLegacy(kind, room) {
+    if (!isOwner()) { toast('사장님만 사진을 옮길 수 있어요.'); return false; }
+    if (METER_KINDS.indexOf(text(kind)) < 0 || METER_ROOMS.indexOf(text(room)) < 0) return false;
+    var k = text(kind), rk = text(room);
+    var src = meterEntry(METER_LEGACY, k, false);
+    if (!src || !isArray(src.photos) || !src.photos.length) return false;
+    var dst = meterEntry(rk, k, true);
+    if (!dst) return false;
+    var roomLeft = PHOTO_MAX_ITEMS - dst.photos.length;
+    if (roomLeft <= 0) { toast('옮길 칸이 이미 사진 ' + PHOTO_MAX_ITEMS + '장으로 가득하다.'); return false; }
+    var moved = 0, keep = [], i;
+    for (i = 0; i < src.photos.length; i++) {
+      if (moved < roomLeft) { dst.photos.push(src.photos[i]); moved++; }
+      else keep.push(src.photos[i]);
+    }
+    dst.by = text(src.by) || writerName();
+    dst.at = Math.max(0, Math.round(num(src.at, 0))) || new Date().getTime();
+    var lnode = meterMonthNode(monthKey(), false);
+    if (keep.length) {
+      src.photos = keep;
+      src.by = text(src.by);
+      src.at = Math.max(0, Math.round(num(src.at, 0)));
+    } else if (lnode) {
+      delete lnode[k]; // 다 옮겼으면 이전 기록 칸은 비운다
+    }
+    // 확정본도 함께 옮긴다(있던 경우)
+    if (lnode && lnode.committed && lnode.committed[k]) {
+      var cmap = meterCommittedMap(monthKey(), rk, true);
+      if (cmap) cmap[k] = cleanSnap({ photos: dst.photos, by: dst.by, at: dst.at, memo: '', note: '' }, k);
+      if (keep.length) lnode.committed[k] = cleanSnap({ photos: keep, by: src.by, at: src.at, memo: '', note: '' }, k);
+      else delete lnode.committed[k];
+    }
+    recordEdit(true, 'm', METER_ROOM_FULL[rk]);
+    render(true);
+    saveNow();
+    try { syncPush(); } catch (e2) {}
+    toast('이전 사진 ' + moved + '장을 ' + meterRoomName(rk) + ' 계량기로 옮겼어요.');
+    return true;
   }
 
   // ---------- 사장님 전용: 직원 출근 체크(하루 기록 + 이번 달 합계) ----------
@@ -3314,20 +3658,27 @@
     setAttDays('attDaysPark', mk, '박은주');
   }
 
-  // 카톡 문구에 넣을 이번 달 계량기 요약(사진 본문은 넣지 않는다)
-  function meterLine() {
-    var mk = monthKey();
-    var day = (state.meters && state.meters[mk]) ? state.meters[mk] : {};
+  // 카톡 문구에 넣을 이번 달 계량기 요약(객실별·사진 본문은 넣지 않는다)
+  function meterLetterOf(roomKey) {
+    if (roomKey === HEYUM) return 'h';
+    if (roomKey === OROT) return 'o';
+    return '';
+  }
+
+  function meterLineFor(room) {
     var parts = [];
     for (var i = 0; i < METER_KINDS.length; i++) {
       var k = METER_KINDS[i];
-      var e = day[k];
+      var e = meterEntry(room, k, false);
       var n = (e && isArray(e.photos)) ? e.photos.length : 0;
       var at = (e && n && e.photos[0] && e.photos[0].at) ? e.photos[0].at : (e ? e.at : 0);
       parts.push(METER_NAME[k] + (n ? (' 사진 ' + n + '장' + (at > 0 ? ('(' + formatStamp(at) + ')') : '')) : ' 없음'));
     }
     return parts.join(' · ');
   }
+
+  // 예전 호출용: 3층 헤윰 기준
+  function meterLine() { return meterLineFor('h'); }
 
   function setFixLine(id, key) {
     var node = el(id);
@@ -3677,14 +4028,29 @@
     L.push('· 객실비품보충요청' + (r.supplyBy ? ('(' + r.supplyBy + ')') : '') + ': ' +
       (trim(r.supplies) || (spn > 0 || r.supPhotoNote ? '사진' : '없음')) +
       (spn > 0 ? (' (사진 ' + spn + '장)') : (r.supPhotoNote ? (' (' + r.supPhotoNote + ')') : '')));
-    if (key === state.active) L.push('· 계량기: ' + meterLine());
+    var mletter = meterLetterOf(key);
+    if (mletter) L.push('· 계량기(' + meterRoomName(mletter) + '): ' + meterLineFor(mletter));
     L.push('');
     L.push('작성: ' + writerName());
     return L.join('\n');
   }
 
   function stubMessage(key) {
-    return '[' + fullName(key) + '] ' + formatDateKo(state.date) + ' · 청소 없음';
+    var line = '[' + fullName(key) + '] ' + formatDateKo(state.date) + ' · 청소 없음';
+    // 객실 체크는 비었는데 계량기 사진만 있는 경우에도 계량기 상황은 알린다
+    var mletter = meterLetterOf(key);
+    if (mletter && meterHasPhotos(mletter)) {
+      line += '\n· 계량기(' + meterRoomName(mletter) + '): ' + meterLineFor(mletter);
+    }
+    return line;
+  }
+
+  function meterHasPhotos(room) {
+    for (var i = 0; i < METER_KINDS.length; i++) {
+      var e = meterEntry(room, METER_KINDS[i], false);
+      if (e && isArray(e.photos) && e.photos.length) return true;
+    }
+    return false;
   }
 
   function buildCurrent() {
@@ -4825,6 +5191,8 @@
       saveNow();
     } else if (act === 'pickPhoto') {
       pickPhoto(btn.getAttribute('data-where'));
+    } else if (act === 'moveMeterLegacy') {
+      moveMeterLegacy(btn.getAttribute('data-kind'), btn.getAttribute('data-room'));
     } else if (act === 'viewPhoto') {
       openPhoto(btn.getAttribute('data-where'), btn.getAttribute('data-id'));
     } else if (act === 'delPhoto') {
@@ -5046,11 +5414,12 @@
     }
     for (var mk in state.meters) {
       if (!Object.prototype.hasOwnProperty.call(state.meters, mk)) continue;
-      var day = state.meters[mk];
-      if (!day || typeof day !== 'object') continue;
-      for (var i = 0; i < METER_KINDS.length; i++) {
-        var e = day[METER_KINDS[i]];
-        if (e && isArray(e.photos) && e.photos.length) return true;
+      var mbs = meterBucketsOf(mk);
+      for (var mbi = 0; mbi < mbs.length; mbi++) {
+        for (var i2 = 0; i2 < METER_KINDS.length; i2++) {
+          var e = mbs[mbi][METER_KINDS[i2]];
+          if (e && isArray(e.photos) && e.photos.length) return true;
+        }
       }
     }
     // 사장님이 남긴 출근 기록도 이 기기의 내용이다
@@ -5127,15 +5496,17 @@
     }
     for (var mk in state.meters) {
       if (!Object.prototype.hasOwnProperty.call(state.meters, mk)) continue;
-      var mday = state.meters[mk];
-      if (!mday || typeof mday !== 'object') continue;
-      for (var k = 0; k < METER_KINDS.length; k++) {
-        var me = mday[METER_KINDS[k]];
-        if (!me || !isArray(me.photos)) continue;
-        for (var p = 0; p < me.photos.length; p++) add(me.photos[p] ? me.photos[p].i : '');
+      var mbs = meterBucketsOf(mk);
+      for (var mbi = 0; mbi < mbs.length; mbi++) {
+        var mbk = mbs[mbi];
+        for (var k = 0; k < METER_KINDS.length; k++) {
+          var me = mbk[METER_KINDS[k]];
+          if (!me || !isArray(me.photos)) continue;
+          for (var p = 0; p < me.photos.length; p++) add(me.photos[p] ? me.photos[p].i : '');
+        }
+        addSnapPhotoIds(mbk.committed, add);
+        addPendingPhotoIds(mbk.pendingEdits, add);
       }
-      addSnapPhotoIds(mday.committed, add);
-      addPendingPhotoIds(mday.pendingEdits, add);
     }
     return out;
   }
@@ -5320,7 +5691,8 @@
       next[dk] = emptyDayFrom(d.rooms || {});
     }
     state.byDate = next;
-    state.meters = cleanMeters(data.meters);
+    // 구버전 앱(객실 구분 전 구조)이 올린 저장분이 객실별 계량기 칸을 통째로 지우지 않게 한다
+    state.meters = mergeMeterRooms(cleanMeters(data.meters), state.meters, data.meters);
     state.attendance = cleanAttendance(data.attendance);
     state.log = cleanLog(data.log);
     if (typeof data.pw === 'string' && data.pw) state.pw = data.pw;
@@ -5648,19 +6020,29 @@
       var it = noteItemAt(Math.round(num(idx, -1)));
       return (it && isArray(it.photos)) ? it.photos.length : 0;
     },
-    // 월간 계량기(검증용)
+    // 월간 계량기(검증용) — room: 'h'(3층 헤윰) · 'o'(6층 오롯) · 'l'(객실 구분 전)
     meterMonth: monthKey,
     meterDue: function (kind) {
       var m = parseISO(state.date);
       return !!m && m.getDate() === METER_DAY[kind];
     },
-    addMeterPhoto: function (kind, dataUrl) { return addPhoto('meter:' + text(kind), dataUrl); },
-    delMeterPhoto: function (kind, id) { return delPhoto('meter:' + text(kind), id); },
-    meterPhotos: function (kind) {
-      var e = meterEntry(text(kind), false);
+    meterRooms: function () { return METER_ROOMS.slice(0); },
+    meterRoomName: meterRoomName,
+    meterWhere: meterWhere,
+    addMeterPhoto: function (kind, dataUrl, room) {
+      return addPhoto(meterWhere(room || 'h', kind), dataUrl);
+    },
+    delMeterPhoto: function (kind, id, room) {
+      return delPhoto(meterWhere(room || 'h', kind), id);
+    },
+    meterPhotos: function (kind, room) {
+      var e = meterEntry(text(room) || 'h', text(kind), false);
       return e ? e.photos.slice(0) : [];
     },
-    meterSummary: meterLine,
+    meterSummary: function (room) { return meterLineFor(text(room) || 'h'); },
+    meterLegacyVisible: function () { return meterBucketFilled(meterMonthNode(monthKey(), false)); },
+    moveMeterLegacy: moveMeterLegacy,
+    meterStore: function () { return JSON.parse(JSON.stringify(state.meters)); },
     // 사장님 전용 출근 체크(검증용)
     attendance: {
       get: function (date, who) { return attendOf(date || state.date, who); },
@@ -5763,16 +6145,14 @@
         var r = (day && day.rooms) ? day.rooms[roomKey || state.active] : null;
         return (r && r.committed) ? (r.committed[text(key)] || null) : null;
       },
-      meterCommitted: function (kind, date) {
+      meterCommitted: function (kind, date, room) {
         var d = RE_DATE.test(text(date)) ? text(date) : state.date;
-        var md = meterDay(d.slice(0, 7), false);
-        if (!md || !md.committed) return null;
-        return md.committed[text(kind)] || null;
+        var mb = meterBucket(d.slice(0, 7), text(room) || 'h', false);
+        if (!mb || !mb.committed) return null;
+        return mb.committed[text(kind)] || null;
       },
-      meterPending: function (kind) {
-        var md = meterDay(monthKey(), false);
-        if (!md || !md.pendingEdits) return null;
-        return md.pendingEdits[text(kind)] || null;
+      meterPending: function (kind, room) {
+        return meterPending(text(room) || 'h', text(kind));
       },
       tag: function (key) {
         var n = el('pendTag-' + text(key));
@@ -5809,8 +6189,10 @@
         }
         walk(el('approveList'));
         for (var i = 0; i < STAFF_ITEMS.length; i++) walk(el('pendBox-' + STAFF_ITEMS[i]));
-        walk(el('pendBox-water'));
-        walk(el('pendBox-gas'));
+        for (var mr = 0; mr < METER_ROOMS.length + 1; mr++) {
+          var mrm = (mr < METER_ROOMS.length) ? METER_ROOMS[mr] : METER_LEGACY;
+          for (var mk2 = 0; mk2 < METER_KINDS.length; mk2++) walk(el(meterPendBoxId(mrm, METER_KINDS[mk2])));
+        }
         return out;
       },
       notice: function () {
@@ -5834,10 +6216,13 @@
       for (i = 0; i < r.noteItems.length; i++) {
         if (isArray(r.noteItems[i].photos)) n += r.noteItems[i].photos.length;
       }
-      for (i = 0; i < METER_KINDS.length; i++) {
-        k = METER_KINDS[i];
-        e = meterEntry(k, false);
-        if (e) n += e.photos.length;
+      for (i = 0; i < METER_ROOMS.length + 1; i++) {
+        var mbr = (i < METER_ROOMS.length) ? METER_ROOMS[i] : METER_LEGACY;
+        for (var kj = 0; kj < METER_KINDS.length; kj++) {
+          k = METER_KINDS[kj];
+          e = meterEntry(mbr, k, false);
+          if (e) n += e.photos.length;
+        }
       }
       return n;
     },
