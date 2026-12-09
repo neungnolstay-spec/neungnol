@@ -2888,8 +2888,11 @@
     }
     var canChange = canPhotoChange(where);
     // 목록이 그대로면 다시 그리지 않는다(메모를 칠 때마다 사진을 새로 읽지 않게)
+    // 사진 본문이 나중에 도착(다른 폰에서 받기)해도 그려지도록 있는지 여부도 서명에 넣는다
     var sig = (canChange ? '1' : '0') + '|';
-    for (var si = 0; si < list.length; si++) sig += list[si].i + ',';
+    for (var si = 0; si < list.length; si++) {
+      sig += list[si].i + (readImage(list[si].i) ? '1' : '0') + ',';
+    }
     if (box.__phSig === sig) return;
     box.__phSig = sig;
     while (box.children && box.children.length) box.removeChild(box.children[0]);
