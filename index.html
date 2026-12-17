@@ -410,6 +410,42 @@
     background:#fff4e5; border:2px solid #f0a33c; color:#6b3f05;
     font-size:14px; font-weight:700; line-height:1.5;}
   .nomode b{display:block; font-size:15px; margin-bottom:4px;}
+  /* 요일별 쓰레기 배출안내(수영구 종량제봉투) — 상단 고정 카드 */
+  .trashcard{width:calc(100% - 24px); max-width:576px; margin:10px auto 0; background:#fff;
+    border:1px solid var(--line); border-radius:14px; padding:9px 10px 10px;
+    box-shadow:0 1px 2px rgba(16,30,50,.05);}
+  .tc-head{display:flex; align-items:center; gap:5px; margin:0 0 7px; flex-wrap:wrap;}
+  .tc-ico{font-size:13px; line-height:1;}
+  .tc-title{font-size:12.5px; font-weight:800; color:#1b2b3d; letter-spacing:-.35px;}
+  .tc-where{font-size:10px; font-weight:700; color:#93a2b3; letter-spacing:-.2px;}
+  .tc-today{margin-left:auto; font-size:10px; font-weight:800; color:var(--accent);
+    background:var(--accent-soft); border-radius:999px; padding:2px 8px; white-space:nowrap;
+    letter-spacing:-.2px;}
+  .tc-grid{display:grid; grid-template-columns:1fr 1fr; gap:5px;}
+  .tc-col{border:1px solid var(--line); border-radius:9px; padding:5px 7px 6px;
+    background:#fbfcfe; min-width:0;}
+  .tc-col.on{border-color:#a9c8ff; background:#eef4ff;}
+  .tc-day{display:flex; align-items:center; gap:4px; font-size:11px; font-weight:800;
+    color:#1b2b3d; letter-spacing:-.3px; margin:0 0 3px; line-height:1.25;}
+  .tc-col.on .tc-day{color:#12407f;}
+  .tc-kind{font-size:9px; font-weight:800; color:#8b98a8; letter-spacing:-.2px;}
+  .tc-col.on .tc-kind{color:#5b7fae;}
+  .tc-on{margin-left:auto; font-size:8.5px; font-weight:800; color:#fff; background:var(--accent);
+    border-radius:999px; padding:1px 5px; letter-spacing:-.2px; line-height:1.5;}
+  .tc-line{margin:0 0 2px; font-size:10.5px; line-height:1.35; color:#31445c; letter-spacing:-.2px;}
+  .tc-line:last-child{margin-bottom:0;}
+  .tc-line b{font-weight:800;}
+  .tc-line i{font-style:normal; font-weight:700; color:#7f8d9e; margin-left:3px; font-size:9.5px;}
+  .tc-items{margin:0; font-size:10.5px; line-height:1.42; color:#31445c; letter-spacing:-.3px;
+    word-break:keep-all;}
+  .tc-none{margin:0; font-size:10.5px; font-weight:800; color:#93a2b3; letter-spacing:-.2px;}
+  .tc-note{margin:6px 0 0; font-size:9px; font-weight:700; color:#93a2b3; line-height:1.4;
+    letter-spacing:-.2px;}
+  @media (min-width:560px){
+    .tc-grid{grid-template-columns:repeat(4,1fr);}
+    .tc-line{font-size:11px;}
+    .tc-items{font-size:11px;}
+  }
 </style>
 </head>
 <body>
@@ -430,6 +466,67 @@
   <a class="peek" href="#preview">문구 보기</a>
   <button type="button" class="refresh" id="btnRefresh" data-act="refresh" aria-label="다른 기기에서 고친 내용을 바로 불러오기">🔄<span class="lbl"> 새로고침</span></button>
 </header>
+
+<!-- 요일별 쓰레기 배출안내(부산 수영구 종량제봉투) : 앱을 열면 맨 위에 보이는 고정 카드 -->
+<section class="trashcard" id="trashCard" aria-labelledby="trashTitle">
+  <div class="tc-head">
+    <span class="tc-ico" aria-hidden="true">🗑️</span>
+    <span class="tc-title" id="trashTitle">요일별 쓰레기 배출안내</span>
+    <span class="tc-where">수영구 · 각 대문 앞</span>
+    <span class="tc-today" id="tcTodayTag">오늘</span>
+  </div>
+  <div class="tc-grid">
+    <div class="tc-col" data-days="0,2,4">
+      <div class="tc-day"><span>일·화·목</span><span class="tc-on">오늘</span></div>
+      <p class="tc-line"><b>일반 쓰레기</b><i>규격봉투</i></p>
+      <p class="tc-line"><b>음식물 쓰레기</b><i>전용용기</i></p>
+    </div>
+    <div class="tc-col" data-days="1">
+      <div class="tc-day"><span>월</span><span class="tc-kind">재활용품</span><span class="tc-on">오늘</span></div>
+      <p class="tc-items">연탄재 · 공사장생활폐기물 · 불연성생활폐기물 · 고철·캔 · 비닐 · 스티로폼류 · 종이류 · 폐형광등</p>
+    </div>
+    <div class="tc-col" data-days="3">
+      <div class="tc-day"><span>수</span><span class="tc-kind">재활용품</span><span class="tc-on">오늘</span></div>
+      <p class="tc-items">투명페트병 · 플라스틱류 · 요구르트병 · 유리병 · 소형폐가전 · 의류</p>
+    </div>
+    <div class="tc-col" data-days="5,6">
+      <div class="tc-day"><span>금·토</span><span class="tc-on">오늘</span></div>
+      <p class="tc-none">배출 없음</p>
+    </div>
+  </div>
+  <p class="tc-note">재활용품은 분리배출 · 규격봉투 미사용 시 100만원 이하 과태료</p>
+</section>
+<script>
+/* 요일별 쓰레기 배출안내: 오늘(한국시간) 요일 칸을 강조 */
+(function(){
+  var card = document.getElementById('trashCard');
+  if(!card) return;
+  var NAME = ['일','월','화','수','목','금','토'];
+  function kstDay(){
+    try{
+      var wd = new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',weekday:'short'}).format(new Date());
+      var i = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(wd);
+      if(i >= 0) return i;
+    }catch(e){}
+    return new Date().getDay();
+  }
+  function paint(){
+    var d = kstDay();
+    var cols = card.querySelectorAll('.tc-col');
+    for(var i=0;i<cols.length;i++){
+      var days = (cols[i].getAttribute('data-days')||'').split(',');
+      var on = days.indexOf(String(d)) >= 0;
+      cols[i].className = 'tc-col' + (on ? ' on' : '');
+      var tag = cols[i].querySelector('.tc-on');
+      if(tag) tag.style.display = on ? '' : 'none';
+    }
+    var head = document.getElementById('tcTodayTag');
+    if(head) head.textContent = '오늘 ' + NAME[d] + '요일';
+  }
+  paint();
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) paint(); });
+})();
+</script>
 
 <!-- 최종 수정 현황: 누가 언제 고쳤는지 맨 위에서 바로 -->
 <section class="fixcard" id="fixCard">
