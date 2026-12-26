@@ -222,6 +222,35 @@
     background: #FFFFFF;
     color: #1B8A5A;
   }
+  .today-red-btn {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 14px;
+    background: var(--card-sub);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .today-red-btn.is-red {
+    background: var(--red-soft);
+    border-color: var(--danger);
+    color: var(--red-ink);
+  }
+  .today-red-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--danger);
+    background: transparent;
+  }
+  .today-red-btn.is-red .today-red-dot {
+    background: var(--danger);
+  }
 
   /* Alarm Settings Card */
   .alarm-card {
@@ -315,7 +344,33 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 14px;
+    margin-bottom: 10px;
+  }
+  .cal-mode-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .mode-btn {
+    border: 1px solid var(--line);
+    background: var(--card-sub);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 9px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .mode-btn.active.med {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .mode-btn.active.red {
+    background: var(--red-soft);
+    border-color: var(--danger);
+    color: var(--red-ink);
   }
   .cal-title { font-size: 16px; font-weight: 700; }
   .cal-nav { display: flex; gap: 6px; }
@@ -490,6 +545,10 @@
         </div>
         <div class="stamp-circle" id="stampCircle">○</div>
       </button>
+      <button type="button" class="today-red-btn" id="todayRedBtn" aria-pressed="false">
+        <span id="todayRedLabel">🔴 오늘 빨간색 표시</span>
+        <span class="today-red-dot" aria-hidden="true"></span>
+      </button>
     </section>
 
     <section class="alarm-card">
@@ -531,6 +590,10 @@
           <button type="button" class="nav-btn" id="prevMonth">이전</button>
           <button type="button" class="nav-btn" id="nextMonth">다음</button>
         </div>
+      </div>
+      <div class="cal-mode-bar" role="group" aria-label="달력 체크 모드">
+        <button type="button" class="mode-btn med active" id="modeMedBtn">💊 약 복용 체크</button>
+        <button type="button" class="mode-btn red" id="modeRedBtn">🔴 빨간색 표시</button>
       </div>
       <div class="weekdays">
         <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
@@ -604,6 +667,11 @@
   const todayDateText = document.getElementById("todayDateText");
   const statusPill = document.getElementById("statusPill");
   const todayBtn = document.getElementById("todayBtn");
+  const todayRedBtn = document.getElementById("todayRedBtn");
+  const todayRedLabel = document.getElementById("todayRedLabel");
+  const modeMedBtn = document.getElementById("modeMedBtn");
+  const modeRedBtn = document.getElementById("modeRedBtn");
+  let calMode = "med"; // "med" | "red"
   const btnLabel = document.getElementById("btnLabel");
   const btnSub = document.getElementById("btnSub");
   const stampCircle = document.getElementById("stampCircle");
@@ -628,17 +696,18 @@
   const modalConfirm = document.getElementById("modalConfirm");
   const modalRedToggle = document.getElementById("modalRedToggle");
   let pendingKey = null;
-  let pendingIsFuture = false;
+  let pendingAction = "med"; // "med" | "red"
 
   todayDateText.textContent = `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 (${WEEKDAYS[now.getDay()]})`;
 
-  function openConfirm(key, labelText, fromCalendar) {
+  function openConfirm(key, labelText, fromCalendar, forceRed) {
     pendingKey = key;
-    pendingIsFuture = key > todayStr;
+    const isFuture = key > todayStr;
     const already = isTaken(key);
     const red = isRed(key);
 
-    if (pendingIsFuture) {
+    if (forceRed || isFuture) {
+      pendingAction = "red";
       modalIcon.textContent = "🔴";
       modalTitle.textContent = red ? "빨간색 표시 해제" : "빨간색 표시";
       modalDesc.textContent = red
@@ -648,6 +717,7 @@
       modalConfirm.classList.toggle("danger", !red);
       modalRedToggle.style.display = "none";
     } else {
+      pendingAction = "med";
       if (already) {
         modalIcon.textContent = "↩️";
         modalTitle.textContent = "복용 체크 해제";
@@ -674,7 +744,7 @@
 
   function closeConfirm() {
     pendingKey = null;
-    pendingIsFuture = false;
+    pendingAction = "med";
     confirmModal.classList.remove("open");
   }
 
@@ -684,7 +754,7 @@
   });
   modalConfirm.addEventListener("click", () => {
     if (!pendingKey) return;
-    if (pendingIsFuture) {
+    if (pendingAction === "red") {
       toggleRed(pendingKey);
     } else {
       toggleDate(pendingKey, pendingKey === todayStr);
@@ -834,9 +904,15 @@
       btnSub.textContent = "누르면 확인 팝업이 뜹니다";
       stampCircle.textContent = "○";
     }
+    const redDone = isRed(todayStr);
+    todayRedBtn.classList.toggle("is-red", redDone);
+    todayRedBtn.setAttribute("aria-pressed", redDone ? "true" : "false");
+    todayRedLabel.textContent = redDone ? "🔴 오늘 빨간색 표시됨 (해제)" : "🔴 오늘 빨간색 표시";
   }
 
   function renderCalendar() {
+    modeMedBtn.classList.toggle("active", calMode === "med");
+    modeRedBtn.classList.toggle("active", calMode === "red");
     calTitle.textContent = `${viewYear}년 ${viewMonth + 1}월`;
     calDays.innerHTML = "";
     const firstDay = new Date(viewYear, viewMonth, 1).getDay();
@@ -881,7 +957,7 @@
       btn.appendChild(markSpan);
 
       btn.addEventListener("click", () => {
-        openConfirm(k, k === todayStr ? "오늘" : `${viewMonth + 1}월 ${d}일`, true);
+        openConfirm(k, k === todayStr ? "오늘" : `${viewMonth + 1}월 ${d}일`, true, calMode === "red");
       });
       calDays.appendChild(btn);
     }
@@ -895,7 +971,18 @@
   }
 
   todayBtn.addEventListener("click", () => {
-    openConfirm(todayStr, "오늘", false);
+    openConfirm(todayStr, "오늘", false, false);
+  });
+  todayRedBtn.addEventListener("click", () => {
+    openConfirm(todayStr, "오늘", false, true);
+  });
+  modeMedBtn.addEventListener("click", () => {
+    calMode = "med";
+    renderCalendar();
+  });
+  modeRedBtn.addEventListener("click", () => {
+    calMode = "red";
+    renderCalendar();
   });
 
   document.getElementById("prevMonth").addEventListener("click", () => {
