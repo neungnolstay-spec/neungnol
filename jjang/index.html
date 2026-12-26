@@ -1068,10 +1068,15 @@
       const dateKeys = Object.keys(byDate).sort().reverse().slice(0, 10);
       const dates = dateKeys.map(dk => {
         const entry = byDate[dk] || {};
+        // 체크리스트 객실 키: 신규 '능놀스테이 헤윰(3층)'/'능놀스테이 오롯(6층)', 예전 h/o
         const rooms = entry.rooms || {};
-        const h = rooms.h || {};
-        const o = rooms.o || {};
-        const has = x => !!(x && typeof x === "object" && Object.keys(x).length);
+        const roomKeys = Object.keys(rooms);
+        const hKey = roomKeys.find(k => k.indexOf("헤윰") >= 0) || (rooms.h ? "h" : "");
+        const oKey = roomKeys.find(k => k.indexOf("오롯") >= 0) || (rooms.o ? "o" : "");
+        const h = (hKey && rooms[hKey] && typeof rooms[hKey] === "object") ? rooms[hKey] : {};
+        const o = (oKey && rooms[oKey] && typeof rooms[oKey] === "object") ? rooms[oKey] : {};
+        // 그날 실제로 기록된 객실만 표시 (touched 또는 요청·비품 기록이 있는 경우)
+        const has = x => !!(x && typeof x === "object" && (x.touched === true || Number(x.reqAt || 0) > 0 || Number(x.supplyAt || 0) > 0));
         return {
           date: dk, h_has: has(h), o_has: has(o),
           h_guests: h.guests || h.adults || "", o_guests: o.guests || o.adults || ""
@@ -1957,11 +1962,13 @@
     body.innerHTML = html;
     document.getElementById("formBackdrop").classList.add("open");
     const submitBtn = body.querySelector("[data-submit]");
-    submitBtn.addEventListener("click", async () => {
-      await onSubmit(body);
-      document.getElementById("formBackdrop").classList.remove("open");
-      refreshState();
-    });
+    if (submitBtn) {
+      submitBtn.addEventListener("click", async () => {
+        await onSubmit(body);
+        document.getElementById("formBackdrop").classList.remove("open");
+        refreshState();
+      });
+    }
   }
   document.getElementById("closeFormSheet").addEventListener("click", () => document.getElementById("formBackdrop").classList.remove("open"));
 
