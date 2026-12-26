@@ -690,20 +690,84 @@
   function getVal(key) {
     return localStorage.getItem(PREFIX + key);
   }
+  const FB_MED_URL = "https://neungnol-checklist-default-rtdb.asia-southeast1.firebasedatabase.app/med_sync_v1";
+
+  function fbPutMed(isRedFlag, key, val) {
+    const bucket = isRedFlag ? "reds" : "meds";
+    const url = `${FB_MED_URL}/${bucket}/${encodeURIComponent(key)}.json`;
+    const req = val == null
+      ? fetch(url, { method: "DELETE" })
+      : fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(String(val)) });
+    req.catch(() => {});
+  }
+
+  async function syncWithFirebase() {
+    try {
+      const r = await fetch(`${FB_MED_URL}.json`);
+      if (!r.ok) return;
+      const remote = (await r.json()) || {};
+      const rMeds = remote.meds || {};
+      const rReds = remote.reds || {};
+      const patchMeds = {};
+      const patchReds = {};
+      let changedLocal = false;
+
+      // Upload local-only entries (preserves existing 23-day streak)
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k) continue;
+        if (k.startsWith(PREFIX)) {
+          const d = k.slice(PREFIX.length);
+          if (!(d in rMeds)) patchMeds[d] = localStorage.getItem(k) || "완료";
+        } else if (k.startsWith(RED_PREFIX)) {
+          const d = k.slice(RED_PREFIX.length);
+          if (!(d in rReds)) patchReds[d] = localStorage.getItem(k) || "1";
+        }
+      }
+
+      // Download remote-only entries (synced from all-in-one mini-app)
+      Object.keys(rMeds).forEach(d => {
+        if (!localStorage.getItem(PREFIX + d)) {
+          localStorage.setItem(PREFIX + d, String(rMeds[d] || "완료"));
+          changedLocal = true;
+        }
+      });
+      Object.keys(rReds).forEach(d => {
+        if (!localStorage.getItem(RED_PREFIX + d)) {
+          localStorage.setItem(RED_PREFIX + d, String(rReds[d] || "1"));
+          changedLocal = true;
+        }
+      });
+
+      if (Object.keys(patchMeds).length) {
+        fetch(`${FB_MED_URL}/meds.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patchMeds) }).catch(() => {});
+      }
+      if (Object.keys(patchReds).length) {
+        fetch(`${FB_MED_URL}/reds.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patchReds) }).catch(() => {});
+      }
+      if (changedLocal) renderAll();
+    } catch (e) {}
+  }
+
   function toggleDate(key, useNowTime) {
     const full = PREFIX + key;
     if (localStorage.getItem(full)) {
       localStorage.removeItem(full);
+      fbPutMed(false, key, null);
     } else {
-      localStorage.setItem(full, useNowTime ? nowTimeText() : "완료");
+      const val = useNowTime ? nowTimeText() : "완료";
+      localStorage.setItem(full, val);
+      fbPutMed(false, key, val);
     }
   }
   function toggleRed(key) {
     const full = RED_PREFIX + key;
     if (localStorage.getItem(full)) {
       localStorage.removeItem(full);
+      fbPutMed(true, key, null);
     } else {
       localStorage.setItem(full, "1");
+      fbPutMed(true, key, "1");
     }
   }
 
@@ -1055,6 +1119,8 @@
   });
 
   renderAll();
+  syncWithFirebase();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) syncWithFirebase(); });
 })();
 </script>
 </body>
