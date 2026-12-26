@@ -301,6 +301,15 @@
   .tbtn .ico { font-size: 18px; line-height: 1.1; }
   .legend { display: flex; flex-wrap: wrap; gap: 8px; font-size: 11px; color: var(--muted); margin-top: 8px; }
   .legend span { display: inline-flex; align-items: center; gap: 4px; }
+  .who-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .who-chip {
+    padding: 7px 12px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
+    cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  .who-chip.on {
+    background: var(--green); border-color: var(--green); color: #fff;
+  }
 </style>
 </head>
 <body>
@@ -1973,13 +1982,43 @@
   }
   document.getElementById("closeFormSheet").addEventListener("click", () => document.getElementById("formBackdrop").classList.remove("open"));
 
+  const WHO_PRESETS = ["나","마누라","아들","장모님","동생","재수씨","채미","채연","아버지","어머니"];
+  function whoChipsHtml() {
+    return `<div class="who-chips" id="whoChips">${WHO_PRESETS.map(n => `<button type="button" class="who-chip" data-who="${n}">${n}</button>`).join("")}</div>`;
+  }
+  function bindWhoChips(body) {
+    const chipsWrap = body.querySelector("#whoChips");
+    const whoInput = body.querySelector("#fWho");
+    if (!chipsWrap || !whoInput) return;
+    const parseNames = () => whoInput.value.split(",").map(s => s.trim()).filter(Boolean);
+    const syncChips = () => {
+      const set = new Set(parseNames());
+      chipsWrap.querySelectorAll(".who-chip").forEach(btn => {
+        btn.classList.toggle("on", set.has(btn.dataset.who));
+      });
+    };
+    chipsWrap.querySelectorAll(".who-chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const name = btn.dataset.who;
+        const list = parseNames();
+        const idx = list.indexOf(name);
+        if (idx >= 0) list.splice(idx, 1);
+        else list.push(name);
+        whoInput.value = list.join(", ");
+        syncChips();
+      });
+    });
+    whoInput.addEventListener("input", syncChips);
+    syncChips();
+  }
+
   function openAddTripForm(defaultDate) {
     const startVal = defaultDate || todayStr;
     openForm("✈️ 여행 기록 추가", `
       <div class="grid-2"><div class="field"><label>출발</label><input type="date" id="fStart" value="${startVal}"></div>
       <div class="field"><label>복귀</label><input type="date" id="fEnd" value="${startVal}"></div></div>
       <div class="field"><label>어디로</label><input id="fWhere" placeholder="예: 울진 덕구온천"></div>
-      <div class="field"><label>누구랑</label><input id="fWho" placeholder="예: 가족 4명"></div>
+      <div class="field"><label>누구랑 (버튼 선택 또는 직접 입력)</label>${whoChipsHtml()}<input id="fWho" placeholder="직접 추가도 가능 (예: 진호)"></div>
       <div class="field"><label>메모</label><input id="fMemo" placeholder="숙소·메모"></div>
       <button type="button" class="btn primary" style="width:100%; margin-top:12px;" data-submit>저장</button>
     `, async () => {
@@ -1987,6 +2026,7 @@
         start_date: fStart.value, end_date: fEnd.value, where_place: fWhere.value, who: fWho.value, memo: fMemo.value
       })});
     });
+    bindWhoChips(document.getElementById("formBody"));
   }
 
   document.getElementById("openAddTrip").addEventListener("click", () => openAddTripForm(todayStr));
@@ -1995,7 +2035,7 @@
     openForm("🤝 약속 기록 추가", `
       <div class="grid-2"><div class="field"><label>날짜</label><input type="date" id="fDate" value="${todayStr}"></div>
       <div class="field"><label>시간</label><input type="time" id="fTime"></div></div>
-      <div class="field"><label>누구랑</label><input id="fWho" placeholder="예: 진호"></div>
+      <div class="field"><label>누구랑 (버튼 선택 또는 직접 입력)</label>${whoChipsHtml()}<input id="fWho" placeholder="예: 진호"></div>
       <div class="field"><label>뭐 먹었는지</label><input id="fFood" placeholder="예: 삼겹살, 커피"></div>
       <div class="field"><label>메모</label><input id="fMemo"></div>
       <button type="button" class="btn primary" style="width:100%; margin-top:12px;" data-submit>저장</button>
@@ -2004,6 +2044,7 @@
         date: fDate.value, time: fTime.value, who: fWho.value, food: fFood.value, memo: fMemo.value
       })});
     });
+    bindWhoChips(document.getElementById("formBody"));
   });
 
   function openAddMeetForm(defaultDate) {
