@@ -1,0 +1,2582 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>짱</title>
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="짱" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="theme-color" content="#F5F4EF" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#111513" media="(prefers-color-scheme: dark)" />
+<meta name="format-detection" content="telephone=no" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #F5F4EF;
+    --card: #FFFFFF;
+    --sub: #EFECE3;
+    --text: #1B221E;
+    --muted: #68726C;
+    --line: #E2DDD0;
+    --green: #1B8A5A;
+    --green-soft: #E5F5EC;
+    --green-ink: #0F5C3B;
+    --red: #DC2626;
+    --red-soft: #FEE2E2;
+    --red-ink: #B91C1C;
+    --orange: #EA580C;
+    --orange-soft: #FFEDD5;
+    --orange-ink: #C2410C;
+    --naver: #03C75A;
+    --naver-soft: #E6FAF0;
+    --airbnb: #FF385C;
+    --airbnb-soft: #FFEBEF;
+    --blue: #2563EB;
+    --blue-soft: #DBEAFE;
+    --shadow: 0 6px 20px rgba(27,34,30,0.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #111513;
+      --card: #1A201D;
+      --sub: #232B27;
+      --text: #EEF2EF;
+      --muted: #98A39B;
+      --line: #2B352F;
+      --green: #34D399;
+      --green-soft: rgba(52,211,153,0.16);
+      --green-ink: #A7F3D0;
+      --red: #EF4444;
+      --red-soft: rgba(239,68,68,0.2);
+      --red-ink: #FCA5A5;
+      --orange: #FB923C;
+      --orange-soft: rgba(249,115,22,0.24);
+      --orange-ink: #FDBA74;
+      --naver: #03C75A;
+      --naver-soft: rgba(3,199,90,0.18);
+      --airbnb: #FF5A78;
+      --airbnb-soft: rgba(255,56,92,0.18);
+      --blue: #60A5FA;
+      --blue-soft: rgba(59,130,246,0.2);
+      --shadow: 0 8px 24px rgba(0,0,0,0.35);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    line-height: 1.4;
+  }
+
+  /* Fixed Top TSLA Ticker */
+  .tsla-bar {
+    position: sticky; top: 0; z-index: 40;
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    padding: calc(8px + env(safe-area-inset-top)) 14px 8px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .tsla-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .tsla-tag {
+    background: #E82127; color: #fff; font-weight: 800; font-size: 11px;
+    padding: 3px 7px; border-radius: 6px; letter-spacing: 0.02em; flex-shrink: 0;
+  }
+  .tsla-price { font-family: "JetBrains Mono", monospace; font-size: 15px; font-weight: 700; }
+  .tsla-chg { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 700; }
+  .tsla-chg.up { color: #16A34A; }
+  .tsla-chg.down { color: var(--red); }
+  .tsla-refresh {
+    border: 1px solid var(--line); background: var(--sub); color: var(--text);
+    border-radius: 8px; padding: 5px 9px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+
+  .wrap {
+    max-width: 780px; margin: 0 auto;
+    padding: 12px 12px calc(86px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .tab-panel { display: none; flex-direction: column; gap: 12px; }
+  .tab-panel.active { display: flex; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+  }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .h-title { font-size: 16px; font-weight: 800; margin: 0; }
+  .muted { color: var(--muted); font-size: 12px; }
+
+  .btn {
+    border: 1px solid var(--line); background: var(--sub); color: var(--text);
+    border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .btn.primary { background: var(--green); border-color: var(--green); color: #fff; }
+  .btn.danger { background: var(--red-soft); border-color: var(--red); color: var(--red-ink); }
+  .btn.small { padding: 6px 9px; font-size: 12px; border-radius: 8px; }
+  .btn.active-naver { background: var(--naver-soft); border-color: var(--naver); color: #028A3E; }
+  .btn.active-airbnb { background: var(--airbnb-soft); border-color: var(--airbnb); color: var(--airbnb); }
+
+  /* Summary pills */
+  .stats-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stats-3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+  .stat-pill {
+    border-radius: 12px; padding: 9px 11px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; font-weight: 700; background: var(--sub);
+  }
+  .stat-pill.red { background: var(--red-soft); color: var(--red-ink); }
+  .stat-pill.green { background: var(--green-soft); color: var(--green-ink); }
+  .stat-pill.blue { background: var(--blue-soft); color: var(--blue); }
+  .stat-pill strong { font-family: "JetBrains Mono", monospace; font-size: 14px; }
+
+  .stat-box {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 11px 8px; text-align: center;
+  }
+  .stat-box .num { font-family: "JetBrains Mono", monospace; font-size: 18px; font-weight: 700; }
+  .stat-box .lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* Calendar */
+  .weekdays {
+    display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 4px;
+    text-align: center; font-size: 11px; color: var(--muted); font-weight: 700; margin: 10px 0 6px;
+  }
+  .cal-grid {
+    display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 4px;
+  }
+  .dcell {
+    min-height: 54px; border-radius: 10px; border: 1px solid transparent;
+    background: var(--sub); color: var(--text);
+    padding: 4px 2px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    cursor: pointer; font-family: inherit;
+  }
+  .dcell.empty { background: transparent; cursor: default; }
+  .dcell.today { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
+  .dcell.trip-day { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
+  .dcell.kids-day { background: rgba(236,72,153,0.14); border-color: #EC4899; color: #BE185D; }
+  .dcell.wo-day { background: var(--green-soft); border-color: var(--green); color: var(--green-ink); }
+  .dcell.hosp-day { background: rgba(139,92,246,0.14); border-color: #8B5CF6; color: #6D28D9; }
+  .dcell.meet-day { background: rgba(14,165,233,0.14); border-color: #0EA5E9; color: #0369A1; }
+  @media (prefers-color-scheme: dark) {
+    .dcell.kids-day { background: rgba(236,72,153,0.22); color: #F9A8D4; }
+    .dcell.hosp-day { background: rgba(139,92,246,0.24); color: #DDD6FE; }
+    .dcell.meet-day { background: rgba(14,165,233,0.24); color: #BAE6FD; }
+  }
+  .dcell.marked { background: var(--red-soft); border-color: var(--red); color: var(--red-ink); }
+  .dcell .dnum { font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 700; }
+  .dcell .dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; max-width: 100%; }
+  .dot {
+    width: 6px; height: 6px; border-radius: 50%; display: inline-block;
+  }
+  .dot.naver { background: var(--naver); }
+  .dot.airbnb { background: var(--airbnb); }
+  .dot.acad { background: #F59E0B; }
+  .dot.trip { background: #3B82F6; }
+  .dot.hosp { background: #8B5CF6; }
+  .dot.appt { background: #14B8A6; }
+  .dot.meet { background: #0EA5E9; }
+  .dot.kids { background: #EC4899; }
+  .mini-tags { font-size: 9px; line-height: 1.1; opacity: 0.9; }
+
+  /* Quick record list */
+  .list-stack { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+  .item-row {
+    background: var(--sub); border-radius: 12px; padding: 10px 12px;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+  }
+  .badge {
+    display: inline-block; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+  }
+  .badge.naver { background: var(--naver-soft); color: #028A3E; }
+  .badge.airbnb { background: var(--airbnb-soft); color: var(--airbnb); }
+  .badge.orange { background: var(--orange-soft); color: var(--orange-ink); }
+  .badge.green { background: var(--green-soft); color: var(--green-ink); }
+  .badge.red { background: var(--red-soft); color: var(--red-ink); }
+
+  /* Forms */
+  .field { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+  .field label { font-size: 12px; font-weight: 700; color: var(--muted); }
+  .field input, .field select, .field textarea,
+  input[type="date"], input[type="time"], input[type="text"], input[type="number"],
+  select, textarea {
+    width: 100%; border: 1px solid var(--line); background: var(--bg); color: var(--text);
+    border-radius: 10px; padding: 9px 10px; font-size: 14px; font-family: inherit;
+    min-height: 40px;
+  }
+  input[type="file"] {
+    width: 100%; font-size: 12px; color: var(--muted); padding: 6px 0;
+  }
+  .btn.nowrap { white-space: nowrap; flex-shrink: 0; }
+  .toast {
+    position: fixed; left: 50%; bottom: calc(78px + env(safe-area-inset-bottom));
+    transform: translateX(-50%); background: rgba(27,34,30,0.92); color: #fff;
+    padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    z-index: 120; display: none; white-space: nowrap;
+  }
+  .toast.show { display: block; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .thumb {
+    width: 100%; max-height: 180px; object-fit: cover; border-radius: 10px; margin-top: 6px;
+    border: 1px solid var(--line);
+  }
+
+  /* Medicine Tab specific */
+  .med-hero-btn {
+    width: 100%; border: none; border-radius: 16px; padding: 16px;
+    background: var(--sub); color: var(--text);
+    display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+    font-weight: 800; font-size: 17px;
+  }
+  .med-hero-btn.done { background: var(--green); color: #fff; }
+  .today-red-btn {
+    width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 11px 14px;
+    background: var(--sub); color: var(--text); font-size: 14px; font-weight: 700;
+    display: flex; align-items: center; justify-content: space-between; cursor: pointer; margin-top: 8px;
+  }
+  .today-red-btn.is-red { background: var(--red-soft); border-color: var(--red); color: var(--red-ink); }
+  .mcell {
+    aspect-ratio: 1/1; border-radius: 11px; border: 1px solid transparent;
+    background: var(--sub); color: var(--text);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 1px; cursor: pointer; font-family: "JetBrains Mono", monospace; font-size: 12px; font-weight: 700;
+    padding: 0;
+  }
+  .mcell.empty { background: transparent; cursor: default; }
+  .mcell.today { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
+  .mcell.taken { background: var(--green-soft); color: var(--green-ink); }
+  .mcell.red { background: var(--red-soft); color: var(--red-ink); border-color: var(--red); }
+  .mcell.taken.red { background: var(--orange-soft); color: var(--orange-ink); border-color: var(--orange); box-shadow: inset 0 0 0 1px var(--orange); }
+  .mmark { font-size: 10px; line-height: 1; }
+
+  /* Modal / Sheet */
+  .backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.48); z-index: 80;
+    display: none; align-items: flex-end; justify-content: center; padding: 0;
+  }
+  .backdrop.open { display: flex; }
+  .sheet {
+    width: 100%; max-width: 680px; max-height: 88vh; overflow-y: auto;
+    background: var(--card); border-radius: 22px 22px 0 0;
+    padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+    box-shadow: 0 -10px 40px rgba(0,0,0,0.3);
+  }
+  .sheet-section {
+    border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px;
+  }
+  .center-modal {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100;
+    display: none; align-items: center; justify-content: center; padding: 18px;
+  }
+  .center-modal.open { display: flex; }
+  .modal-card {
+    width: 100%; max-width: 340px; background: var(--card); border-radius: 20px;
+    padding: 20px 18px 16px; text-align: center; border: 1px solid var(--line);
+  }
+
+  /* Bottom Tab Bar */
+  .tabbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+    background: var(--card); border-top: 1px solid var(--line);
+    display: flex; gap: 4px; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 6px 6px calc(8px + env(safe-area-inset-bottom));
+  }
+  .tabbar::-webkit-scrollbar { display: none; }
+  .tbtn {
+    border: none; background: transparent; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    font-size: 11px; font-weight: 700; padding: 6px 10px; cursor: pointer; border-radius: 10px;
+    flex: 0 0 auto; min-width: 56px; white-space: nowrap;
+  }
+  .tbtn.active { color: var(--green); background: var(--green-soft); }
+  .tbtn .ico { font-size: 18px; line-height: 1.1; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; font-size: 11px; color: var(--muted); margin-top: 8px; }
+  .legend span { display: inline-flex; align-items: center; gap: 4px; }
+</style>
+</head>
+<body>
+  <header class="tsla-bar">
+    <div class="tsla-left">
+      <span class="tsla-tag">TSLA</span>
+      <span class="tsla-price" id="tslaPrice">불러오는 중...</span>
+      <span class="tsla-chg" id="tslaChg"></span>
+    </div>
+    <button type="button" class="tsla-refresh nowrap" id="globalRefreshBtn">↻ 전체 새로고침</button>
+  </header>
+
+  <main class="wrap">
+    <!-- TAB 1: 통합 달력 -->
+    <section class="tab-panel active" id="tab-cal">
+      <div class="card">
+        <div class="row">
+          <h2 class="h-title" id="calTitle">2026년 12월</h2>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn small" id="calPrev">이전</button>
+            <button type="button" class="btn small" id="calNext">다음</button>
+          </div>
+        </div>
+        <div class="stats-2" style="margin-top:10px;">
+          <div class="stat-pill red">
+            <span>🔴 이달 특정일</span>
+            <strong id="markMonthCnt">0회</strong>
+          </div>
+          <div class="stat-pill red">
+            <span>📆 연간 총 특정일</span>
+            <strong id="markYearCnt">0회</strong>
+          </div>
+        </div>
+        <div class="weekdays">
+          <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="legend">
+          <span><i class="dot naver"></i>네이버 예약</span>
+          <span><i class="dot airbnb"></i>에어비앤비</span>
+          <span><i class="dot acad"></i>학원</span>
+          <span><i class="dot kids"></i>키즈노트</span>
+          <span><i class="dot trip"></i>여행</span>
+          <span><i class="dot appt"></i>약속</span>
+          <span><i class="dot meet"></i>미팅</span>
+          <span><i class="dot hosp"></i>병원</span>
+        </div>
+      </div>
+
+      <!-- Quick summaries -->
+      <div class="card">
+        <div class="row">
+          <h3 class="h-title">🤝 약속 기록</h3>
+          <button type="button" class="btn small primary" id="openAddAppt">+ 약속 추가</button>
+        </div>
+        <div class="list-stack" id="apptList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 능놀스테이 캘린더 -->
+    <section class="tab-panel" id="tab-stay">
+      <div class="card">
+        <div class="row">
+          <div>
+            <h2 class="h-title">🔗 기존 능놀스테이 체크리스트 연동</h2>
+            <div class="muted" id="checklistSyncMeta">실시간 동기화 확인 전</div>
+          </div>
+          <button type="button" class="btn small" id="refreshChecklistBtn">↻ 동기화</button>
+        </div>
+        <div class="list-stack" id="checklistDatesArea" style="margin-top:8px;"></div>
+        <a href="https://neungnolstay-spec.github.io/neungnol/" class="btn primary" style="display:block; text-align:center; text-decoration:none; margin-top:10px;">기존 체크리스트 웹앱 열기</a>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <div>
+            <h2 class="h-title">🏠 능놀스테이 예약 캘린더</h2>
+            <div class="muted">비밀번호 규칙: 예약자 전화번호 뒷자리 4개 자동</div>
+          </div>
+          <button type="button" class="btn small primary" id="openAddRes">+ 예약</button>
+        </div>
+        <div style="display:flex; gap:6px; margin-top:10px;">
+          <button type="button" class="btn small" id="resFilterAll">전체</button>
+          <button type="button" class="btn small" id="resFilterNaver">네이버</button>
+          <button type="button" class="btn small" id="resFilterAirbnb">에어비앤비</button>
+        </div>
+        <div class="list-stack" id="resList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 아침 약 체크 -->
+    <section class="tab-panel" id="tab-med">
+      <div class="card">
+        <div class="row" style="margin-bottom:10px;">
+          <div>
+            <h2 class="h-title">💊 아침 약 체크</h2>
+            <div class="muted" id="medTodayText">-</div>
+          </div>
+          <span class="badge orange" id="medStatusBadge">복용 전</span>
+        </div>
+        <button type="button" class="med-hero-btn" id="medTodayBtn">
+          <span id="medTodayLabel">오늘 약 먹었어요</span>
+          <span id="medTodayStamp">○</span>
+        </button>
+        <button type="button" class="today-red-btn" id="medTodayRedBtn">
+          <span id="medTodayRedLabel">🔴 오늘 빨간색 표시</span>
+          <span>●</span>
+        </button>
+      </div>
+
+      <div class="stats-3">
+        <div class="stat-box"><div class="num" id="medStreak">0일</div><div class="lbl">연속 복용</div></div>
+        <div class="stat-box"><div class="num" id="medMonth">0일</div><div class="lbl">이번 달</div></div>
+        <div class="stat-box"><div class="num" id="medTotal">0일</div><div class="lbl">누적 체크</div></div>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <h3 class="h-title" id="medCalTitle">2026년 12월</h3>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn small" id="medPrev">이전</button>
+            <button type="button" class="btn small" id="medNext">다음</button>
+          </div>
+        </div>
+        <div class="stats-2" style="margin-top:10px;">
+          <button type="button" class="btn small" id="medModeMed">💊 약 복용 체크</button>
+          <button type="button" class="btn small" id="medModeRed">🔴 빨간색 표시</button>
+        </div>
+        <div class="stats-2" style="margin-top:8px;">
+          <div class="stat-pill green"><span>💊 약 먹은 일수</span><strong id="medCalMedCnt">0일</strong></div>
+          <div class="stat-pill red"><span>🔴 빨간 표시 일수</span><strong id="medCalRedCnt">0일</strong></div>
+        </div>
+        <div class="weekdays">
+          <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+        </div>
+        <div class="cal-grid" id="medCalGrid"></div>
+        <div class="muted" style="text-align:center; margin-top:8px;">초록: 약만 · 빨강: 빨간 표시만 · 주황: 둘 다 체크</div>
+      </div>
+    </section>
+    <!-- TAB 4: 여행 기록 -->
+    <section class="tab-panel" id="tab-trip">
+      <div class="card">
+        <div class="row">
+          <div>
+            <h2 class="h-title">✈️ 연도별 여행 기록</h2>
+            <div class="muted">매년 언제 · 누구랑 · 어디로 · 며칠간 갔는지 한눈에</div>
+          </div>
+          <button type="button" class="btn small primary nowrap" id="openAddTrip">+ 여행 추가</button>
+        </div>
+        <div class="stats-2" style="margin-top:10px;">
+          <div class="stat-pill blue"><span>총 여행</span><strong id="tripTotalCnt">0회</strong></div>
+          <div class="stat-pill green"><span>총 일수</span><strong id="tripTotalDays">0일</strong></div>
+        </div>
+        <div id="tripYearFilters" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <h3 class="h-title" id="tripCalTitle">2026년 12월</h3>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn small" id="tripCalPrev">이전</button>
+            <button type="button" class="btn small" id="tripCalNext">다음</button>
+          </div>
+        </div>
+        <div class="weekdays">
+          <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+        </div>
+        <div class="cal-grid" id="tripCalGrid"></div>
+        <div class="muted" style="text-align:center; margin-top:8px;">날짜를 누르면 그날 출발하는 여행을 바로 기록할 수 있어요</div>
+      </div>
+
+      <div id="tripListByYear" style="display:flex; flex-direction:column; gap:12px;"></div>
+    </section>
+    <!-- TAB 5: 키즈노트 전용 -->
+    <section class="tab-panel" id="tab-kids">
+      <div class="card">
+        <div class="row">
+          <div>
+            <h2 class="h-title">🧒 키즈노트 (26 무지개반 문서진)</h2>
+            <div class="muted">입고 가는 옷 · 식단표 · 행사 · 준비물 한눈에 관리</div>
+          </div>
+          <button type="button" class="btn small primary nowrap" id="openAddKids">+ 추가</button>
+        </div>
+        <div id="kidsCatFilters" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <h3 class="h-title" id="kidsCalTitle">2026년 12월</h3>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn small" id="kidsCalPrev">이전</button>
+            <button type="button" class="btn small" id="kidsCalNext">다음</button>
+          </div>
+        </div>
+        <div class="weekdays">
+          <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+        </div>
+        <div class="cal-grid" id="kidsCalGrid"></div>
+        <div class="muted" style="text-align:center; margin-top:8px;">날짜를 누르면 그날 옷·식단·행사·준비물이 아래에 모여요</div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="margin-bottom:6px;">
+          <h3 class="h-title" id="kidsSelectedTitle">전체 목록</h3>
+          <button type="button" class="btn small nowrap" id="kidsShowAllBtn">이달 전체</button>
+        </div>
+        <div class="list-stack" id="kidsTabList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: 헬스/수영 전용 -->
+    <section class="tab-panel" id="tab-workout">
+      <div class="card">
+        <div class="row">
+          <div>
+            <h2 class="h-title">💪 헬스 · 🏊 수영 기록</h2>
+            <div class="muted">날짜를 누르면 <strong>헬스 · 수영 버튼</strong>이 바로 떠요</div>
+          </div>
+        </div>
+        <div class="stats-2" style="margin-top:10px;">
+          <div class="stat-pill green"><span>💪 이달 헬스</span><strong id="woGymMonth">0일</strong></div>
+          <div class="stat-pill blue"><span>🏊 이달 수영</span><strong id="woSwimMonth">0일</strong></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row">
+          <h3 class="h-title" id="woCalTitle">2026년 12월</h3>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn small" id="woCalPrev">이전</button>
+            <button type="button" class="btn small" id="woCalNext">다음</button>
+          </div>
+        </div>
+        <div class="weekdays">
+          <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+        </div>
+        <div class="cal-grid" id="woCalGrid"></div>
+      </div>
+
+      <!-- 몸무게 기록 카드 -->
+      <div class="card">
+        <div class="row">
+          <div>
+            <h3 class="h-title">⚖️ 몸무게 기록</h3>
+            <div class="muted">날짜별 kg 기록 및 직전 대비 변화</div>
+          </div>
+          <div style="text-align:right;">
+            <strong id="latestWeightTxt" style="font-size:17px;">-</strong>
+            <div class="muted" id="weightDiffTxt" style="font-size:11px;">기록 없음</div>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <input type="date" id="weightDateInput" />
+          <input type="number" step="0.1" id="weightKgInput" placeholder="몸무게 (예: 74.5)" />
+        </div>
+        <div style="display:flex; gap:6px; margin-top:8px;">
+          <input type="text" id="weightMemoInput" placeholder="메모 (예: 아침 공복)" style="flex:1; min-width:0;" />
+          <button type="button" class="btn small primary nowrap" id="saveWeightBtn">저장</button>
+        </div>
+        <div class="list-stack" id="weightList" style="margin-top:10px;"></div>
+      </div>
+
+      <!-- 식단 관리 카드 -->
+      <div class="card">
+        <div class="row">
+          <div>
+            <h3 class="h-title">🍚 식단 관리</h3>
+            <div class="muted">아침 · 점심 · 저녁 사진과 메뉴 메모</div>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <input type="date" id="woMealDateInput" />
+          <select id="woMealSlot">
+            <option value="아침">아침</option>
+            <option value="점심">점심</option>
+            <option value="저녁">저녁</option>
+          </select>
+        </div>
+        <div style="margin-top:8px;">
+          <input type="file" id="woMealPhotoInput" accept="image/*" style="width:100%;" />
+        </div>
+        <div style="display:flex; gap:6px; margin-top:8px;">
+          <input type="text" id="woMealMemoInput" placeholder="먹은 메뉴 메모" style="flex:1; min-width:0;" />
+          <button type="button" class="btn small primary nowrap" id="saveWoMealBtn">식단 저장</button>
+        </div>
+        <div class="list-stack" id="woMealList" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 7: 병원 전용 -->
+    <section class="tab-panel" id="tab-hosp">
+      <div class="card">
+        <div class="row">
+          <div>
+            <h2 class="h-title">🏥 병원 방문 기록</h2>
+            <div class="muted">병원명 · 진료과 · 병명 · 시간별 기록</div>
+          </div>
+          <button type="button" class="btn small primary nowrap" id="openAddHosp">+ 병원 추가</button>
+        </div>
+        <div class="stats-2" style="margin-top:10px;">
+          <div class="stat-pill red"><span>이달 방문</span><strong id="hospMonthCnt">0회</strong></div>
+          <div class="stat-pill blue"><span>올해 총 방문</span><strong id="hospYearCnt">0회</strong></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row">
+          <h3 class="h-title" id="hospCalTitle">2026년 12월</h3>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn small" id="hospCalPrev">이전</button>
+            <button type="button" class="btn small" id="hospCalNext">다음</button>
+          </div>
+        </div>
+        <div class="weekdays">
+          <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+        </div>
+        <div class="cal-grid" id="hospCalGrid"></div>
+        <div class="muted" style="text-align:center; margin-top:8px;">날짜를 누르면 그날 병원 기록을 바로 추가할 수 있어요</div>
+      </div>
+      <div class="card">
+        <h3 class="h-title">방문 내역</h3>
+        <div class="list-stack" id="hospList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 8: 회사 미팅 전용 -->
+    <section class="tab-panel" id="tab-meet">
+      <div class="card">
+        <div class="row">
+          <div>
+            <h2 class="h-title">💼 회사 미팅 관리</h2>
+            <div class="muted">미팅 일정 · 상대/업체 · 장소 · 완료 체크</div>
+          </div>
+          <button type="button" class="btn small primary nowrap" id="openAddMeet">+ 미팅 추가</button>
+        </div>
+        <div class="stats-2" style="margin-top:10px;">
+          <div class="stat-pill blue"><span>예정 미팅</span><strong id="meetTodoCnt">0건</strong></div>
+          <div class="stat-pill green"><span>완료 미팅</span><strong id="meetDoneCnt">0건</strong></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row">
+          <h3 class="h-title" id="meetCalTitle">2026년 12월</h3>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn small" id="meetCalPrev">이전</button>
+            <button type="button" class="btn small" id="meetCalNext">다음</button>
+          </div>
+        </div>
+        <div class="weekdays">
+          <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+        </div>
+        <div class="cal-grid" id="meetCalGrid"></div>
+        <div class="muted" style="text-align:center; margin-top:8px;">날짜를 누르면 그날 회사 미팅을 바로 추가할 수 있어요</div>
+      </div>
+      <div class="card">
+        <h3 class="h-title">미팅 내역</h3>
+        <div class="list-stack" id="meetList"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Date Detail Bottom Sheet -->
+  <div class="backdrop" id="dayBackdrop">
+    <div class="sheet" id="daySheet">
+      <div class="row">
+        <h2 class="h-title" id="daySheetTitle">-</h2>
+        <button type="button" class="btn small" id="closeDaySheet">닫기</button>
+      </div>
+
+      <div class="sheet-section">
+        <div class="muted" style="font-weight:700; margin-bottom:6px;">운동 · 특정일 체크</div>
+        <div class="stats-3">
+          <button type="button" class="btn small" id="togGym">💪 헬스</button>
+          <button type="button" class="btn small" id="togSwim">🏊 수영</button>
+          <button type="button" class="btn small" id="togMark">🔴 특정일</button>
+        </div>
+        <div class="field" style="display:flex; flex-direction:row; gap:6px; align-items:center;">
+          <input type="text" id="markNoteInput" placeholder="특정일 메모 (예: 기념일, 중요 일정)" style="flex:1; min-width:0;" />
+          <button type="button" class="btn small primary nowrap" id="saveMarkNote">저장</button>
+        </div>
+      </div>
+
+      <div class="sheet-section" id="sheetBdaySection" style="display:none;">
+        <div class="muted" style="font-weight:700; margin-bottom:6px;">🎂 가족 생일</div>
+        <div id="sheetBdayArea" class="list-stack"></div>
+      </div>
+
+      <div class="sheet-section">
+        <div class="muted" style="font-weight:700; margin-bottom:6px;">🎒 서진이 학원 · 보충수업</div>
+        <div id="sheetAcademyArea"></div>
+      </div>
+
+      <div class="sheet-section">
+        <div class="muted" style="font-weight:700; margin-bottom:4px;">🍚 식단 기록</div>
+        <div class="muted" style="font-size:12px;">식단 관리(아침·점심·저녁 사진+메모)와 몸무게 기록은 하단 <strong>💪 헬스</strong> 탭에서 관리해요.</div>
+        <div id="sheetMealList" class="list-stack" style="margin-top:6px;"></div>
+        <div style="display:none;">
+          <select id="mealSlot"><option value="아침">아침</option></select>
+          <input type="file" id="mealPhotoInput" accept="image/*" />
+          <input type="text" id="mealMemoInput" />
+          <button type="button" id="saveMealBtn">식단 저장</button>
+        </div>
+      </div>
+
+      <div class="sheet-section">
+        <div class="muted" style="font-weight:700; margin-bottom:6px;">💼 회사 미팅</div>
+        <div id="sheetMeetList" class="list-stack"></div>
+      </div>
+
+      <div class="sheet-section">
+        <div class="muted" style="font-weight:700; margin-bottom:6px;">🏠 능놀스테이 예약</div>
+        <div id="sheetResArea" class="list-stack"></div>
+      </div>
+
+      <div class="sheet-section">
+        <div class="row">
+          <div class="muted" style="font-weight:700;">🧒 키즈노트 (6세반 문서진)</div>
+        </div>
+        <div id="sheetKidsList" class="list-stack"></div>
+        <div class="field">
+          <input type="text" id="kidsTitleInput" placeholder="제목/알림장 요약 (연동 전 직접 추가 가능)" />
+          <textarea id="kidsContentInput" rows="2" placeholder="내용 메모"></textarea>
+          <button type="button" class="btn small primary" id="saveKidsBtn">키즈노트 기록 추가</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic Form Modal -->
+  <div class="backdrop" id="formBackdrop">
+    <div class="sheet">
+      <div class="row">
+        <h2 class="h-title" id="formTitle">추가</h2>
+        <button type="button" class="btn small" id="closeFormSheet">닫기</button>
+      </div>
+      <div id="formBody"></div>
+    </div>
+  </div>
+
+  <!-- Med Confirm Modal -->
+  <div class="center-modal" id="medConfirmModal">
+    <div class="modal-card">
+      <div style="font-size:28px;" id="mcIcon">💊</div>
+      <h3 style="margin:6px 0;" id="mcTitle">확인</h3>
+      <p class="muted" id="mcDesc" style="margin:0 0 14px;"></p>
+      <div class="stats-2">
+        <button type="button" class="btn" id="mcCancel">취소</button>
+        <button type="button" class="btn primary" id="mcOk">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="tabbar">
+    <button type="button" class="tbtn active" data-tab="tab-cal"><span class="ico">📅</span><span>달력</span></button>
+    <button type="button" class="tbtn" data-tab="tab-stay"><span class="ico">🏠</span><span>숙소</span></button>
+    <button type="button" class="tbtn" data-tab="tab-kids"><span class="ico">🧒</span><span>키즈</span></button>
+    <button type="button" class="tbtn" data-tab="tab-trip"><span class="ico">✈️</span><span>여행</span></button>
+    <button type="button" class="tbtn" data-tab="tab-workout"><span class="ico">💪</span><span>헬스</span></button>
+    <button type="button" class="tbtn" data-tab="tab-hosp"><span class="ico">🏥</span><span>병원</span></button>
+    <button type="button" class="tbtn" data-tab="tab-meet"><span class="ico">💼</span><span>미팅</span></button>
+    <button type="button" class="tbtn" data-tab="tab-med"><span class="ico">💊</span><span>약</span></button>
+  </nav>
+  <div class="toast" id="toast">저장됐어요</div>
+
+<script>
+(function () {
+  const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
+  const FIXED_ACADEMY = {
+    2: [{ subject: "미술학원", time: "17:45" }],
+    4: [{ subject: "몬테소리", time: "17:45" }],
+    5: [{ subject: "댄스학원", time: "17:00" }],
+  };
+
+  const FAMILY_BDAYS = {
+    "2026": [
+      { date: "2026-04-07", label: "와이프 생일", cal: "양력 4/7" },
+      { date: "2026-04-16", label: "대욱 님 생일", cal: "양력 4/16" },
+      { date: "2026-05-23", label: "아버지 생신", cal: "음력 4/7" },
+      { date: "2026-06-19", label: "서진이(아들) 생일", cal: "양력 6/19" },
+      { date: "2026-09-22", label: "어머님 생신", cal: "음력 8/12" },
+      { date: "2026-10-22", label: "장모님 생신", cal: "음력 9/12" }
+    ],
+    "2027": [
+      { date: "2027-04-07", label: "와이프 생일", cal: "양력 4/7" },
+      { date: "2027-04-16", label: "대욱 님 생일", cal: "양력 4/16" },
+      { date: "2027-05-12", label: "아버지 생신", cal: "음력 4/7" },
+      { date: "2027-06-19", label: "서진이(아들) 생일", cal: "양력 6/19" },
+      { date: "2027-09-12", label: "어머님 생신", cal: "음력 8/12" },
+      { date: "2027-10-11", label: "장모님 생신", cal: "음력 9/12" }
+    ],
+    "2028": [
+      { date: "2028-04-07", label: "와이프 생일", cal: "양력 4/7" },
+      { date: "2028-04-16", label: "대욱 님 생일", cal: "양력 4/16" },
+      { date: "2028-05-01", label: "아버지 생신", cal: "음력 4/7" },
+      { date: "2028-06-19", label: "서진이(아들) 생일", cal: "양력 6/19" },
+      { date: "2028-09-30", label: "어머님 생신", cal: "음력 8/12" },
+      { date: "2028-10-29", label: "장모님 생신", cal: "음력 9/12" }
+    ],
+    "2029": [
+      { date: "2029-04-07", label: "와이프 생일", cal: "양력 4/7" },
+      { date: "2029-04-16", label: "대욱 님 생일", cal: "양력 4/16" },
+      { date: "2029-05-19", label: "아버지 생신", cal: "음력 4/7" },
+      { date: "2029-06-19", label: "서진이(아들) 생일", cal: "양력 6/19" },
+      { date: "2029-09-19", label: "어머님 생신", cal: "음력 8/12" },
+      { date: "2029-10-19", label: "장모님 생신", cal: "음력 9/12" }
+    ],
+    "2030": [
+      { date: "2030-04-07", label: "와이프 생일", cal: "양력 4/7" },
+      { date: "2030-04-16", label: "대욱 님 생일", cal: "양력 4/16" },
+      { date: "2030-05-08", label: "아버지 생신", cal: "음력 4/7" },
+      { date: "2030-06-19", label: "서진이(아들) 생일", cal: "양력 6/19" },
+      { date: "2030-09-09", label: "어머님 생신", cal: "음력 8/12" },
+      { date: "2030-10-08", label: "장모님 생신", cal: "음력 9/12" }
+    ]
+  };
+  function bdaysOn(dateStr) {
+    const yr = String(dateStr || "").slice(0, 4);
+    return (FAMILY_BDAYS[yr] || []).filter(b => b.date === dateStr);
+  }
+
+  let state = window.initialData || {
+    workouts: {}, marks: {}, meals: [], academy_logs: [],
+    trips: [], appointments: [], hospitals: [], meetings: [], reservations: [],
+    kidsnote: [], meds: {}, med_reds: {}, tsla: { ok: false }
+  };
+
+  const now = new Date();
+  const pad = n => String(n).padStart(2, "0");
+  const fmt = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  const todayStr = fmt(now);
+
+  let calY = now.getFullYear(), calM = now.getMonth();
+  let tripY = now.getFullYear(), tripM = now.getMonth();
+  let kidsY = now.getFullYear(), kidsM = now.getMonth();
+  let kidsCatFilter = "all";
+  let kidsSelectedDate = "";
+  let woY = now.getFullYear(), woM = now.getMonth();
+  let woMode = "gym";
+  let hospY = now.getFullYear(), hospM = now.getMonth();
+  let meetY = now.getFullYear(), meetM = now.getMonth();
+  let medY = now.getFullYear(), medM = now.getMonth();
+  let medMode = "med";
+  let resFilter = "all";
+  let tripYearFilter = "all";
+  let selectedDate = todayStr;
+  let pendingMed = null;
+
+  const esc = s => String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+  }
+
+  function upsertLocalAcademy(payload) {
+    state.academy_logs = (state.academy_logs || []).filter(
+      l => !(l.date === payload.date && l.subject === payload.subject)
+    );
+    state.academy_logs.unshift(payload);
+  }
+
+  // =====================================================================
+  // Firebase RTDB 직접 연동 (정적 GitHub Pages용 — Flask api/ 대체)
+  //   메인 데이터 : /jjang_v1/*   (workouts, marks, meals, weights,
+  //                 academy_logs, trips, appointments, hospitals,
+  //                 meetings, reservations, kidsnote, meal_photos)
+  //   약 체크     : /med_sync_v1/meds, /med_sync_v1/reds  (기존 /med/ 와 동일 경로)
+  //   숙소 체크   : /neungnol_v1/state.json (읽기 전용)
+  // =====================================================================
+  const FB_BASE = "https://neungnol-checklist-default-rtdb.asia-southeast1.firebasedatabase.app";
+  const FB_J = FB_BASE + "/jjang_v1";
+  const FB_MED = FB_BASE + "/med_sync_v1";
+  const FB_CHECK = FB_BASE + "/neungnol_v1/state.json";
+  const PHOTO_MAX_CHARS = 3000000; // data URL 문자열 안전 상한 (약 2.2MB 바이너리)
+
+  async function rtReq(method, url, body) {
+    const opts = { method: method };
+    if (body !== undefined) {
+      opts.headers = { "Content-Type": "application/json" };
+      opts.body = JSON.stringify(body);
+    }
+    const r = await fetch(url, opts);
+    if (!r.ok) throw new Error("http_" + r.status);
+    const t = await r.text();
+    return t ? JSON.parse(t) : null;
+  }
+  const jGet = p => rtReq("GET", FB_J + p);
+  const jPut = (p, v) => rtReq("PUT", FB_J + p, v);
+  const jPost = (p, v) => rtReq("POST", FB_J + p, v);
+  const jPatch = (p, v) => rtReq("PATCH", FB_J + p, v);
+  const jDel = p => rtReq("DELETE", FB_J + p);
+
+  function okResp(obj, status) { return { ok: true, status: status || 200, json: async () => obj }; }
+  function errResp(obj, status) { return { ok: false, status: status || 400, json: async () => obj }; }
+
+  // RTDB 객체(맵/푸시목록) -> 배열 (id = 키)
+  function toList(obj, sortFn) {
+    if (!obj) return [];
+    let arr;
+    if (Array.isArray(obj)) {
+      arr = obj.filter(x => x != null).map((x, i) => Object.assign({}, x, { id: (x && x.id != null) ? String(x.id) : String(i), _key: (x && x.id != null) ? String(x.id) : String(i) }));
+    } else {
+      arr = Object.keys(obj).filter(k => obj[k] != null).map(k => {
+        const v = obj[k];
+        if (v && typeof v === "object") return Object.assign({}, v, { id: String(k), _key: String(k) });
+        return { id: String(k), _key: String(k), value: v };
+      });
+    }
+    if (sortFn) arr.sort(sortFn);
+    return arr;
+  }
+  const byDateDesc = (a, b) => String(b.date || "").localeCompare(String(a.date || "")) || String(b.id).localeCompare(String(a.id));
+  const byStartDesc = (a, b) => String(b.start_date || "").localeCompare(String(a.start_date || "")) || String(b.id).localeCompare(String(a.id));
+  const byDateTimeDesc = (a, b) => String(b.date || "").localeCompare(String(a.date || "")) || String(b.time || "").localeCompare(String(a.time || "")) || String(b.id).localeCompare(String(a.id));
+
+  // ---- 식단 사진: /jjang_v1/meal_photos/{mealKey} (용량 큰 data URL은 meals와 분리) ----
+  let mealPhotoMap = {};
+  let mealPhotosLoaded = false;
+  async function loadMealPhotos(force) {
+    if (mealPhotosLoaded && !force) return mealPhotoMap;
+    try {
+      const obj = await jGet("/meal_photos.json");
+      mealPhotoMap = (obj && typeof obj === "object" && !Array.isArray(obj)) ? obj : {};
+      mealPhotosLoaded = true;
+    } catch (e) {}
+    return mealPhotoMap;
+  }
+  const photoSrc = p => (typeof p === "string" && p.indexOf("data:image/") === 0) ? p : "";
+
+  // ---- TSLA: Yahoo chart API 직접 조회 (CORS/제한 시 안전 안내) ----
+  let tslaQuote = { ok: false };
+  let tslaFetchedAt = 0;
+  async function fetchTsla(force) {
+    if (!force && tslaFetchedAt && (Date.now() - tslaFetchedAt) < 300000) return tslaQuote;
+    const ctl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    const timer = ctl ? setTimeout(() => { try { ctl.abort(); } catch (e) {} }, 7000) : null;
+    try {
+      const urls = [
+        "https://query1.finance.yahoo.com/v8/finance/chart/TSLA?interval=1d&range=5d",
+        "https://query2.finance.yahoo.com/v8/finance/chart/TSLA?interval=1d&range=5d"
+      ];
+      let raw = null, lastErr = null;
+      for (let i = 0; i < urls.length; i++) {
+        try {
+          const r = await fetch(urls[i], { signal: ctl ? ctl.signal : undefined, cache: "no-store" });
+          if (!r.ok) throw new Error("http_" + r.status);
+          raw = await r.json();
+          break;
+        } catch (e1) { lastErr = e1; }
+      }
+      if (!raw) throw lastErr || new Error("no_data");
+      const meta = (raw && raw.chart && raw.chart.result && raw.chart.result[0] && raw.chart.result[0].meta) || {};
+      const price = Number(meta.regularMarketPrice || 0);
+      if (!price) throw new Error("no_price");
+      const prev = Number(meta.chartPreviousClose || meta.previousClose || price);
+      const diff = price - prev;
+      const pct = prev ? (diff / prev * 100) : 0;
+      tslaQuote = {
+        symbol: "TSLA", price: Number(price.toFixed(2)), prev_close: Number(prev.toFixed(2)),
+        diff: Number(diff.toFixed(2)), pct: Number(pct.toFixed(2)),
+        currency: meta.currency || "USD", ok: true
+      };
+    } catch (e) {
+      if (!tslaQuote.ok) tslaQuote = { symbol: "TSLA", price: null, diff: null, pct: null, ok: false, error: "시세 조회 제한" };
+    } finally {
+      if (timer) clearTimeout(timer);
+      tslaFetchedAt = Date.now();
+    }
+    return tslaQuote;
+  }
+
+  // ---- 약 체크: /med/ 페이지와 같은 origin의 localStorage(med_/red_) 미러링 ----
+  function mergeMedLocalStorage(meds, medReds) {
+    try {
+      const localMeds = {}, localReds = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k) continue;
+        if (k.indexOf("med_") === 0) {
+          const d = k.slice(4);
+          if (/^\d{4}-\d{2}-\d{2}$/.test(d)) localMeds[d] = localStorage.getItem(k) || "완료";
+        } else if (k.indexOf("red_") === 0) {
+          const d = k.slice(4);
+          if (/^\d{4}-\d{2}-\d{2}$/.test(d)) localReds[d] = localStorage.getItem(k) || "1";
+        }
+      }
+      const patchMeds = {}, patchReds = {};
+      Object.keys(localMeds).forEach(d => { if (!(d in meds)) patchMeds[d] = localMeds[d]; });
+      Object.keys(localReds).forEach(d => { if (!(d in medReds)) patchReds[d] = localReds[d]; });
+      Object.keys(meds).forEach(d => { try { if (!localStorage.getItem("med_" + d)) localStorage.setItem("med_" + d, meds[d]); } catch (e) {} });
+      Object.keys(medReds).forEach(d => { try { if (!localStorage.getItem("red_" + d)) localStorage.setItem("red_" + d, medReds[d]); } catch (e) {} });
+      if (Object.keys(patchMeds).length) {
+        fetch(FB_MED + "/meds.json", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patchMeds) }).catch(() => {});
+      }
+      if (Object.keys(patchReds).length) {
+        fetch(FB_MED + "/reds.json", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patchReds) }).catch(() => {});
+      }
+      Object.keys(patchMeds).forEach(d => { meds[d] = String(patchMeds[d]); });
+      Object.keys(patchReds).forEach(d => { medReds[d] = String(patchReds[d]); });
+    } catch (e) {}
+  }
+
+  let lastMedRawStr = "";
+
+  async function buildSnapshot(forcePhotos) {
+    const [raw0, medRaw0] = await Promise.all([
+      jGet(".json"),
+      rtReq("GET", FB_MED + ".json").catch(() => null),
+      loadMealPhotos(!!forcePhotos)
+    ]);
+    const raw = (raw0 && typeof raw0 === "object") ? raw0 : {};
+    const medRaw = (medRaw0 && typeof medRaw0 === "object") ? medRaw0 : {};
+    lastMedRawStr = JSON.stringify(medRaw);
+    const meds = {}, medReds = {};
+    Object.keys(medRaw.meds || {}).forEach(k => { if (medRaw.meds[k] != null) meds[k] = String(medRaw.meds[k]); });
+    Object.keys(medRaw.reds || {}).forEach(k => { if (medRaw.reds[k] != null) medReds[k] = String(medRaw.reds[k]); });
+    mergeMedLocalStorage(meds, medReds);
+
+    const workouts = {};
+    Object.keys(raw.workouts || {}).forEach(k => {
+      const v = raw.workouts[k] || {};
+      workouts[k] = { gym: !!v.gym, swim: !!v.swim };
+    });
+    const marks = {};
+    Object.keys(raw.marks || {}).forEach(k => {
+      if (raw.marks[k] == null) return;
+      marks[k] = (typeof raw.marks[k] === "string") ? raw.marks[k] : String((raw.marks[k] && raw.marks[k].note) || "");
+    });
+    const weights = toList(raw.weights, (a, b) => String(b.date || b.id || "").localeCompare(String(a.date || a.id || "")))
+      .map(w => Object.assign({}, w, { date: w.date || w.id }));
+    const meals = toList(raw.meals, byDateDesc).map(m => Object.assign({}, m, {
+      photo: photoSrc(m.photo) || photoSrc(mealPhotoMap[m._key] || "")
+    }));
+    const kidsnote = toList(raw.kidsnote, byDateDesc).map(k => Object.assign({}, k, { photo: photoSrc(k.photo) }));
+    const reservations = toList(raw.reservations, (a, b) =>
+      String(a.check_in || "").localeCompare(String(b.check_in || "")) || String(a.id).localeCompare(String(b.id))
+    ).filter(r => !r.status || r.status === "active");
+
+    return {
+      workouts: workouts,
+      marks: marks,
+      meals: meals,
+      academy_logs: toList(raw.academy_logs, byDateDesc),
+      trips: toList(raw.trips, byStartDesc),
+      appointments: toList(raw.appointments, byDateTimeDesc),
+      hospitals: toList(raw.hospitals, byDateTimeDesc),
+      meetings: toList(raw.meetings, byDateTimeDesc),
+      weights: weights,
+      reservations: reservations,
+      kidsnote: kidsnote,
+      meds: meds,
+      med_reds: medReds,
+      tsla: tslaQuote
+    };
+  }
+
+  async function getChecklistSync() {
+    try {
+      const raw = (await rtReq("GET", FB_CHECK)) || {};
+      const byDate = raw.byDate || {};
+      const dateKeys = Object.keys(byDate).sort().reverse().slice(0, 10);
+      const dates = dateKeys.map(dk => {
+        const entry = byDate[dk] || {};
+        const rooms = entry.rooms || {};
+        const h = rooms.h || {};
+        const o = rooms.o || {};
+        const has = x => !!(x && typeof x === "object" && Object.keys(x).length);
+        return {
+          date: dk, h_has: has(h), o_has: has(o),
+          h_guests: h.guests || h.adults || "", o_guests: o.guests || o.adults || ""
+        };
+      });
+      return {
+        ok: true,
+        updated_at: raw.updatedAt || "",
+        updated_by: raw.updatedBy || "",
+        dates: dates,
+        total_dates: Object.keys(byDate).length
+      };
+    } catch (e) {
+      return { ok: false, error: String(e).slice(0, 120) };
+    }
+  }
+
+  // ---- 기존 Flask api/* 호출을 Firebase RTDB 직접 쓰기로 대체 ----
+  async function apiFetch(url, opts) {
+    opts = opts || {};
+    const method = String(opts.method || "GET").toUpperCase();
+    let body = {};
+    try { body = opts.body ? JSON.parse(opts.body) : {}; } catch (e) { body = {}; }
+    const m = String(url).match(/^api\/([a-z]+)(?:\/([^?]*))?(?:\?([^#]*))?$/);
+    if (!m) return errResp({ ok: false, error: "bad_url" }, 404);
+    const ep = m[1];
+    let arg = "";
+    try { arg = m[2] ? decodeURIComponent(m[2]) : ""; } catch (e) { arg = m[2] || ""; }
+    const qs = m[3] || "";
+
+    try {
+      if (ep === "state" || ep === "load") {
+        const snap = await buildSnapshot(qs.indexOf("photos=1") >= 0);
+        snap.tsla = tslaQuote;
+        return okResp(snap);
+      }
+      if (ep === "tsla") {
+        return okResp(await fetchTsla(qs.indexOf("force=1") >= 0));
+      }
+      if (ep === "checklist") {
+        return okResp(await getChecklistSync());
+      }
+      if (ep === "workout" && method === "POST") {
+        const d = String(body.date || "");
+        const field = body.field;
+        if (!d || (field !== "gym" && field !== "swim")) return errResp({ ok: false, error: "bad_request" }, 400);
+        const cur = (await jGet(`/workouts/${d}.json`)) || {};
+        const next = { gym: !!cur.gym, swim: !!cur.swim };
+        next[field] = !next[field];
+        if (!next.gym && !next.swim) await jDel(`/workouts/${d}.json`);
+        else await jPut(`/workouts/${d}.json`, next);
+        return okResp({ ok: true, date: d, gym: next.gym, swim: next.swim });
+      }
+      if (ep === "weight" && method === "POST") {
+        const d = String(body.date || "").trim();
+        const kgRaw = body.kg;
+        const kg = Math.round(Number(kgRaw) * 100) / 100;
+        if (!d || kgRaw === undefined || kgRaw === null || String(kgRaw).trim() === "" || !isFinite(kg)) {
+          return errResp({ ok: false, error: "invalid_number" }, 400);
+        }
+        await jPut(`/weights/${encodeURIComponent(d)}.json`, {
+          date: d, kg: kg, memo: String(body.memo || "").trim(), created_at: new Date().toISOString()
+        });
+        return okResp({ ok: true, date: d, kg: kg });
+      }
+      if (ep === "weight" && method === "DELETE") {
+        await jDel(`/weights/${encodeURIComponent(arg)}.json`);
+        return okResp({ ok: true });
+      }
+      if (ep === "mark" && method === "POST") {
+        const d = String(body.date || "");
+        const action = body.action || "toggle";
+        const note = String(body.note || "").trim();
+        if (!d) return errResp({ ok: false }, 400);
+        const existing = await jGet(`/marks/${d}.json`);
+        let marked;
+        if (action === "delete" || (action === "toggle" && existing !== null && !("note" in body))) {
+          await jDel(`/marks/${d}.json`);
+          marked = false;
+        } else {
+          await jPut(`/marks/${d}.json`, note);
+          marked = true;
+        }
+        return okResp({ ok: true, date: d, marked: marked });
+      }
+      if (ep === "med" && method === "POST") {
+        const d = String(body.date || "");
+        const kind = body.kind || "med";
+        const val = body.val || "완료";
+        if (!d || (kind !== "med" && kind !== "red")) return errResp({ ok: false }, 400);
+        const bucket = kind === "med" ? "meds" : "reds";
+        const lsKey = (kind === "med" ? "med_" : "red_") + d;
+        const u = `${FB_MED}/${bucket}/${encodeURIComponent(d)}.json`;
+        const existing = await rtReq("GET", u);
+        let checked;
+        if (existing !== null) {
+          await rtReq("DELETE", u);
+          try { localStorage.removeItem(lsKey); } catch (e) {}
+          checked = false;
+        } else {
+          await rtReq("PUT", u, String(val));
+          try { localStorage.setItem(lsKey, String(val)); } catch (e) {}
+          checked = true;
+        }
+        if (state && state.meds) {
+          if (kind === "med") { if (checked) state.meds[d] = String(val); else delete state.meds[d]; }
+          else { if (checked) state.med_reds[d] = String(val); else delete state.med_reds[d]; }
+        }
+        lastMedRawStr = ""; // 다음 폴링에서 서버 상태로 확정
+        return okResp({ ok: true, date: d, kind: kind, checked: checked });
+      }
+      if (ep === "meal" && method === "POST") {
+        const d = String(body.date || "");
+        if (!d) return errResp({ ok: false }, 400);
+        let photo = String(body.photo || "");
+        let photoNote = "";
+        if (photo && photo.indexOf("data:image/") !== 0) photo = "";
+        if (photo && photo.length > PHOTO_MAX_CHARS) { photo = ""; photoNote = "too_large"; }
+        const n2 = new Date();
+        const created = `${fmt(n2)} ${pad(n2.getHours())}:${pad(n2.getMinutes())}`;
+        const res = await jPost("/meals.json", {
+          date: d, slot: String(body.slot || "아침"), memo: String(body.memo || "").trim(), photo: "", created_at: created
+        });
+        const key = res && res.name;
+        if (key && photo) {
+          try {
+            await jPut(`/meal_photos/${key}.json`, photo);
+            mealPhotoMap[key] = photo;
+          } catch (e) { photoNote = "photo_failed"; }
+        }
+        return okResp({ ok: true, id: key || "", photo: photo ? key : "", photo_note: photoNote });
+      }
+      if (ep === "meal" && method === "DELETE") {
+        const patch = {};
+        patch[`meals/${arg}`] = null;
+        patch[`meal_photos/${arg}`] = null;
+        await jPatch(".json", patch);
+        delete mealPhotoMap[arg];
+        return okResp({ ok: true });
+      }
+      if (ep === "academy" && method === "POST") {
+        const d = String(body.date || "");
+        const subject = String(body.subject || "").trim();
+        if (!d || !subject) return errResp({ ok: false }, 400);
+        const key = `${d}__${subject}`;
+        await jPut(`/academy_logs/${encodeURIComponent(key)}.json`, {
+          date: d, subject: subject,
+          scheduled_time: String(body.scheduled_time || "").trim(),
+          status: body.status || "attend",
+          makeup_date: String(body.makeup_date || "").trim(),
+          makeup_time: String(body.makeup_time || "").trim(),
+          note: String(body.note || "").trim()
+        });
+        return okResp({ ok: true });
+      }
+      if (ep === "trip" && method === "POST") {
+        const sd = String(body.start_date || "");
+        if (!sd) return errResp({ ok: false }, 400);
+        await jPost("/trips.json", {
+          start_date: sd, end_date: String(body.end_date || sd),
+          who: String(body.who || "").trim(), where_place: String(body.where_place || "").trim(), memo: String(body.memo || "").trim()
+        });
+        return okResp({ ok: true });
+      }
+      if (ep === "trip" && method === "DELETE") {
+        await jDel(`/trips/${encodeURIComponent(arg)}.json`);
+        return okResp({ ok: true });
+      }
+      if (ep === "appointment" && method === "POST") {
+        const d = String(body.date || "");
+        if (!d) return errResp({ ok: false }, 400);
+        await jPost("/appointments.json", {
+          date: d, time: String(body.time || "").trim(), who: String(body.who || "").trim(),
+          food: String(body.food || "").trim(), memo: String(body.memo || "").trim()
+        });
+        return okResp({ ok: true });
+      }
+      if (ep === "appointment" && method === "DELETE") {
+        await jDel(`/appointments/${encodeURIComponent(arg)}.json`);
+        return okResp({ ok: true });
+      }
+      if (ep === "hospital" && method === "POST") {
+        const d = String(body.date || "");
+        if (!d) return errResp({ ok: false }, 400);
+        await jPost("/hospitals.json", {
+          date: d, time: String(body.time || "").trim(), hospital: String(body.hospital || "").trim(),
+          dept: String(body.dept || "").trim(), diagnosis: String(body.diagnosis || "").trim(), memo: String(body.memo || "").trim()
+        });
+        return okResp({ ok: true });
+      }
+      if (ep === "hospital" && method === "DELETE") {
+        await jDel(`/hospitals/${encodeURIComponent(arg)}.json`);
+        return okResp({ ok: true });
+      }
+      if (ep === "meeting" && method === "POST" && /\/toggle$/.test(arg)) {
+        const id = arg.replace(/\/toggle$/, "");
+        const cur = await jGet(`/meetings/${encodeURIComponent(id)}/done.json`);
+        const nextDone = !cur;
+        await jPatch(`/meetings/${encodeURIComponent(id)}.json`, { done: nextDone });
+        return okResp({ ok: true, done: nextDone });
+      }
+      if (ep === "meeting" && method === "POST") {
+        const d = String(body.date || "");
+        if (!d) return errResp({ ok: false }, 400);
+        await jPost("/meetings.json", {
+          date: d, time: String(body.time || "").trim(), title: String(body.title || "").trim(),
+          who: String(body.who || "").trim(), place: String(body.place || "").trim(), memo: String(body.memo || "").trim(), done: false
+        });
+        return okResp({ ok: true });
+      }
+      if (ep === "meeting" && method === "DELETE") {
+        await jDel(`/meetings/${encodeURIComponent(arg)}.json`);
+        return okResp({ ok: true });
+      }
+      if (ep === "reservation" && method === "POST") {
+        const ci = String(body.check_in || "");
+        const co = String(body.check_out || ci);
+        const ch = body.channel || "naver";
+        if (!ci || (ch !== "naver" && ch !== "airbnb")) return errResp({ ok: false }, 400);
+        let pw = String(body.door_pw || "").trim();
+        const digits = String(body.guest_phone || "").replace(/\D/g, "");
+        if (!pw && digits.length >= 4) pw = digits.slice(-4);
+        await jPost("/reservations.json", {
+          channel: ch, room: String(body.room || "헤윰 3층").trim(), check_in: ci, check_out: co,
+          guest_name: String(body.guest_name || "").trim(), guest_phone: String(body.guest_phone || "").trim(),
+          guests: Number(body.guests || 2), country: String(body.country || "대한민국").trim(),
+          request_note: String(body.request_note || "").trim(), door_pw: pw, status: "active"
+        });
+        return okResp({ ok: true, door_pw: pw });
+      }
+      if (ep === "reservation" && method === "DELETE") {
+        await jDel(`/reservations/${encodeURIComponent(arg)}.json`);
+        return okResp({ ok: true });
+      }
+      if (ep === "kidsnote" && method === "POST") {
+        const d = String(body.date || "");
+        if (!d) return errResp({ ok: false }, 400);
+        await jPost("/kidsnote.json", {
+          date: d, title: String(body.title || "").trim(), content: String(body.content || "").trim(), photo: ""
+        });
+        return okResp({ ok: true });
+      }
+      if (ep === "kidsnote" && method === "DELETE") {
+        await jDel(`/kidsnote/${encodeURIComponent(arg)}.json`);
+        return okResp({ ok: true });
+      }
+      return errResp({ ok: false, error: "not_found" }, 404);
+    } catch (e) {
+      return errResp({ ok: false, error: String(e && e.message ? e.message : e) }, 500);
+    }
+  }
+
+  // 약 체크 실시간 폴링 (/med/ 페이지에서 바꾼 내용도 자동 반영)
+  async function pollMedSync() {
+    if (document.hidden) return;
+    try {
+      const obj = await rtReq("GET", FB_MED + ".json");
+      const safe = (obj && typeof obj === "object") ? obj : {};
+      const rawStr = JSON.stringify(safe);
+      if (rawStr === lastMedRawStr) return;
+      lastMedRawStr = rawStr;
+      const meds = {}, reds = {};
+      Object.keys(safe.meds || {}).forEach(k => { if (safe.meds[k] != null) meds[k] = String(safe.meds[k]); });
+      Object.keys(safe.reds || {}).forEach(k => { if (safe.reds[k] != null) reds[k] = String(safe.reds[k]); });
+      mergeMedLocalStorage(meds, reds);
+      if (!state) return;
+      const before = JSON.stringify([state.meds || {}, state.med_reds || {}]);
+      const after = JSON.stringify([meds, reds]);
+      if (before === after) return;
+      state.meds = meds;
+      state.med_reds = reds;
+      renderMed();
+    } catch (e) {}
+  }
+  setInterval(pollMedSync, 15000);
+
+  async function refreshState(forcePhotos) {
+    try {
+      const r = await apiFetch("api/state" + (forcePhotos ? "?photos=1" : ""));
+      if (r.ok) {
+        state = await r.json();
+        renderAll();
+      } else {
+        showToast("불러오기 실패 — 연결을 확인해 주세요");
+      }
+    } catch (e) {
+      showToast("불러오기 실패 — 연결을 확인해 주세요");
+    }
+  }
+
+  function renderTsla(q) {
+    const pEl = document.getElementById("tslaPrice");
+    const cEl = document.getElementById("tslaChg");
+    if (!q || q.price == null) {
+      pEl.textContent = (q && q.error) ? "시세 조회 제한" : "불러오는 중...";
+      cEl.textContent = "";
+      return;
+    }
+    pEl.textContent = `$${Number(q.price).toFixed(2)}`;
+    const d = Number(q.diff || 0);
+    const pct = Number(q.pct || 0);
+    const sign = d >= 0 ? "+" : "";
+    cEl.textContent = `${sign}${d.toFixed(2)} (${sign}${pct.toFixed(2)}%)`;
+    cEl.className = "tsla-chg " + (d >= 0 ? "up" : "down");
+  }
+
+  document.getElementById("globalRefreshBtn").addEventListener("click", async () => {
+    const btn = document.getElementById("globalRefreshBtn");
+    btn.textContent = "↻ 갱신 중...";
+    try {
+      const [tslaRes] = await Promise.all([
+        apiFetch("api/tsla?force=1").catch(() => null),
+        refreshState(true),
+        loadChecklistSync()
+      ]);
+      if (tslaRes && tslaRes.ok) {
+        state.tsla = await tslaRes.json();
+        renderTsla(state.tsla);
+      }
+      showToast("전체 새로고침 완료 ✓");
+    } catch (e) {
+      showToast("일부 갱신 실패");
+    } finally {
+      btn.textContent = "↻ 전체 새로고침";
+    }
+  });
+
+  // Tab switching
+  document.querySelectorAll(".tbtn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tbtn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(btn.dataset.tab).classList.add("active");
+    });
+  });
+
+  function hasResOn(dateStr, channel) {
+    return (state.reservations || []).some(r =>
+      (!channel || r.channel === channel) && dateStr >= r.check_in && dateStr < r.check_out
+    );
+  }
+  function hasTripOn(dateStr) {
+    return (state.trips || []).some(t => dateStr >= t.start_date && dateStr <= (t.end_date || t.start_date));
+  }
+  function academyForDate(dateStr) {
+    const [y, m, d] = dateStr.split("-").map(Number);
+    const dow = new Date(y, m-1, d).getDay();
+    const fixed = FIXED_ACADEMY[dow] || [];
+    const logs = (state.academy_logs || []).filter(l => l.date === dateStr);
+    const makeups = (state.academy_logs || []).filter(l => l.makeup_date === dateStr);
+    const items = fixed.map(f => {
+      const log = logs.find(l => l.subject === f.subject);
+      return {
+        subject: f.subject,
+        time: f.time,
+        status: log ? log.status : "attend",
+        makeup_date: log ? log.makeup_date : "",
+        makeup_time: log ? log.makeup_time : "",
+        isMakeup: false,
+      };
+    });
+    makeups.forEach(m => {
+      items.push({
+        subject: `${m.subject} (보충)`,
+        time: m.makeup_time || "",
+        status: "makeup",
+        fromDate: m.date,
+        isMakeup: true,
+      });
+    });
+    return items;
+  }
+
+  function renderCalendar() {
+    document.getElementById("calTitle").textContent = `${calY}년 ${calM+1}월`;
+    const ymPrefix = `${calY}-${pad(calM+1)}-`;
+    const yPrefix = `${calY}-`;
+    const markKeys = Object.keys(state.marks || {});
+    document.getElementById("markMonthCnt").textContent = `${markKeys.filter(k => k.startsWith(ymPrefix)).length}회`;
+    document.getElementById("markYearCnt").textContent = `${markKeys.filter(k => k.startsWith(yPrefix)).length}회`;
+
+    const grid = document.getElementById("calGrid");
+    grid.innerHTML = "";
+    const first = new Date(calY, calM, 1).getDay();
+    const last = new Date(calY, calM+1, 0).getDate();
+    for (let i=0; i<first; i++) {
+      const e = document.createElement("div");
+      e.className = "dcell empty";
+      grid.appendChild(e);
+    }
+    for (let d=1; d<=last; d++) {
+      const k = `${calY}-${pad(calM+1)}-${pad(d)}`;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "dcell";
+      if (k === todayStr) btn.classList.add("today");
+      if (state.marks && k in state.marks) btn.classList.add("marked");
+
+      const num = document.createElement("div");
+      num.className = "dnum";
+      num.textContent = d;
+      btn.appendChild(num);
+
+      const dots = document.createElement("div");
+      dots.className = "dots";
+      if (hasResOn(k, "naver")) dots.innerHTML += '<i class="dot naver"></i>';
+      if (hasResOn(k, "airbnb")) dots.innerHTML += '<i class="dot airbnb"></i>';
+      if (academyForDate(k).length) dots.innerHTML += '<i class="dot acad"></i>';
+      if ((state.kidsnote || []).some(x => x.date === k)) dots.innerHTML += '<i class="dot kids"></i>';
+      if (hasTripOn(k)) dots.innerHTML += '<i class="dot trip"></i>';
+      if ((state.appointments || []).some(x => x.date === k)) dots.innerHTML += '<i class="dot appt"></i>';
+      if ((state.meetings || []).some(x => x.date === k)) dots.innerHTML += '<i class="dot meet"></i>';
+      if ((state.hospitals || []).some(x => x.date === k)) dots.innerHTML += '<i class="dot hosp"></i>';
+      btn.appendChild(dots);
+
+      const wo = (state.workouts || {})[k];
+      const bdays = bdaysOn(k);
+      if (bdays.length) {
+        const bt = document.createElement("div");
+        bt.className = "mini-tags";
+        bt.style.color = "#EC4899";
+        bt.style.fontWeight = "800";
+        const shortName = bdays[0].label.replace(" 생일","").replace(" 생신","").replace("서진이(아들)","서진").replace("대욱 님","대욱");
+        bt.textContent = `🎂${shortName}`;
+        btn.appendChild(bt);
+      }
+      if (wo && (wo.gym || wo.swim)) {
+        const mt = document.createElement("div");
+        mt.className = "mini-tags";
+        mt.textContent = `${wo.gym ? "💪" : ""}${wo.swim ? "🏊" : ""}`;
+        btn.appendChild(mt);
+      }
+
+      btn.addEventListener("click", () => openDaySheet(k));
+      grid.appendChild(btn);
+    }
+  }
+
+  document.getElementById("calPrev").addEventListener("click", () => {
+    calM--; if (calM < 0) { calM = 11; calY--; } renderCalendar();
+  });
+  document.getElementById("calNext").addEventListener("click", () => {
+    calM++; if (calM > 11) { calM = 0; calY++; } renderCalendar();
+  });
+
+  function tripDaysInfo(startStr, endStr) {
+    const s = new Date(startStr + "T00:00:00");
+    const e = new Date((endStr || startStr) + "T00:00:00");
+    const diff = Math.max(0, Math.round((e - s) / 86400000));
+    const days = diff + 1;
+    const label = diff === 0 ? "당일치기" : `${diff}박 ${days}일`;
+    return { nights: diff, days, label };
+  }
+
+  function renderTripCalendar() {
+    const titleEl = document.getElementById("tripCalTitle");
+    const grid = document.getElementById("tripCalGrid");
+    if (!titleEl || !grid) return;
+    titleEl.textContent = `${tripY}년 ${tripM+1}월`;
+    grid.innerHTML = "";
+    const first = new Date(tripY, tripM, 1).getDay();
+    const last = new Date(tripY, tripM+1, 0).getDate();
+    for (let i=0; i<first; i++) {
+      const e = document.createElement("div");
+      e.className = "dcell empty";
+      grid.appendChild(e);
+    }
+    for (let d=1; d<=last; d++) {
+      const k = `${tripY}-${pad(tripM+1)}-${pad(d)}`;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "dcell";
+      if (k === todayStr) btn.classList.add("today");
+      const onTrips = (state.trips || []).filter(t => k >= t.start_date && k <= (t.end_date || t.start_date));
+      if (onTrips.length) btn.classList.add("trip-day");
+      btn.innerHTML = `<div class="dnum">${d}</div>` +
+        (onTrips.length ? `<div class="mini-tags" style="font-weight:700;">✈️${esc((onTrips[0].where_place || "").slice(0,3))}</div>` : "");
+      btn.addEventListener("click", () => openAddTripForm(k));
+      grid.appendChild(btn);
+    }
+  }
+
+  document.getElementById("tripCalPrev").addEventListener("click", () => {
+    tripM--; if (tripM < 0) { tripM = 11; tripY--; } renderTripCalendar();
+  });
+  document.getElementById("tripCalNext").addEventListener("click", () => {
+    tripM++; if (tripM > 11) { tripM = 0; tripY++; } renderTripCalendar();
+  });
+
+  function renderTrips() {
+    renderTripCalendar();
+    const all = (state.trips || []).slice().sort((a, b) => (b.start_date || "").localeCompare(a.start_date || ""));
+    const years = Array.from(new Set(all.map(t => String(t.start_date || "").slice(0, 4)).filter(Boolean))).sort().reverse();
+    const fWrap = document.getElementById("tripYearFilters");
+    fWrap.innerHTML = `<button type="button" class="btn small ${tripYearFilter==="all"?"primary":""}" data-ty="all">전체</button>` +
+      years.map(y => `<button type="button" class="btn small ${tripYearFilter===y?"primary":""}" data-ty="${y}">${y}년</button>`).join("");
+    fWrap.querySelectorAll("[data-ty]").forEach(b => b.addEventListener("click", () => {
+      tripYearFilter = b.dataset.ty;
+      renderTrips();
+    }));
+
+    const shown = tripYearFilter === "all" ? all : all.filter(t => String(t.start_date || "").startsWith(tripYearFilter));
+    const totalDays = shown.reduce((acc, t) => acc + tripDaysInfo(t.start_date, t.end_date).days, 0);
+    document.getElementById("tripTotalCnt").textContent = `${shown.length}회`;
+    document.getElementById("tripTotalDays").textContent = `${totalDays}일`;
+
+    const grouped = {};
+    shown.forEach(t => {
+      const y = String(t.start_date || "").slice(0, 4) || "기타";
+      if (!grouped[y]) grouped[y] = [];
+      grouped[y].push(t);
+    });
+    const yOrder = Object.keys(grouped).sort().reverse();
+    const wrap = document.getElementById("tripListByYear");
+    wrap.innerHTML = yOrder.length ? yOrder.map(y => {
+      const rows = grouped[y];
+      const yDays = rows.reduce((a, t) => a + tripDaysInfo(t.start_date, t.end_date).days, 0);
+      return `
+        <div class="card">
+          <div class="row" style="margin-bottom:6px;">
+            <h3 class="h-title">📅 ${y}년</h3>
+            <span class="muted">${rows.length}회 · 총 ${yDays}일</span>
+          </div>
+          <div class="list-stack">
+            ${rows.map(t => {
+              const info = tripDaysInfo(t.start_date, t.end_date);
+              return `
+                <div class="item-row">
+                  <div>
+                    <strong>✈️ ${esc(t.where_place || "여행")}</strong>
+                    <span class="badge green" style="margin-left:6px;">${info.label}</span>
+                    <div class="muted">${esc(t.start_date)} ~ ${esc(t.end_date || t.start_date)} · ${esc(t.who || "미입력")}</div>
+                    ${t.memo ? `<div class="muted">${esc(t.memo)}</div>` : ""}
+                  </div>
+                  <button type="button" class="btn small danger nowrap" data-del-trip="${t.id}">삭제</button>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }).join("") : '<div class="card"><div class="muted">아직 등록된 여행이 없어요. 오른쪽 위 "+ 여행 추가"를 눌러 기록해 보세요!</div></div>';
+
+    wrap.querySelectorAll("[data-del-trip]").forEach(b => b.addEventListener("click", async () => {
+      await apiFetch(`api/trip/${b.dataset.delTrip}`, { method: "DELETE" }); refreshState();
+    }));
+  }
+
+  function renderLists() {
+    renderTrips();
+
+    const aEl = document.getElementById("apptList");
+    aEl.innerHTML = (state.appointments || []).length ? state.appointments.map(a => `
+      <div class="item-row">
+        <div>
+          <strong>🤝 ${esc(a.who || "약속")} ${a.food ? `· ${esc(a.food)}` : ""}</strong>
+          <div class="muted">${esc(a.date)} ${esc(a.time)} ${a.memo ? `· ${esc(a.memo)}` : ""}</div>
+        </div>
+        <button type="button" class="btn small danger" data-del-appt="${a.id}">삭제</button>
+      </div>
+    `).join("") : '<div class="muted">아직 등록된 약속이 없어요.</div>';
+    aEl.querySelectorAll("[data-del-appt]").forEach(b => b.addEventListener("click", async () => {
+      await apiFetch(`api/appointment/${b.dataset.delAppt}`, { method: "DELETE" }); refreshState();
+    }));
+
+    const mtEl = document.getElementById("meetList");
+    mtEl.innerHTML = (state.meetings || []).length ? state.meetings.map(m => `
+      <div class="item-row">
+        <div>
+          <strong style="${m.done ? "text-decoration:line-through; opacity:0.7;" : ""}">💼 ${esc(m.title || "회사 미팅")} ${m.who ? `· ${esc(m.who)}` : ""}</strong>
+          <div class="muted">${esc(m.date)} ${esc(m.time)} ${m.place ? `· ${esc(m.place)}` : ""}</div>
+          ${m.memo ? `<div class="muted">${esc(m.memo)}</div>` : ""}
+        </div>
+        <div style="display:flex; gap:4px; flex-shrink:0;">
+          <button type="button" class="btn small nowrap ${m.done ? "primary" : ""}" data-tog-meet="${m.id}">${m.done ? "완료✓" : "체크"}</button>
+          <button type="button" class="btn small danger nowrap" data-del-meet="${m.id}">삭제</button>
+        </div>
+      </div>
+    `).join("") : '<div class="muted">아직 등록된 회사 미팅이 없어요.</div>';
+    mtEl.querySelectorAll("[data-tog-meet]").forEach(b => b.addEventListener("click", async () => {
+      await apiFetch(`api/meeting/${b.dataset.togMeet}/toggle`, { method: "POST" }); refreshState();
+    }));
+    mtEl.querySelectorAll("[data-del-meet]").forEach(b => b.addEventListener("click", async () => {
+      await apiFetch(`api/meeting/${b.dataset.delMeet}`, { method: "DELETE" }); refreshState();
+    }));
+
+    const hEl = document.getElementById("hospList");
+    hEl.innerHTML = (state.hospitals || []).length ? state.hospitals.map(h => `
+      <div class="item-row">
+        <div>
+          <strong>🏥 ${esc(h.hospital || "병원")} (${esc(h.dept || "진료과")})</strong>
+          <div class="muted">${esc(h.date)} ${esc(h.time)} · ${esc(h.diagnosis || "병명 미입력")}</div>
+          ${h.memo ? `<div class="muted">${esc(h.memo)}</div>` : ""}
+        </div>
+        <button type="button" class="btn small danger" data-del-hosp="${h.id}">삭제</button>
+      </div>
+    `).join("") : '<div class="muted">아직 등록된 병원 기록이 없어요.</div>';
+    hEl.querySelectorAll("[data-del-hosp]").forEach(b => b.addEventListener("click", async () => {
+      await apiFetch(`api/hospital/${b.dataset.delHosp}`, { method: "DELETE" }); refreshState();
+    }));
+  }
+
+  function renderReservations() {
+    document.getElementById("resFilterAll").className = "btn small " + (resFilter === "all" ? "primary" : "");
+    document.getElementById("resFilterNaver").className = "btn small " + (resFilter === "naver" ? "active-naver" : "");
+    document.getElementById("resFilterAirbnb").className = "btn small " + (resFilter === "airbnb" ? "active-airbnb" : "");
+
+    const list = (state.reservations || []).filter(r => resFilter === "all" || r.channel === resFilter);
+    const el = document.getElementById("resList");
+    el.innerHTML = list.length ? list.map(r => `
+      <div class="item-row" style="flex-direction:column; gap:6px;">
+        <div class="row" style="width:100%;">
+          <div>
+            <span class="badge ${r.channel === "naver" ? "naver" : "airbnb"}">${r.channel === "naver" ? "네이버" : "에어비앤비"}</span>
+            <strong style="margin-left:6px;">${esc(r.guest_name || "예약자")} · ${r.guests}명</strong>
+          </div>
+          <button type="button" class="btn small danger" data-del-res="${r.id}">취소삭제</button>
+        </div>
+        <div class="muted">${esc(r.room)} · ${esc(r.check_in)} ~ ${esc(r.check_out)} · ${esc(r.country || "")} ${r.guest_phone ? `· ${esc(r.guest_phone)}` : ""}</div>
+        ${r.request_note ? `<div style="font-size:13px;">요청: ${esc(r.request_note)}</div>` : ""}
+        <div style="font-size:13px; font-family:'JetBrains Mono', monospace;">🔑 비밀번호: <strong>${esc(r.door_pw || "미입력")}</strong></div>
+      </div>
+    `).join("") : '<div class="muted">표시할 예약이 없어요. "+ 예약" 버튼으로 추가하거나 자동 연동을 이어서 설정할 수 있어요.</div>';
+    el.querySelectorAll("[data-del-res]").forEach(b => b.addEventListener("click", async () => {
+      await apiFetch(`api/reservation/${b.dataset.delRes}`, { method: "DELETE" }); refreshState();
+    }));
+  }
+
+  document.getElementById("resFilterAll").addEventListener("click", () => { resFilter="all"; renderReservations(); });
+  document.getElementById("resFilterNaver").addEventListener("click", () => { resFilter="naver"; renderReservations(); });
+  document.getElementById("resFilterAirbnb").addEventListener("click", () => { resFilter="airbnb"; renderReservations(); });
+
+  // Day detail sheet
+  function openDaySheet(dateStr) {
+    selectedDate = dateStr;
+    const [y,m,d] = dateStr.split("-").map(Number);
+    const dow = WEEKDAYS[new Date(y, m-1, d).getDay()];
+    document.getElementById("daySheetTitle").textContent = `${y}년 ${m}월 ${d}일 (${dow})`;
+    renderDaySheet();
+    document.getElementById("dayBackdrop").classList.add("open");
+  }
+  function renderDaySheet() {
+    const wo = (state.workouts || {})[selectedDate] || {};
+    document.getElementById("togGym").className = "btn small " + (wo.gym ? "primary" : "");
+    document.getElementById("togSwim").className = "btn small " + (wo.swim ? "primary" : "");
+    const marked = state.marks && (selectedDate in state.marks);
+    document.getElementById("togMark").className = "btn small " + (marked ? "danger" : "");
+    document.getElementById("markNoteInput").value = marked ? (state.marks[selectedDate] || "") : "";
+
+    // Birthdays
+    const bdays = bdaysOn(selectedDate);
+    const bSec = document.getElementById("sheetBdaySection");
+    if (bdays.length) {
+      bSec.style.display = "block";
+      document.getElementById("sheetBdayArea").innerHTML = bdays.map(b => `
+        <div class="item-row"><strong>🎂 ${esc(b.label)}</strong><span class="muted">${esc(b.cal)}</span></div>
+      `).join("");
+    } else {
+      bSec.style.display = "none";
+    }
+
+    // Academy
+    const acadItems = academyForDate(selectedDate);
+    const aArea = document.getElementById("sheetAcademyArea");
+    if (!acadItems.length) {
+      aArea.innerHTML = '<div class="muted">이 날짜엔 정규/보충 학원 일정이 없어요.</div>';
+    } else {
+      aArea.innerHTML = acadItems.map((it, idx) => {
+        if (it.isMakeup) {
+          return `<div class="item-row"><div><strong>🔄 ${esc(it.subject)} ${esc(it.time)}</strong><div class="muted">${esc(it.fromDate)} 보충수업</div></div></div>`;
+        }
+        return `
+          <div class="card" style="padding:10px; margin-top:6px; box-shadow:none; background:var(--sub);">
+            <div class="row">
+              <strong>${esc(it.subject)} ${esc(it.time)}</strong>
+              <span class="badge ${it.status === "absent" ? "red" : "green"}">${it.status === "absent" ? "결석(안 감)" : "출석"}</span>
+            </div>
+            <div class="stats-2" style="margin-top:8px;">
+              <button type="button" class="btn small ${it.status !== "absent" ? "primary" : ""}" data-acad-ok="${idx}">출석</button>
+              <button type="button" class="btn small ${it.status === "absent" ? "danger" : ""}" data-acad-no="${idx}">안 갔음</button>
+            </div>
+            <div class="grid-2" style="margin-top:8px;">
+              <div class="field" style="margin-top:0;">
+                <label>보충 날짜</label>
+                <input type="date" id="mkDate_${idx}" value="${esc(it.makeup_date || "")}" />
+              </div>
+              <div class="field" style="margin-top:0;">
+                <label>보충 시간</label>
+                <input type="time" id="mkTime_${idx}" value="${esc(it.makeup_time || "")}" />
+              </div>
+            </div>
+            <button type="button" class="btn small primary" style="width:100%; margin-top:8px;" data-acad-mk="${idx}">보충수업 날짜/시간 저장</button>
+          </div>
+        `;
+      }).join("");
+      acadItems.forEach((it, idx) => {
+        if (it.isMakeup) return;
+        const okBtn = aArea.querySelector(`[data-acad-ok="${idx}"]`);
+        const noBtn = aArea.querySelector(`[data-acad-no="${idx}"]`);
+        const mkBtn = aArea.querySelector(`[data-acad-mk="${idx}"]`);
+        async function saveAcademy(payload, msg) {
+          upsertLocalAcademy(payload);
+          renderCalendar();
+          renderDaySheet();
+          showToast(msg);
+          try {
+            const r = await apiFetch("api/academy", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            });
+            if (!r.ok) throw new Error("http_" + r.status);
+            await refreshState();
+            renderDaySheet();
+          } catch (e) {
+            showToast("저장 실패 — 다시 시도해 주세요");
+          }
+        }
+        okBtn.addEventListener("click", () => {
+          saveAcademy({
+            date: selectedDate, subject: it.subject, scheduled_time: it.time,
+            status: "attend", makeup_date: "", makeup_time: ""
+          }, "출석으로 체크했어요 ✓");
+        });
+        noBtn.addEventListener("click", () => {
+          saveAcademy({
+            date: selectedDate, subject: it.subject, scheduled_time: it.time,
+            status: "absent", makeup_date: it.makeup_date || "", makeup_time: it.makeup_time || ""
+          }, "안 갔음으로 체크했어요");
+        });
+        mkBtn.addEventListener("click", () => {
+          const md = document.getElementById(`mkDate_${idx}`).value;
+          const mt = document.getElementById(`mkTime_${idx}`).value;
+          if (!md) { showToast("보충 날짜를 선택해 주세요"); return; }
+          saveAcademy({
+            date: selectedDate, subject: it.subject, scheduled_time: it.time,
+            status: "absent", makeup_date: md, makeup_time: mt
+          }, `보충수업 ${md} 저장했어요 ✓`);
+        });
+      });
+    }
+
+    // Meals
+    const meals = (state.meals || []).filter(m => m.date === selectedDate);
+    const mList = document.getElementById("sheetMealList");
+    mList.innerHTML = meals.length ? meals.map(m => `
+      <div class="item-row" style="flex-direction:column;">
+        <div class="row" style="width:100%;">
+          <strong>${esc(m.slot)} · ${esc(m.memo || "메모 없음")}</strong>
+          <button type="button" class="btn small danger" data-del-meal="${m.id}">삭제</button>
+        </div>
+        ${photoSrc(m.photo) ? `<img class="thumb" src="${photoSrc(m.photo)}" alt="식단 사진" />` : ""}
+      </div>
+    `).join("") : '<div class="muted">기록된 식단이 없어요.</div>';
+    mList.querySelectorAll("[data-del-meal]").forEach(b => b.addEventListener("click", async () => {
+      await apiFetch(`api/meal/${b.dataset.delMeal}`, { method: "DELETE" }); refreshState().then(renderDaySheet);
+    }));
+
+    // Meetings on date
+    const meets = (state.meetings || []).filter(m => m.date === selectedDate);
+    const mtList = document.getElementById("sheetMeetList");
+    mtList.innerHTML = meets.length ? meets.map(m => `
+      <div class="item-row">
+        <div>
+          <strong style="${m.done ? "text-decoration:line-through; opacity:0.7;" : ""}">💼 ${esc(m.title || "회사 미팅")} ${m.who ? `· ${esc(m.who)}` : ""}</strong>
+          <div class="muted">${esc(m.time)} ${m.place ? `· ${esc(m.place)}` : ""} ${m.memo ? `· ${esc(m.memo)}` : ""}</div>
+        </div>
+        <button type="button" class="btn small nowrap ${m.done ? "primary" : ""}" data-stog-meet="${m.id}">${m.done ? "완료✓" : "체크"}</button>
+      </div>
+    `).join("") : '<div class="muted">미팅 없음</div>';
+    mtList.querySelectorAll("[data-stog-meet]").forEach(b => b.addEventListener("click", async () => {
+      await apiFetch(`api/meeting/${b.dataset.stogMeet}/toggle`, { method: "POST" });
+      await refreshState();
+      renderDaySheet();
+    }));
+
+    // Reservations on date
+    const resOn = (state.reservations || []).filter(r => selectedDate >= r.check_in && selectedDate < r.check_out);
+    const rArea = document.getElementById("sheetResArea");
+    rArea.innerHTML = resOn.length ? resOn.map(r => `
+      <div class="item-row" style="flex-direction:column; gap:3px;">
+        <div><span class="badge ${r.channel==="naver"?"naver":"airbnb"}">${r.channel==="naver"?"네이버":"에어비앤비"}</span> <strong>${esc(r.guest_name)} (${r.guests}명 · ${esc(r.country)})</strong></div>
+        <div class="muted">${esc(r.room)} · 비번 ${esc(r.door_pw || "미입력")} ${r.request_note ? `· ${esc(r.request_note)}` : ""}</div>
+      </div>
+    `).join("") : '<div class="muted">예약 없음</div>';
+
+    // Kidsnote on date
+    const kids = (state.kidsnote || []).filter(x => x.date === selectedDate);
+    const kList = document.getElementById("sheetKidsList");
+    const catEmoji = t => {
+      const s = String(t || "");
+      if (s.includes("옷") || s.includes("복장")) return "👕 ";
+      if (s.includes("식단") || s.includes("간식") || s.includes("점심")) return "🍱 ";
+      if (s.includes("준비")) return "🎒 ";
+      if (s.includes("행사") || s.includes("파티") || s.includes("학습") || s.includes("방학")) return "🎉 ";
+      return "🧒 ";
+    };
+    kList.innerHTML = kids.length ? kids.map(k => `
+      <div class="item-row">
+        <div><strong>${catEmoji(k.title)}${esc(k.title)}</strong><div class="muted">${esc(k.content)}</div></div>
+        <button type="button" class="btn small danger" data-del-kids="${k.id}">삭제</button>
+      </div>
+    `).join("") : '<div class="muted">키즈노트 기록 없음</div>';
+    kList.querySelectorAll("[data-del-kids]").forEach(b => b.addEventListener("click", async () => {
+      await apiFetch(`api/kidsnote/${b.dataset.delKids}`, { method: "DELETE" }); refreshState().then(renderDaySheet);
+    }));
+  }
+
+  document.getElementById("closeDaySheet").addEventListener("click", () => document.getElementById("dayBackdrop").classList.remove("open"));
+  document.getElementById("dayBackdrop").addEventListener("click", e => { if (e.target.id === "dayBackdrop") e.target.classList.remove("open"); });
+
+  document.getElementById("togGym").addEventListener("click", async () => {
+    await apiFetch("api/workout", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ date: selectedDate, field: "gym" }) });
+    refreshState().then(renderDaySheet);
+  });
+  document.getElementById("togSwim").addEventListener("click", async () => {
+    await apiFetch("api/workout", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ date: selectedDate, field: "swim" }) });
+    refreshState().then(renderDaySheet);
+  });
+  document.getElementById("togMark").addEventListener("click", async () => {
+    await apiFetch("api/mark", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ date: selectedDate, action: "toggle" }) });
+    refreshState().then(renderDaySheet);
+  });
+  document.getElementById("saveMarkNote").addEventListener("click", async () => {
+    const note = document.getElementById("markNoteInput").value;
+    await apiFetch("api/mark", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ date: selectedDate, action: "save", note }) });
+    refreshState().then(renderDaySheet);
+  });
+
+  function resizeImageToDataUrl(file) {
+    return new Promise(resolve => {
+      if (!file) return resolve("");
+      const reader = new FileReader();
+      reader.onerror = () => resolve("");
+      reader.onload = ev => {
+        const img = new Image();
+        img.onerror = () => resolve("");
+        img.onload = () => {
+          try {
+            const maxW = 800;
+            const w = img.width || maxW;
+            const h = img.height || maxW;
+            const scale = Math.min(1, maxW / w);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(w * scale));
+            canvas.height = Math.max(1, Math.round(h * scale));
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.65));
+          } catch (e) { resolve(""); }
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  document.getElementById("saveMealBtn").addEventListener("click", async () => {
+    const slot = document.getElementById("mealSlot").value;
+    const memo = document.getElementById("mealMemoInput").value;
+    const file = document.getElementById("mealPhotoInput").files[0];
+    const photo = await resizeImageToDataUrl(file);
+    await apiFetch("api/meal", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ date: selectedDate, slot, memo, photo }) });
+    document.getElementById("mealMemoInput").value = "";
+    document.getElementById("mealPhotoInput").value = "";
+    refreshState().then(renderDaySheet);
+  });
+
+  document.getElementById("saveKidsBtn").addEventListener("click", async () => {
+    const title = document.getElementById("kidsTitleInput").value;
+    const content = document.getElementById("kidsContentInput").value;
+    if (!title && !content) return;
+    await apiFetch("api/kidsnote", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ date: selectedDate, title, content }) });
+    document.getElementById("kidsTitleInput").value = "";
+    document.getElementById("kidsContentInput").value = "";
+    refreshState().then(renderDaySheet);
+  });
+
+  // Generic Add Form Sheet
+  function openForm(title, html, onSubmit) {
+    document.getElementById("formTitle").textContent = title;
+    const body = document.getElementById("formBody");
+    body.innerHTML = html;
+    document.getElementById("formBackdrop").classList.add("open");
+    const submitBtn = body.querySelector("[data-submit]");
+    submitBtn.addEventListener("click", async () => {
+      await onSubmit(body);
+      document.getElementById("formBackdrop").classList.remove("open");
+      refreshState();
+    });
+  }
+  document.getElementById("closeFormSheet").addEventListener("click", () => document.getElementById("formBackdrop").classList.remove("open"));
+
+  function openAddTripForm(defaultDate) {
+    const startVal = defaultDate || todayStr;
+    openForm("✈️ 여행 기록 추가", `
+      <div class="grid-2"><div class="field"><label>출발</label><input type="date" id="fStart" value="${startVal}"></div>
+      <div class="field"><label>복귀</label><input type="date" id="fEnd" value="${startVal}"></div></div>
+      <div class="field"><label>어디로</label><input id="fWhere" placeholder="예: 울진 덕구온천"></div>
+      <div class="field"><label>누구랑</label><input id="fWho" placeholder="예: 가족 4명"></div>
+      <div class="field"><label>메모</label><input id="fMemo" placeholder="숙소·메모"></div>
+      <button type="button" class="btn primary" style="width:100%; margin-top:12px;" data-submit>저장</button>
+    `, async () => {
+      await apiFetch("api/trip", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({
+        start_date: fStart.value, end_date: fEnd.value, where_place: fWhere.value, who: fWho.value, memo: fMemo.value
+      })});
+    });
+  }
+
+  document.getElementById("openAddTrip").addEventListener("click", () => openAddTripForm(todayStr));
+
+  document.getElementById("openAddAppt").addEventListener("click", () => {
+    openForm("🤝 약속 기록 추가", `
+      <div class="grid-2"><div class="field"><label>날짜</label><input type="date" id="fDate" value="${todayStr}"></div>
+      <div class="field"><label>시간</label><input type="time" id="fTime"></div></div>
+      <div class="field"><label>누구랑</label><input id="fWho" placeholder="예: 진호"></div>
+      <div class="field"><label>뭐 먹었는지</label><input id="fFood" placeholder="예: 삼겹살, 커피"></div>
+      <div class="field"><label>메모</label><input id="fMemo"></div>
+      <button type="button" class="btn primary" style="width:100%; margin-top:12px;" data-submit>저장</button>
+    `, async () => {
+      await apiFetch("api/appointment", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({
+        date: fDate.value, time: fTime.value, who: fWho.value, food: fFood.value, memo: fMemo.value
+      })});
+    });
+  });
+
+  function openAddMeetForm(defaultDate) {
+    const dVal = defaultDate || todayStr;
+    openForm("💼 회사 미팅 추가", `
+      <div class="grid-2"><div class="field"><label>날짜</label><input type="date" id="fDate" value="${dVal}"></div>
+      <div class="field"><label>시간</label><input type="time" id="fTime"></div></div>
+      <div class="field"><label>미팅 제목</label><input id="fTitle" placeholder="예: 현장 실측, 디자인 미팅"></div>
+      <div class="field"><label>상대/업체</label><input id="fWho" placeholder="예: OO대표님"></div>
+      <div class="field"><label>장소</label><input id="fPlace" placeholder="예: 사무실, 현장"></div>
+      <div class="field"><label>메모</label><input id="fMemo"></div>
+      <button type="button" class="btn primary" style="width:100%; margin-top:12px;" data-submit>저장</button>
+    `, async () => {
+      await apiFetch("api/meeting", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({
+        date: fDate.value, time: fTime.value, title: fTitle.value, who: fWho.value, place: fPlace.value, memo: fMemo.value
+      })});
+    });
+  }
+  document.getElementById("openAddMeet").addEventListener("click", () => openAddMeetForm(todayStr));
+
+  function openAddHospForm(defaultDate) {
+    const dVal = defaultDate || todayStr;
+    openForm("🏥 병원 기록 추가", `
+      <div class="grid-2"><div class="field"><label>날짜</label><input type="date" id="fDate" value="${dVal}"></div>
+      <div class="field"><label>시간</label><input type="time" id="fTime"></div></div>
+      <div class="field"><label>병원명</label><input id="fHosp" placeholder="예: 해운대 OO병원"></div>
+      <div class="field"><label>진료과</label><input id="fDept" placeholder="예: 내과, 이비인후과"></div>
+      <div class="field"><label>병명</label><input id="fDiag" placeholder="예: 감기, 정기검진"></div>
+      <div class="field"><label>메모</label><input id="fMemo"></div>
+      <button type="button" class="btn primary" style="width:100%; margin-top:12px;" data-submit>저장</button>
+    `, async () => {
+      await apiFetch("api/hospital", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({
+        date: fDate.value, time: fTime.value, hospital: fHosp.value, dept: fDept.value, diagnosis: fDiag.value, memo: fMemo.value
+      })});
+    });
+  }
+  document.getElementById("openAddHosp").addEventListener("click", () => openAddHospForm(todayStr));
+
+  document.getElementById("openAddRes").addEventListener("click", () => {
+    openForm("🏠 능놀스테이 예약 추가", `
+      <div class="grid-2"><div class="field"><label>채널</label><select id="fCh"><option value="naver">네이버</option><option value="airbnb">에어비앤비</option></select></div>
+      <div class="field"><label>객실</label><select id="fRoom"><option value="헤윰 3층">헤윰 3층</option><option value="오롯 6층">오롯 6층</option></select></div></div>
+      <div class="grid-2"><div class="field"><label>체크인</label><input type="date" id="fIn" value="${todayStr}"></div>
+      <div class="field"><label>체크아웃</label><input type="date" id="fOut" value="${todayStr}"></div></div>
+      <div class="grid-2"><div class="field"><label>예약자 성함</label><input id="fGuest"></div>
+      <div class="field"><label>인원</label><input type="number" id="fGuests" value="2" min="1"></div></div>
+      <div class="grid-2"><div class="field"><label>예약자 전화번호 (비번 자동)</label><input id="fPhone" placeholder="예: 010-1234-5678"></div>
+      <div class="field"><label>나라</label><input id="fCountry" value="대한민국"></div></div>
+      <div class="field"><label>비밀번호 (비워두면 전화 뒷자리 4개)</label><input id="fPw" placeholder="자동 생성됨"></div>
+      <div class="field"><label>요청사항</label><input id="fReq"></div>
+      <button type="button" class="btn primary" style="width:100%; margin-top:12px;" data-submit>저장</button>
+    `, async () => {
+      await apiFetch("api/reservation", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({
+        channel: fCh.value, room: fRoom.value, check_in: fIn.value, check_out: fOut.value,
+        guest_name: fGuest.value, guest_phone: fPhone.value, guests: Number(fGuests.value||2),
+        country: fCountry.value, door_pw: fPw.value, request_note: fReq.value
+      })});
+    });
+  });
+
+  async function loadChecklistSync() {
+    const meta = document.getElementById("checklistSyncMeta");
+    const area = document.getElementById("checklistDatesArea");
+    meta.textContent = "체크리스트 불러오는 중...";
+    try {
+      const r = await apiFetch("api/checklist");
+      const data = await r.json();
+      if (!data.ok) {
+        meta.textContent = "체크리스트 연결 대기 중";
+        area.innerHTML = "";
+        return;
+      }
+      meta.textContent = `연동됨 · 최근 저장 ${data.updated_by || "-"} · 기록 날짜 ${data.total_dates || 0}일`;
+      area.innerHTML = (data.dates || []).slice(0, 5).map(d => `
+        <div class="item-row">
+          <strong>${esc(d.date)}</strong>
+          <span class="muted">헤윰 ${d.h_has ? "✓" : "-"} · 오롯 ${d.o_has ? "✓" : "-"}</span>
+        </div>
+      `).join("") || '<div class="muted">저장된 날짜 기록이 아직 없어요.</div>';
+    } catch (e) {
+      meta.textContent = "불러오기 실패";
+    }
+  }
+  document.getElementById("refreshChecklistBtn").addEventListener("click", loadChecklistSync);
+
+  // TAB 3: Medicine
+  function openMedConfirm(dateStr, kind) {
+    pendingMed = { date: dateStr, kind };
+    const isMed = kind === "med";
+    const checked = isMed ? Boolean(state.meds[dateStr]) : Boolean(state.med_reds[dateStr]);
+    const label = dateStr === todayStr ? "오늘" : `${Number(dateStr.slice(5,7))}월 ${Number(dateStr.slice(8,10))}일`;
+    document.getElementById("mcIcon").textContent = isMed ? (checked ? "↩️" : "💊") : "🔴";
+    document.getElementById("mcTitle").textContent = isMed ? (checked ? "복용 체크 해제" : "약 복용 확인") : (checked ? "빨간색 표시 해제" : "빨간색 표시");
+    document.getElementById("mcDesc").textContent = isMed
+      ? `${label} 약 복용을 ${checked ? "해제" : "체크"}할까요?`
+      : `${label} 빨간색 표시를 ${checked ? "해제" : "추가"}할까요?`;
+    document.getElementById("mcOk").className = "btn " + (checked ? "danger" : "primary");
+    document.getElementById("mcOk").textContent = checked ? "해제" : "확인";
+    document.getElementById("medConfirmModal").classList.add("open");
+  }
+  document.getElementById("mcCancel").addEventListener("click", () => {
+    pendingMed = null; document.getElementById("medConfirmModal").classList.remove("open");
+  });
+  document.getElementById("mcOk").addEventListener("click", async () => {
+    if (!pendingMed) return;
+    const { date, kind } = pendingMed;
+    pendingMed = null;
+    document.getElementById("medConfirmModal").classList.remove("open");
+    await apiFetch("api/med", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ date, kind, val: date===todayStr ? `${pad(now.getHours())}:${pad(now.getMinutes())}` : "완료" }) });
+    refreshState();
+  });
+
+  function renderMed() {
+    document.getElementById("medTodayText").textContent = `${now.getFullYear()}년 ${now.getMonth()+1}월 ${now.getDate()}일 (${WEEKDAYS[now.getDay()]})`;
+    const done = Boolean(state.meds && state.meds[todayStr]);
+    const rdone = Boolean(state.med_reds && state.med_reds[todayStr]);
+    const hb = document.getElementById("medTodayBtn");
+    hb.classList.toggle("done", done);
+    document.getElementById("medTodayLabel").textContent = done ? "오늘 약 복용 완료" : "오늘 약 먹었어요";
+    document.getElementById("medTodayStamp").textContent = done ? "✓" : "○";
+    const sb = document.getElementById("medStatusBadge");
+    sb.className = "badge " + (done ? "green" : "orange");
+    sb.textContent = done ? "복용 완료" : "복용 전";
+    const rb = document.getElementById("medTodayRedBtn");
+    rb.classList.toggle("is-red", rdone);
+    document.getElementById("medTodayRedLabel").textContent = rdone ? "🔴 오늘 빨간색 표시됨 (해제)" : "🔴 오늘 빨간색 표시";
+
+    // stats
+    let streak = 0;
+    const c = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (!state.meds[fmt(c)]) c.setDate(c.getDate()-1);
+    while (state.meds[fmt(c)]) { streak++; c.setDate(c.getDate()-1); }
+    const curYM = `${now.getFullYear()}-${pad(now.getMonth()+1)}-`;
+    const allKeys = Object.keys(state.meds || {});
+    document.getElementById("medStreak").textContent = `${streak}일`;
+    document.getElementById("medMonth").textContent = `${allKeys.filter(k => k.startsWith(curYM)).length}일`;
+    document.getElementById("medTotal").textContent = `${allKeys.length}일`;
+
+    document.getElementById("medModeMed").className = "btn small " + (medMode==="med" ? "primary" : "");
+    document.getElementById("medModeRed").className = "btn small " + (medMode==="red" ? "danger" : "");
+    document.getElementById("medCalTitle").textContent = `${medY}년 ${medM+1}월`;
+
+    const grid = document.getElementById("medCalGrid");
+    grid.innerHTML = "";
+    const first = new Date(medY, medM, 1).getDay();
+    const last = new Date(medY, medM+1, 0).getDate();
+    for (let i=0; i<first; i++) {
+      const e = document.createElement("div"); e.className = "mcell empty"; grid.appendChild(e);
+    }
+    let mCnt = 0, rCnt = 0;
+    for (let d=1; d<=last; d++) {
+      const k = `${medY}-${pad(medM+1)}-${pad(d)}`;
+      const t = Boolean(state.meds && state.meds[k]);
+      const r = Boolean(state.med_reds && state.med_reds[k]);
+      if (t) mCnt++; if (r) rCnt++;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mcell";
+      if (k === todayStr) btn.classList.add("today");
+      if (t) btn.classList.add("taken");
+      if (r) btn.classList.add("red");
+      btn.innerHTML = `<span>${d}</span><span class="mmark">${t&&r ? "✓●" : t ? "✓" : r ? "●" : "·"}</span>`;
+      btn.addEventListener("click", () => openMedConfirm(k, medMode));
+      grid.appendChild(btn);
+    }
+    document.getElementById("medCalMedCnt").textContent = `${mCnt}일`;
+    document.getElementById("medCalRedCnt").textContent = `${rCnt}일`;
+  }
+
+  document.getElementById("medTodayBtn").addEventListener("click", () => openMedConfirm(todayStr, "med"));
+  document.getElementById("medTodayRedBtn").addEventListener("click", () => openMedConfirm(todayStr, "red"));
+  document.getElementById("medModeMed").addEventListener("click", () => { medMode="med"; renderMed(); });
+  document.getElementById("medModeRed").addEventListener("click", () => { medMode="red"; renderMed(); });
+  document.getElementById("medPrev").addEventListener("click", () => { medM--; if (medM<0){medM=11;medY--;} renderMed(); });
+  document.getElementById("medNext").addEventListener("click", () => { medM++; if (medM>11){medM=0;medY++;} renderMed(); });
+
+  function kidsCatOf(title) {
+    const s = String(title || "");
+    if (s.includes("복장") || s.includes("옷")) return "cloth";
+    if (s.includes("식단") || s.includes("간식") || s.includes("점심")) return "meal";
+    if (s.includes("준비")) return "supply";
+    if (s.includes("행사") || s.includes("파티") || s.includes("학습") || s.includes("방학") || s.includes("음악회") || s.includes("Movie")) return "event";
+    return "other";
+  }
+  function kidsEmojiOf(cat) {
+    return { cloth: "👕", meal: "🍱", supply: "🎒", event: "🎉" }[cat] || "🧒";
+  }
+
+  function openAddKidsForm(defaultDate) {
+    const dVal = defaultDate || todayStr;
+    openForm("🧒 키즈노트 기록 추가", `
+      <div class="grid-2">
+        <div class="field"><label>날짜</label><input type="date" id="fKDate" value="${dVal}"></div>
+        <div class="field"><label>구분</label><select id="fKCat">
+          <option value="[행사] ">🎉 행사</option>
+          <option value="[복장] ">👕 입고 가는 옷</option>
+          <option value="[식단] ">🍱 식단표</option>
+          <option value="[준비물] ">🎒 준비물</option>
+        </select></div>
+      </div>
+      <div class="field"><label>제목</label><input id="fKTitle" placeholder="예: 활동복 착용, 도서 반납"></div>
+      <div class="field"><label>내용</label><textarea id="fKContent" rows="3" placeholder="상세 내용"></textarea></div>
+      <button type="button" class="btn primary" style="width:100%; margin-top:12px;" data-submit>저장</button>
+    `, async () => {
+      await apiFetch("api/kidsnote", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({
+        date: fKDate.value, title: fKCat.value + (fKTitle.value || "메모"), content: fKContent.value
+      })});
+    });
+  }
+  document.getElementById("openAddKids").addEventListener("click", () => openAddKidsForm(kidsSelectedDate || todayStr));
+  document.getElementById("kidsShowAllBtn").addEventListener("click", () => { kidsSelectedDate = ""; renderKidsTab(); });
+  document.getElementById("kidsCalPrev").addEventListener("click", () => {
+    kidsM--; if (kidsM < 0) { kidsM = 11; kidsY--; } kidsSelectedDate = ""; renderKidsTab();
+  });
+  document.getElementById("kidsCalNext").addEventListener("click", () => {
+    kidsM++; if (kidsM > 11) { kidsM = 0; kidsY++; } kidsSelectedDate = ""; renderKidsTab();
+  });
+
+  function renderKidsTab() {
+    const fWrap = document.getElementById("kidsCatFilters");
+    const cats = [
+      ["all", "전체"],
+      ["cloth", "👕 옷"],
+      ["meal", "🍱 식단"],
+      ["event", "🎉 행사"],
+      ["supply", "🎒 준비물"]
+    ];
+    fWrap.innerHTML = cats.map(([k, lbl]) =>
+      `<button type="button" class="btn small ${kidsCatFilter===k?"primary":""}" data-kc="${k}">${lbl}</button>`
+    ).join("");
+    fWrap.querySelectorAll("[data-kc]").forEach(b => b.addEventListener("click", () => {
+      kidsCatFilter = b.dataset.kc; renderKidsTab();
+    }));
+
+    const ymPrefix = `${kidsY}-${pad(kidsM+1)}-`;
+    document.getElementById("kidsCalTitle").textContent = `${kidsY}년 ${kidsM+1}월`;
+    const allFiltered = (state.kidsnote || []).filter(it =>
+      kidsCatFilter === "all" || kidsCatOf(it.title) === kidsCatFilter
+    );
+
+    const grid = document.getElementById("kidsCalGrid");
+    grid.innerHTML = "";
+    const first = new Date(kidsY, kidsM, 1).getDay();
+    const last = new Date(kidsY, kidsM+1, 0).getDate();
+    for (let i=0; i<first; i++) {
+      const e = document.createElement("div"); e.className = "dcell empty"; grid.appendChild(e);
+    }
+    for (let d=1; d<=last; d++) {
+      const k = `${kidsY}-${pad(kidsM+1)}-${pad(d)}`;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "dcell";
+      if (k === todayStr) btn.classList.add("today");
+      const dayItems = allFiltered.filter(x => x.date === k);
+      if (dayItems.length) btn.classList.add("kids-day");
+      if (kidsSelectedDate === k) btn.style.boxShadow = "inset 0 0 0 2px #EC4899";
+      const emojis = Array.from(new Set(dayItems.map(x => kidsEmojiOf(kidsCatOf(x.title))))).slice(0, 3).join("");
+      btn.innerHTML = `<div class="dnum">${d}</div>` + (emojis ? `<div class="mini-tags">${emojis}</div>` : "");
+      btn.addEventListener("click", () => { kidsSelectedDate = k; renderKidsTab(); });
+      grid.appendChild(btn);
+    }
+
+    const listTitle = document.getElementById("kidsSelectedTitle");
+    const listItems = kidsSelectedDate
+      ? allFiltered.filter(x => x.date === kidsSelectedDate)
+      : allFiltered.filter(x => String(x.date || "").startsWith(ymPrefix));
+    listItems.sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+    listTitle.textContent = kidsSelectedDate
+      ? `${kidsSelectedDate} (${listItems.length}건)`
+      : `${kidsY}년 ${kidsM+1}월 전체 (${listItems.length}건)`;
+
+    const listEl = document.getElementById("kidsTabList");
+    listEl.innerHTML = listItems.length ? listItems.map(k => {
+      const em = kidsEmojiOf(kidsCatOf(k.title));
+      return `
+        <div class="item-row">
+          <div>
+            <strong>${em} ${esc(k.title)}</strong>
+            <div class="muted">${esc(k.date)}</div>
+            ${k.content ? `<div style="font-size:13px; margin-top:2px;">${esc(k.content)}</div>` : ""}
+          </div>
+          <button type="button" class="btn small danger nowrap" data-kt-del="${k.id}">삭제</button>
+        </div>
+      `;
+    }).join("") : '<div class="muted">해당 조건의 키즈노트 기록이 없어요.</div>';
+    listEl.querySelectorAll("[data-kt-del]").forEach(b => b.addEventListener("click", async () => {
+      await apiFetch(`api/kidsnote/${b.dataset.ktDel}`, { method: "DELETE" }); refreshState();
+    }));
+  }
+
+  // TAB 6: Workout
+  document.getElementById("woCalPrev").addEventListener("click", () => { woM--; if(woM<0){woM=11;woY--;} renderWorkoutTab(); });
+  document.getElementById("woCalNext").addEventListener("click", () => { woM++; if(woM>11){woM=0;woY++;} renderWorkoutTab(); });
+
+  function openWorkoutPicker(dateStr) {
+    const v = (state.workouts || {})[dateStr] || { gym: false, swim: false };
+    openForm(`💪 ${dateStr} 운동 기록`, `
+      <div class="stats-2" style="margin-top:6px;">
+        <button type="button" class="btn ${v.gym ? "primary" : ""}" id="pickGymBtn" style="padding:16px 10px; font-size:15px;">
+          ${v.gym ? "✓ 💪 헬스 완료" : "💪 헬스"}
+        </button>
+        <button type="button" class="btn ${v.swim ? "primary" : ""}" id="pickSwimBtn" style="padding:16px 10px; font-size:15px;">
+          ${v.swim ? "✓ 🏊 수영 완료" : "🏊 수영"}
+        </button>
+      </div>
+      <div class="muted" style="text-align:center; margin-top:10px;">버튼을 누르면 바로 저장돼요</div>
+    `, async () => {});
+    const subBtn = formBody.querySelector("[data-submit]");
+    if (subBtn) subBtn.style.display = "none";
+    const refreshBtns = () => {
+      const cur = (state.workouts || {})[dateStr] || { gym: false, swim: false };
+      const gBtn = document.getElementById("pickGymBtn");
+      const sBtn = document.getElementById("pickSwimBtn");
+      if (gBtn) {
+        gBtn.className = "btn " + (cur.gym ? "primary" : "");
+        gBtn.textContent = cur.gym ? "✓ 💪 헬스 완료" : "💪 헬스";
+      }
+      if (sBtn) {
+        sBtn.className = "btn " + (cur.swim ? "primary" : "");
+        sBtn.textContent = cur.swim ? "✓ 🏊 수영 완료" : "🏊 수영";
+      }
+    };
+    const toggle = async (field) => {
+      if (!state.workouts[dateStr]) state.workouts[dateStr] = { gym: false, swim: false };
+      state.workouts[dateStr][field] = !state.workouts[dateStr][field];
+      refreshBtns();
+      renderWorkoutTab();
+      renderCalendar();
+      const wres = await apiFetch("api/workout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ date: dateStr, field }),
+      });
+      if (wres.ok) showToast(`${dateStr} ${field === "gym" ? "헬스" : "수영"} ${state.workouts[dateStr][field] ? "체크!" : "해제"}`);
+      else showToast("저장 실패 — 다시 시도해 주세요");
+      refreshState();
+    };
+    document.getElementById("pickGymBtn").addEventListener("click", () => toggle("gym"));
+    document.getElementById("pickSwimBtn").addEventListener("click", () => toggle("swim"));
+  }
+
+  function renderWorkoutTab() {
+    document.getElementById("woCalTitle").textContent = `${woY}년 ${woM+1}월`;
+    const ym = `${woY}-${pad(woM+1)}-`;
+    let gCnt = 0, sCnt = 0;
+    Object.entries(state.workouts || {}).forEach(([k, v]) => {
+      if (k.startsWith(ym)) { if (v.gym) gCnt++; if (v.swim) sCnt++; }
+    });
+    document.getElementById("woGymMonth").textContent = `${gCnt}일`;
+    document.getElementById("woSwimMonth").textContent = `${sCnt}일`;
+
+    const grid = document.getElementById("woCalGrid");
+    grid.innerHTML = "";
+    const first = new Date(woY, woM, 1).getDay();
+    const last = new Date(woY, woM+1, 0).getDate();
+    for (let i=0; i<first; i++) {
+      const e = document.createElement("div"); e.className = "dcell empty"; grid.appendChild(e);
+    }
+    for (let d=1; d<=last; d++) {
+      const k = `${woY}-${pad(woM+1)}-${pad(d)}`;
+      const v = (state.workouts || {})[k] || {};
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "dcell";
+      if (k === todayStr) btn.classList.add("today");
+      if (v.gym || v.swim) btn.classList.add("wo-day");
+      btn.innerHTML = `<div class="dnum">${d}</div><div class="mini-tags">${v.gym ? "💪" : ""}${v.swim ? "🏊" : ""}</div>`;
+      btn.addEventListener("click", () => openWorkoutPicker(k));
+      grid.appendChild(btn);
+    }
+
+    // Weight list
+    const wDateEl = document.getElementById("weightDateInput");
+    if (wDateEl && !wDateEl.value) wDateEl.value = todayStr;
+    const wList = state.weights || [];
+    const latestEl = document.getElementById("latestWeightTxt");
+    const diffEl = document.getElementById("weightDiffTxt");
+    if (wList.length) {
+      latestEl.textContent = `${Number(wList[0].kg).toFixed(1)} kg`;
+      if (wList.length >= 2) {
+        const diff = Number(wList[0].kg) - Number(wList[1].kg);
+        const sign = diff > 0 ? "+" : "";
+        diffEl.textContent = `직전 대비 ${sign}${diff.toFixed(1)} kg`;
+      } else {
+        diffEl.textContent = wList[0].date;
+      }
+    } else {
+      latestEl.textContent = "-";
+      diffEl.textContent = "기록 없음";
+    }
+    const wBox = document.getElementById("weightList");
+    wBox.innerHTML = "";
+    if (!wList.length) {
+      wBox.innerHTML = `<div class="muted" style="text-align:center; padding:8px;">아직 몸무게 기록이 없어요.</div>`;
+    } else {
+      wList.slice(0, 20).forEach(item => {
+        const row = document.createElement("div");
+        row.className = "item";
+        row.innerHTML = `
+          <div class="row">
+            <div>
+              <strong>${esc(item.date)} · ${Number(item.kg).toFixed(1)} kg</strong>
+              ${item.memo ? `<div class="muted">${esc(item.memo)}</div>` : ""}
+            </div>
+            <button type="button" class="btn small danger nowrap">삭제</button>
+          </div>
+        `;
+        row.querySelector("button").addEventListener("click", async () => {
+          await apiFetch(`api/weight/${encodeURIComponent(item.date)}`, { method: "DELETE" });
+          showToast("몸무게 삭제됨");
+          refreshState();
+        });
+        wBox.appendChild(row);
+      });
+    }
+
+    // Meal list in Workout tab
+    const mDateEl = document.getElementById("woMealDateInput");
+    if (mDateEl && !mDateEl.value) mDateEl.value = todayStr;
+    const mBox = document.getElementById("woMealList");
+    mBox.innerHTML = "";
+    const meals = state.meals || [];
+    if (!meals.length) {
+      mBox.innerHTML = `<div class="muted" style="text-align:center; padding:8px;">아직 식단 기록이 없어요.</div>`;
+    } else {
+      meals.slice(0, 30).forEach(m => {
+        const row = document.createElement("div");
+        row.className = "item";
+        row.innerHTML = `
+          <div class="row">
+            <div>
+              <span class="badge blue">${esc(m.date)} · ${esc(m.slot)}</span>
+              ${m.memo ? `<div style="margin-top:4px;">${esc(m.memo)}</div>` : ""}
+            </div>
+            <button type="button" class="btn small danger nowrap">삭제</button>
+          </div>
+          ${photoSrc(m.photo) ? `<img src="${photoSrc(m.photo)}" style="width:100%; border-radius:10px; margin-top:8px; max-height:220px; object-fit:cover;" />` : ""}
+        `;
+        row.querySelector("button").addEventListener("click", async () => {
+          await apiFetch(`api/meal/${m.id}`, { method: "DELETE" });
+          showToast("식단 삭제됨");
+          refreshState();
+        });
+        mBox.appendChild(row);
+      });
+    }
+  }
+
+  document.getElementById("saveWeightBtn").addEventListener("click", async () => {
+    const dt = document.getElementById("weightDateInput").value || todayStr;
+    const kg = document.getElementById("weightKgInput").value;
+    const memo = document.getElementById("weightMemoInput").value.trim();
+    if (!kg) { showToast("몸무게(kg)를 입력해 주세요"); return; }
+    const res = await apiFetch("api/weight", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ date: dt, kg, memo }),
+    });
+    if (res.ok) {
+      document.getElementById("weightKgInput").value = "";
+      document.getElementById("weightMemoInput").value = "";
+      showToast(`${dt} 몸무게 ${Number(kg).toFixed(1)}kg 저장!`);
+      refreshState();
+    } else {
+      showToast("저장에 실패했어요");
+    }
+  });
+
+  document.getElementById("saveWoMealBtn").addEventListener("click", async () => {
+    const dt = document.getElementById("woMealDateInput").value || todayStr;
+    const slot = document.getElementById("woMealSlot").value;
+    const memo = document.getElementById("woMealMemoInput").value.trim();
+    const fInput = document.getElementById("woMealPhotoInput");
+    let photo = "";
+    if (fInput.files && fInput.files[0]) {
+      photo = await resizeImageToDataUrl(fInput.files[0]);
+    }
+    const res = await apiFetch("api/meal", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ date: dt, slot, memo, photo }),
+    });
+    if (res.ok) {
+      const saved = await res.json().catch(() => ({}));
+      document.getElementById("woMealMemoInput").value = "";
+      fInput.value = "";
+      if (saved && saved.photo_note === "too_large") showToast("사진이 너무 커서 사진 없이 메모만 저장했어요");
+      else if (saved && saved.photo_note === "photo_failed") showToast("메모는 저장됐고 사진은 올리지 못했어요");
+      else showToast(`${slot} 식단 저장!`);
+      refreshState();
+    } else {
+      showToast("식단 저장에 실패했어요");
+    }
+  });
+
+  // TAB 7: Hospital
+  document.getElementById("hospCalPrev").addEventListener("click", () => { hospM--; if(hospM<0){hospM=11;hospY--;} renderHospTab(); });
+  document.getElementById("hospCalNext").addEventListener("click", () => { hospM++; if(hospM>11){hospM=0;hospY++;} renderHospTab(); });
+
+  function renderHospTab() {
+    document.getElementById("hospCalTitle").textContent = `${hospY}년 ${hospM+1}월`;
+    const ym = `${hospY}-${pad(hospM+1)}-`;
+    const yr = `${hospY}-`;
+    const all = state.hospitals || [];
+    document.getElementById("hospMonthCnt").textContent = `${all.filter(x => String(x.date||"").startsWith(ym)).length}회`;
+    document.getElementById("hospYearCnt").textContent = `${all.filter(x => String(x.date||"").startsWith(yr)).length}회`;
+
+    const grid = document.getElementById("hospCalGrid");
+    grid.innerHTML = "";
+    const first = new Date(hospY, hospM, 1).getDay();
+    const last = new Date(hospY, hospM+1, 0).getDate();
+    for (let i=0; i<first; i++) {
+      const e = document.createElement("div"); e.className = "dcell empty"; grid.appendChild(e);
+    }
+    for (let d=1; d<=last; d++) {
+      const k = `${hospY}-${pad(hospM+1)}-${pad(d)}`;
+      const hits = all.filter(x => x.date === k);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "dcell";
+      if (k === todayStr) btn.classList.add("today");
+      if (hits.length) btn.classList.add("hosp-day");
+      btn.innerHTML = `<div class="dnum">${d}</div>` + (hits.length ? `<div class="mini-tags">🏥${hits.length}</div>` : "");
+      btn.addEventListener("click", () => openAddHospForm(k));
+      grid.appendChild(btn);
+    }
+  }
+
+  // TAB 8: Meeting
+  document.getElementById("meetCalPrev").addEventListener("click", () => { meetM--; if(meetM<0){meetM=11;meetY--;} renderMeetTab(); });
+  document.getElementById("meetCalNext").addEventListener("click", () => { meetM++; if(meetM>11){meetM=0;meetY++;} renderMeetTab(); });
+
+  function renderMeetTab() {
+    document.getElementById("meetCalTitle").textContent = `${meetY}년 ${meetM+1}월`;
+    const all = state.meetings || [];
+    document.getElementById("meetTodoCnt").textContent = `${all.filter(x => !x.done).length}건`;
+    document.getElementById("meetDoneCnt").textContent = `${all.filter(x => x.done).length}건`;
+
+    const grid = document.getElementById("meetCalGrid");
+    grid.innerHTML = "";
+    const first = new Date(meetY, meetM, 1).getDay();
+    const last = new Date(meetY, meetM+1, 0).getDate();
+    for (let i=0; i<first; i++) {
+      const e = document.createElement("div"); e.className = "dcell empty"; grid.appendChild(e);
+    }
+    for (let d=1; d<=last; d++) {
+      const k = `${meetY}-${pad(meetM+1)}-${pad(d)}`;
+      const hits = all.filter(x => x.date === k);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "dcell";
+      if (k === todayStr) btn.classList.add("today");
+      if (hits.length) btn.classList.add("meet-day");
+      btn.innerHTML = `<div class="dnum">${d}</div>` + (hits.length ? `<div class="mini-tags">💼${hits.length}</div>` : "");
+      btn.addEventListener("click", () => openAddMeetForm(k));
+      grid.appendChild(btn);
+    }
+  }
+
+  function renderAll() {
+    renderTsla(state.tsla);
+    renderCalendar();
+    renderLists();
+    renderKidsTab();
+    renderWorkoutTab();
+    renderHospTab();
+    renderMeetTab();
+    renderReservations();
+    renderMed();
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) refreshState();
+  });
+
+  renderAll();
+  refreshState();
+  loadChecklistSync();
+  fetchTsla(false).then(q => { state.tsla = q; renderTsla(q); });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) { pollMedSync(); }
+  });
+})();
+</script>
+</body>
+</html>
