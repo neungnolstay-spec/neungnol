@@ -26,6 +26,9 @@
     --danger: #DC2626;
     --red-soft: #FEE2E2;
     --red-ink: #B91C1C;
+    --orange: #EA580C;
+    --orange-soft: #FFEDD5;
+    --orange-ink: #C2410C;
     --shadow: 0 8px 24px rgba(30, 36, 32, 0.06);
   }
   @media (prefers-color-scheme: dark) {
@@ -44,6 +47,9 @@
       --danger: #EF4444;
       --red-soft: rgba(239, 68, 68, 0.2);
       --red-ink: #FCA5A5;
+      --orange: #FB923C;
+      --orange-soft: rgba(249, 115, 22, 0.24);
+      --orange-ink: #FDBA74;
       --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
     }
   }
@@ -464,13 +470,14 @@
     opacity: 1;
   }
   .day-cell.taken.red {
-    background: var(--accent-soft);
-    color: var(--red-ink);
-    border-color: var(--danger);
-    box-shadow: inset 0 0 0 1px var(--danger);
+    background: var(--orange-soft);
+    color: var(--orange-ink);
+    border-color: var(--orange);
+    box-shadow: inset 0 0 0 1px var(--orange);
   }
   .day-mark { font-size: 11px; line-height: 1; }
   .day-cell.red .day-mark { color: var(--danger); }
+  .day-cell.taken.red .day-mark { color: var(--orange-ink); }
   .cal-hint {
     margin-top: 12px;
     font-size: 12px;
