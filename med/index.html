@@ -350,7 +350,38 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
+    margin-bottom: 10px;
+  }
+  .cal-month-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
     margin-bottom: 12px;
+  }
+  .cal-stat-pill {
+    border-radius: 12px;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card-sub);
+    border: 1px solid var(--line);
+  }
+  .cal-stat-pill.med {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    border-color: transparent;
+  }
+  .cal-stat-pill.red {
+    background: var(--red-soft);
+    color: var(--red-ink);
+    border-color: transparent;
+  }
+  .cal-stat-pill strong {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 14px;
   }
   .mode-btn {
     border: 1px solid var(--line);
@@ -595,6 +626,16 @@
         <button type="button" class="mode-btn med active" id="modeMedBtn">💊 약 복용 체크</button>
         <button type="button" class="mode-btn red" id="modeRedBtn">🔴 빨간색 표시</button>
       </div>
+      <div class="cal-month-stats" aria-label="선택한 달 합계">
+        <div class="cal-stat-pill med">
+          <span>💊 약 먹은 일수</span>
+          <strong id="calMedCount">0일</strong>
+        </div>
+        <div class="cal-stat-pill red">
+          <span>🔴 빨간 표시 일수</span>
+          <strong id="calRedCount">0일</strong>
+        </div>
+      </div>
       <div class="weekdays">
         <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
       </div>
@@ -671,6 +712,8 @@
   const todayRedLabel = document.getElementById("todayRedLabel");
   const modeMedBtn = document.getElementById("modeMedBtn");
   const modeRedBtn = document.getElementById("modeRedBtn");
+  const calMedCount = document.getElementById("calMedCount");
+  const calRedCount = document.getElementById("calRedCount");
   let calMode = "med"; // "med" | "red"
   const btnLabel = document.getElementById("btnLabel");
   const btnSub = document.getElementById("btnSub");
@@ -924,12 +967,17 @@
       calDays.appendChild(empty);
     }
 
+    let viewMedTotal = 0;
+    let viewRedTotal = 0;
+
     for (let d = 1; d <= lastDate; d++) {
       const cellDate = new Date(viewYear, viewMonth, d);
       const k = dateKey(cellDate);
       const isFuture = k > todayStr;
       const taken = isTaken(k);
       const red = isRed(k);
+      if (taken) viewMedTotal++;
+      if (red) viewRedTotal++;
 
       const btn = document.createElement("button");
       btn.type = "button";
@@ -961,6 +1009,9 @@
       });
       calDays.appendChild(btn);
     }
+
+    calMedCount.textContent = `${viewMedTotal}일`;
+    calRedCount.textContent = `${viewRedTotal}일`;
   }
 
   function renderAll() {
