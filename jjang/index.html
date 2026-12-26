@@ -975,6 +975,8 @@
   }
 
   // ---- 약 체크: /med/ 페이지와 같은 origin의 localStorage(med_/red_) 미러링 ----
+  // /med/ 페이지가 med_alarm_time 같은 설정 키까지 meds 버킷에 올리는 경우가 있어 날짜 키만 사용한다.
+  const MED_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
   function mergeMedLocalStorage(meds, medReds) {
     try {
       const localMeds = {}, localReds = {};
@@ -1017,8 +1019,8 @@
     const medRaw = (medRaw0 && typeof medRaw0 === "object") ? medRaw0 : {};
     lastMedRawStr = JSON.stringify(medRaw);
     const meds = {}, medReds = {};
-    Object.keys(medRaw.meds || {}).forEach(k => { if (medRaw.meds[k] != null) meds[k] = String(medRaw.meds[k]); });
-    Object.keys(medRaw.reds || {}).forEach(k => { if (medRaw.reds[k] != null) medReds[k] = String(medRaw.reds[k]); });
+    Object.keys(medRaw.meds || {}).forEach(k => { if (medRaw.meds[k] != null && MED_DATE_RE.test(k)) meds[k] = String(medRaw.meds[k]); });
+    Object.keys(medRaw.reds || {}).forEach(k => { if (medRaw.reds[k] != null && MED_DATE_RE.test(k)) medReds[k] = String(medRaw.reds[k]); });
     mergeMedLocalStorage(meds, medReds);
 
     const workouts = {};
@@ -1332,8 +1334,8 @@
       if (rawStr === lastMedRawStr) return;
       lastMedRawStr = rawStr;
       const meds = {}, reds = {};
-      Object.keys(safe.meds || {}).forEach(k => { if (safe.meds[k] != null) meds[k] = String(safe.meds[k]); });
-      Object.keys(safe.reds || {}).forEach(k => { if (safe.reds[k] != null) reds[k] = String(safe.reds[k]); });
+      Object.keys(safe.meds || {}).forEach(k => { if (safe.meds[k] != null && MED_DATE_RE.test(k)) meds[k] = String(safe.meds[k]); });
+      Object.keys(safe.reds || {}).forEach(k => { if (safe.reds[k] != null && MED_DATE_RE.test(k)) reds[k] = String(safe.reds[k]); });
       mergeMedLocalStorage(meds, reds);
       if (!state) return;
       const before = JSON.stringify([state.meds || {}, state.med_reds || {}]);
