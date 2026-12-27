@@ -357,8 +357,6 @@
         </div>
         <div class="cal-grid" id="calGrid"></div>
         <div class="legend">
-          <span><i class="dot naver"></i>네이버 예약</span>
-          <span><i class="dot airbnb"></i>에어비앤비</span>
           <span><i class="dot acad"></i>학원</span>
           <span><i class="dot kids"></i>키즈노트</span>
           <span><i class="dot trip"></i>여행</span>
@@ -1544,8 +1542,6 @@
 
       const dots = document.createElement("div");
       dots.className = "dots";
-      if (hasResOn(k, "naver")) dots.innerHTML += '<i class="dot naver"></i>';
-      if (hasResOn(k, "airbnb")) dots.innerHTML += '<i class="dot airbnb"></i>';
       if (academyForDate(k).length) dots.innerHTML += '<i class="dot acad"></i>';
       if ((state.kidsnote || []).some(x => x.date === k)) dots.innerHTML += '<i class="dot kids"></i>';
       if (hasTripOn(k)) dots.innerHTML += '<i class="dot trip"></i>';
