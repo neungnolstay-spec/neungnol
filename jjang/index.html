@@ -557,6 +557,8 @@
           <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
         </div>
         <div class="cal-grid" id="woCalGrid"></div>
+        <div class="muted" style="text-align:center; margin-top:8px;">날짜를 누르면 아래에서 헬스·수영 체크와 기록을 바로 볼 수 있어요</div>
+        <div id="woDayPanel" style="margin-top:12px;"></div>
       </div>
 
       <!-- 몸무게 기록 카드 -->
@@ -2544,6 +2546,68 @@
     document.getElementById("pickSwimBtn").addEventListener("click", () => toggle("swim"));
   }
 
+  let woSelectedDate = todayStr;
+
+  function renderWorkoutDayPanel() {
+    const panel = document.getElementById("woDayPanel");
+    if (!panel) return;
+    const d = woSelectedDate || todayStr;
+    const cur = (state.workouts || {})[d] || { gym: false, swim: false };
+    const dayWeight = (state.weights || []).find(w => w.date === d);
+    const dayMeals = (state.meals || []).filter(m => m.date === d);
+    const slotMap = { breakfast: "🌅 아침", lunch: "☀️ 점심", dinner: "🌙 저녁" };
+    const mealsHtml = dayMeals.length
+      ? dayMeals.map(m => `
+          <div style="background:var(--surface); border-radius:10px; padding:8px 10px; margin-top:6px;">
+            <div style="font-size:12px; font-weight:700;">${slotMap[m.slot] || esc(m.slot || "식단")}</div>
+            ${m.photo ? `<img src="${esc(m.photo)}" style="width:100%; max-height:180px; object-fit:cover; border-radius:8px; margin-top:5px;">` : ""}
+            ${m.memo ? `<div class="muted" style="font-size:13px; margin-top:4px; white-space:pre-wrap;">${esc(m.memo)}</div>` : ""}
+          </div>
+        `).join("")
+      : `<div class="muted" style="font-size:12px; margin-top:4px;">저장된 식단이 없어요</div>`;
+
+    panel.innerHTML = `
+      <div style="border-top:1px solid var(--line); padding-top:12px;">
+        <div style="font-size:13px; font-weight:800; margin-bottom:8px;">📅 ${esc(d)} 운동 기록</div>
+        <div class="stats-2">
+          <button type="button" class="btn ${cur.gym ? "primary" : ""}" id="woPanelGymBtn" style="padding:12px 10px; font-size:14px; font-weight:800;">
+            ${cur.gym ? "✓ 💪 헬스 완료" : "💪 헬스"}
+          </button>
+          <button type="button" class="btn ${cur.swim ? "primary" : ""}" id="woPanelSwimBtn" style="padding:12px 10px; font-size:14px; font-weight:800;">
+            ${cur.swim ? "✓ 🏊 수영 완료" : "🏊 수영"}
+          </button>
+        </div>
+        <div style="border:1px solid var(--line); background:var(--surface-2); border-radius:12px; padding:10px 12px; margin-top:10px;">
+          <div style="font-size:13px; font-weight:700;">⚖️ 몸무게 ${dayWeight ? `· <strong>${Number(dayWeight.kg).toFixed(1)} kg</strong>` : ""}</div>
+          ${dayWeight
+            ? `${dayWeight.memo ? `<div class="muted" style="font-size:12px; margin-top:3px;">${esc(dayWeight.memo)}</div>` : ""}`
+            : `<div class="muted" style="font-size:12px; margin-top:3px;">저장된 몸무게가 없어요 (아래에서 바로 입력 가능)</div>`}
+          <div style="font-size:13px; font-weight:700; margin-top:10px;">🍚 식단 (${dayMeals.length}건)</div>
+          ${mealsHtml}
+        </div>
+      </div>
+    `;
+
+    const toggle = async (field) => {
+      if (!state.workouts[d]) state.workouts[d] = { gym: false, swim: false };
+      state.workouts[d][field] = !state.workouts[d][field];
+      renderWorkoutTab();
+      renderCalendar();
+      const wres = await apiFetch("api/workout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ date: d, field }),
+      });
+      if (wres.ok) showToast(`${d} ${field === "gym" ? "헬스" : "수영"} ${state.workouts[d][field] ? "체크!" : "해제"}`);
+      else showToast("저장 실패 — 다시 시도해 주세요");
+      refreshState();
+    };
+    const gBtn = panel.querySelector("#woPanelGymBtn");
+    const sBtn = panel.querySelector("#woPanelSwimBtn");
+    if (gBtn) gBtn.addEventListener("click", () => toggle("gym"));
+    if (sBtn) sBtn.addEventListener("click", () => toggle("swim"));
+  }
+
   function renderWorkoutTab() {
     document.getElementById("woCalTitle").textContent = `${woY}년 ${woM+1}월`;
     const ym = `${woY}-${pad(woM+1)}-`;
@@ -2553,6 +2617,9 @@
     });
     document.getElementById("woGymMonth").textContent = `${gCnt}일`;
     document.getElementById("woSwimMonth").textContent = `${sCnt}일`;
+
+    const weightSet = new Set((state.weights || []).map(w => w.date));
+    const mealSet = new Set((state.meals || []).map(m => m.date));
 
     const grid = document.getElementById("woCalGrid");
     grid.innerHTML = "";
@@ -2568,11 +2635,21 @@
       btn.type = "button";
       btn.className = "dcell";
       if (k === todayStr) btn.classList.add("today");
+      if (k === woSelectedDate) btn.classList.add("selected");
       if (v.gym || v.swim) btn.classList.add("wo-day");
-      btn.innerHTML = `<div class="dnum">${d}</div><div class="mini-tags">${v.gym ? "💪" : ""}${v.swim ? "🏊" : ""}</div>`;
-      btn.addEventListener("click", () => openWorkoutPicker(k));
+      const tags = `${v.gym ? "💪" : ""}${v.swim ? "🏊" : ""}${weightSet.has(k) ? "⚖️" : ""}${mealSet.has(k) ? "🍚" : ""}`;
+      btn.innerHTML = `<div class="dnum">${d}</div><div class="mini-tags">${tags}</div>`;
+      btn.addEventListener("click", () => {
+        woSelectedDate = k;
+        const wDateEl = document.getElementById("weightDateInput");
+        if (wDateEl) wDateEl.value = k;
+        const mDateEl = document.getElementById("woMealDateInput");
+        if (mDateEl) mDateEl.value = k;
+        renderWorkoutTab();
+      });
       grid.appendChild(btn);
     }
+    renderWorkoutDayPanel();
 
     // Weight list
     const wDateEl = document.getElementById("weightDateInput");
