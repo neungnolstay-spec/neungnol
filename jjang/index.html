@@ -345,6 +345,21 @@
   .who-chip.on {
     background: var(--green); border-color: var(--green); color: #fff;
   }
+  .cal-jump-title {
+    cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    padding: 4px 8px; margin-left: -6px; border-radius: 10px;
+    transition: background 0.12s ease, transform 0.08s ease;
+  }
+  .cal-jump-title::after { content: "▾"; font-size: 13px; color: var(--muted); }
+  .cal-jump-title:active { background: var(--surface-2); transform: scale(0.96); }
+  .ym-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+  .ym-btn {
+    padding: 12px 4px; border-radius: 12px; font-size: 14px; font-weight: 700;
+    border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
+    cursor: pointer; font-family: inherit;
+  }
+  .ym-btn.active { background: var(--green); border-color: var(--green); color: #fff; }
+  .ym-btn:active { transform: scale(0.94); }
 </style>
 </head>
 <body>
@@ -831,6 +846,21 @@
       <div class="stats-2">
         <button type="button" class="btn" id="mcCancel">취소</button>
         <button type="button" class="btn primary" id="mcOk">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="center-modal" id="ymJumpModal">
+    <div class="modal-card" style="max-width:340px;">
+      <div class="row" style="margin-bottom:8px;">
+        <button type="button" class="btn small" id="ymPrevYear">◀ 이전 해</button>
+        <h3 style="margin:0; font-size:18px; font-weight:800;" id="ymYearLabel">2026년</h3>
+        <button type="button" class="btn small" id="ymNextYear">다음 해 ▶</button>
+      </div>
+      <div class="ym-grid" id="ymMonthGrid"></div>
+      <div class="stats-2" style="margin-top:14px;">
+        <button type="button" class="btn" id="ymGoToday">오늘로 이동</button>
+        <button type="button" class="btn" id="ymCloseBtn">닫기</button>
       </div>
     </div>
   </div>
@@ -3362,6 +3392,65 @@
     }
     renderMeetDayPanel();
   }
+
+  // ===== 모든 탭 달력 연·월 빠른 이동 팝업 =====
+  (function setupYmJump() {
+    const modal = document.getElementById("ymJumpModal");
+    const yearLbl = document.getElementById("ymYearLabel");
+    const grid = document.getElementById("ymMonthGrid");
+    let targetCb = null;
+    let pickY = calY;
+    let curM = calM;
+
+    function renderGrid() {
+      yearLbl.textContent = `${pickY}년`;
+      grid.innerHTML = "";
+      for (let m = 0; m < 12; m++) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "ym-btn" + (m === curM ? " active" : "");
+        b.textContent = `${m + 1}월`;
+        b.addEventListener("click", () => {
+          if (targetCb) targetCb(pickY, m);
+          modal.classList.remove("open");
+        });
+        grid.appendChild(b);
+      }
+    }
+
+    document.getElementById("ymPrevYear").addEventListener("click", () => { pickY--; renderGrid(); });
+    document.getElementById("ymNextYear").addEventListener("click", () => { pickY++; renderGrid(); });
+    document.getElementById("ymGoToday").addEventListener("click", () => {
+      const [ty, tm] = todayStr.split("-").map(Number);
+      if (targetCb) targetCb(ty, tm - 1);
+      modal.classList.remove("open");
+    });
+    document.getElementById("ymCloseBtn").addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
+
+    function bind(elId, getYM, setYM) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.classList.add("cal-jump-title");
+      el.setAttribute("role", "button");
+      el.setAttribute("tabindex", "0");
+      el.addEventListener("click", () => {
+        const [y, m] = getYM();
+        pickY = y; curM = m; targetCb = setYM;
+        renderGrid();
+        modal.classList.add("open");
+      });
+    }
+
+    bind("calTitle", () => [calY, calM], (y, m) => { calY = y; calM = m; renderCalendar(); });
+    bind("kidsCalTitle", () => [kidsY, kidsM], (y, m) => { kidsY = y; kidsM = m; renderKidsTab(); });
+    bind("tripCalTitle", () => [tripY, tripM], (y, m) => { tripY = y; tripM = m; renderTripCalendar(); });
+    bind("apptCalTitle", () => [apptY, apptM], (y, m) => { apptY = y; apptM = m; renderApptTab(); });
+    bind("woCalTitle", () => [woY, woM], (y, m) => { woY = y; woM = m; renderWorkoutTab(); });
+    bind("hospCalTitle", () => [hospY, hospM], (y, m) => { hospY = y; hospM = m; renderHospTab(); });
+    bind("meetCalTitle", () => [meetY, meetM], (y, m) => { meetY = y; meetM = m; renderMeetTab(); });
+    bind("medCalTitle", () => [medY, medM], (y, m) => { medY = y; medM = m; renderMed(); });
+  })();
 
   function renderAll() {
     renderTsla(state.tsla);
