@@ -975,10 +975,10 @@
     kidsnote: [], meds: {}, med_reds: {}, tsla: { ok: false }
   };
 
-  const now = new Date();
+  let now = new Date();
   const pad = n => String(n).padStart(2, "0");
   const fmt = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-  const todayStr = fmt(now);
+  let todayStr = fmt(now);
 
   let calY = now.getFullYear(), calM = now.getMonth();
   let tripY = now.getFullYear(), tripM = now.getMonth();
@@ -3499,7 +3499,28 @@
     bind("medCalTitle", () => [medY, medM], (y, m) => { medY = y; medM = m; renderMed(); });
   })();
 
+  function syncToday(forceRender = false) {
+    const freshNow = new Date();
+    const freshToday = fmt(freshNow);
+    const changed = freshToday !== todayStr;
+    now = freshNow;
+    if (changed) {
+      const prevToday = todayStr;
+      todayStr = freshToday;
+      if (selectedDate === prevToday) selectedDate = freshToday;
+      if (typeof tripSelectedDate !== "undefined" && tripSelectedDate === prevToday) tripSelectedDate = freshToday;
+      if (typeof apptSelectedDate !== "undefined" && apptSelectedDate === prevToday) apptSelectedDate = freshToday;
+      if (typeof woSelectedDate !== "undefined" && woSelectedDate === prevToday) woSelectedDate = freshToday;
+      if (window.__hospSel === prevToday) window.__hospSel = freshToday;
+      if (window.__meetSel === prevToday) window.__meetSel = freshToday;
+      if (window.__medSel === prevToday) window.__medSel = freshToday;
+      if (forceRender) renderAll();
+    }
+    return changed;
+  }
+
   function renderAll() {
+    syncToday(false);
     renderTsla(state.tsla);
     renderCalendar();
     renderLists();
@@ -3512,8 +3533,19 @@
   }
 
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) refreshState();
+    if (!document.hidden) {
+      syncToday(true);
+      refreshState();
+    }
   });
+  window.addEventListener("pageshow", () => {
+    syncToday(true);
+    refreshState();
+  });
+  window.addEventListener("focus", () => {
+    syncToday(true);
+  });
+  setInterval(() => syncToday(true), 30000);
 
   renderAll();
   refreshState();
