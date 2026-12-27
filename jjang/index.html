@@ -478,7 +478,7 @@
           <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
         </div>
         <div class="cal-grid" id="tripCalGrid"></div>
-        <div class="muted" style="text-align:center; margin-top:8px;">날짜를 누르면 그날 출발하는 여행을 바로 기록할 수 있어요</div>
+        <div class="muted" style="text-align:center; margin-top:8px;">여행 날짜를 누르면 상세 보기 · 빈 날짜는 바로 추가돼요</div>
       </div>
 
       <div id="tripListByYear" style="display:flex; flex-direction:column; gap:12px;"></div>
@@ -1565,9 +1565,45 @@
       if (onTrips.length) btn.classList.add("trip-day");
       btn.innerHTML = `<div class="dnum">${d}</div>` +
         (onTrips.length ? `<div class="mini-tags" style="font-weight:700;">✈️${esc((onTrips[0].where_place || "").slice(0,3))}</div>` : "");
-      btn.addEventListener("click", () => openAddTripForm(k));
+      btn.addEventListener("click", () => onTrips.length ? openTripDayDetail(k, onTrips) : openAddTripForm(k));
       grid.appendChild(btn);
     }
+  }
+
+  function openTripDayDetail(dateStr, trips) {
+    const cardsHtml = trips.map(t => {
+      const dur = calcTripDuration(t.start_date, t.end_date);
+      const period = (!t.end_date || t.end_date === t.start_date) ? t.start_date : `${t.start_date} ~ ${t.end_date}`;
+      return `
+        <div class="item" style="flex-direction:column; align-items:stretch; gap:6px; margin-bottom:10px;">
+          <div class="row" style="align-items:flex-start; gap:8px;">
+            <div style="font-size:16px; font-weight:800; line-height:1.35;">✈️ ${esc(t.where_place || "여행")}</div>
+            <span class="pill green nowrap" style="flex:0 0 auto;">${esc(dur.label)}</span>
+          </div>
+          <div class="muted" style="font-size:13px;">📅 ${esc(period)}</div>
+          ${t.who ? `<div style="font-size:14px;">👥 <strong>누구랑</strong> · ${esc(t.who)}</div>` : ""}
+          ${t.memo ? `<div style="font-size:14px; white-space:pre-wrap; background:var(--surface-2); padding:8px 10px; border-radius:10px;">📝 ${esc(t.memo)}</div>` : ""}
+          <div style="display:flex; justify-content:flex-end; margin-top:4px;">
+            <button type="button" class="btn small danger" data-del-trip="${esc(t.id)}">삭제</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+    openForm(`✈️ ${dateStr} 여행 기록`, `
+      ${cardsHtml}
+      <button type="button" class="btn primary" style="width:100%; margin-top:6px;" id="addTripFromDetail">+ 이 날 여행 추가</button>
+    `, async () => {});
+    const body = document.getElementById("formBody");
+    body.querySelectorAll("[data-del-trip]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        if (!confirm("이 여행 기록을 삭제할까요?")) return;
+        await apiFetch(`api/trip/${encodeURIComponent(btn.dataset.delTrip)}`, { method: "DELETE" });
+        document.getElementById("formBackdrop").classList.remove("open");
+        refreshState();
+      });
+    });
+    const addBtn = body.querySelector("#addTripFromDetail");
+    if (addBtn) addBtn.addEventListener("click", () => openAddTripForm(dateStr));
   }
 
   document.getElementById("tripCalPrev").addEventListener("click", () => {
