@@ -1404,6 +1404,7 @@
         if (!d) return errResp({ ok: false }, 400);
         await jPost("/appointments.json", {
           date: d, time: String(body.time || "").trim(), who: String(body.who || "").trim(),
+          place: String(body.place || "").trim(),
           food: String(body.food || "").trim(), memo: String(body.memo || "").trim()
         });
         return okResp({ ok: true });
@@ -1776,6 +1777,7 @@
       sections.push(cardRow("🤝", `약속 (${dayAppts.length}건)`, dayAppts.map(a => `
         <div style="background:var(--surface-2); border-radius:10px; padding:8px 10px; margin-top:4px; font-size:13px;">
           <strong>${esc(a.who || "약속")}</strong> ${a.time ? `<span class="muted">${esc(a.time)}</span>` : ""}
+          ${a.place ? `<div>📍 ${esc(a.place)}</div>` : ""}
           ${a.food ? `<div>🍽 ${esc(a.food)}</div>` : ""}
           ${a.memo ? `<div class="muted">📝 ${esc(a.memo)}</div>` : ""}
         </div>
@@ -2112,6 +2114,7 @@
           ${items.map(a => `
             <div style="border:1px solid var(--line); background:var(--surface-2); border-radius:14px; padding:12px; margin-top:8px;">
               <div style="font-size:15px; font-weight:800;">🤝 ${esc(a.who || "약속")} ${a.time ? `<span class="muted" style="font-size:12px;">· ${esc(a.time)}</span>` : ""}</div>
+              ${a.place ? `<div style="font-size:13px; margin-top:4px;">📍 ${esc(a.place)}</div>` : ""}
               ${a.food ? `<div style="font-size:13px; margin-top:4px;">🍽 ${esc(a.food)}</div>` : ""}
               ${a.memo ? `<div class="muted" style="font-size:13px; margin-top:4px; white-space:pre-wrap;">📝 ${esc(a.memo)}</div>` : ""}
               <div style="display:flex; justify-content:flex-end; margin-top:8px;">
@@ -2184,7 +2187,7 @@
       <div class="item-row">
         <div>
           <strong>🤝 ${esc(a.who || "약속")} ${a.food ? `· ${esc(a.food)}` : ""}</strong>
-          <div class="muted">${esc(a.date)} ${esc(a.time)} ${a.memo ? `· ${esc(a.memo)}` : ""}</div>
+          <div class="muted">${esc(a.date)} ${esc(a.time)} ${a.place ? `· 📍${esc(a.place)}` : ""} ${a.memo ? `· ${esc(a.memo)}` : ""}</div>
         </div>
         <button type="button" class="btn small danger" data-del-appt="${a.id}">삭제</button>
       </div>
@@ -2594,16 +2597,34 @@
     openForm("🤝 약속 기록 추가", `
       <div class="grid-2"><div class="field"><label>날짜</label><input type="date" id="fDate" value="${todayStr}"></div>
       <div class="field"><label>시간</label><input type="time" id="fTime"></div></div>
-      <div class="field"><label>누구랑 (버튼 선택 또는 직접 입력)</label>${whoChipsHtml()}<input id="fWho" placeholder="예: 진호"></div>
+      <div class="field">
+        <label>모임 선택</label>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:8px;" id="apptGroupBtns">
+          <button type="button" class="btn" data-ag="이든이네" style="padding:12px 4px; font-size:14px; font-weight:800;">👨‍👩‍👧 이든이네</button>
+          <button type="button" class="btn" data-ag="동생네" style="padding:12px 4px; font-size:14px; font-weight:800;">🏠 동생네</button>
+          <button type="button" class="btn" data-ag="친구들" style="padding:12px 4px; font-size:14px; font-weight:800;">🍻 친구들</button>
+        </div>
+        <input id="fWho" placeholder="직접 입력도 가능 (예: 진호)">
+      </div>
+      <div class="field"><label>장소</label><input id="fPlace" placeholder="예: 해운대 OO식당"></div>
       <div class="field"><label>뭐 먹었는지</label><input id="fFood" placeholder="예: 삼겹살, 커피"></div>
       <div class="field"><label>메모</label><input id="fMemo"></div>
       <button type="button" class="btn primary" style="width:100%; margin-top:12px;" data-submit>저장</button>
     `, async () => {
       await apiFetch("api/appointment", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({
-        date: fDate.value, time: fTime.value, who: fWho.value, food: fFood.value, memo: fMemo.value
+        date: fDate.value, time: fTime.value, who: fWho.value, place: fPlace.value, food: fFood.value, memo: fMemo.value
       })});
     });
-    bindWhoChips(document.getElementById("formBody"));
+    const fBody = document.getElementById("formBody");
+    const whoInput = fBody.querySelector("#fWho");
+    fBody.querySelectorAll("[data-ag]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const val = btn.dataset.ag;
+        fBody.querySelectorAll("[data-ag]").forEach(b => b.classList.remove("primary"));
+        btn.classList.add("primary");
+        whoInput.value = val;
+      });
+    });
   });
 
   function openAddMeetForm(defaultDate) {
