@@ -163,7 +163,7 @@
   .dcell { transition: transform 0.08s ease, box-shadow 0.12s ease, filter 0.08s ease; }
   .dcell:not(.empty):active { transform: scale(0.90); filter: brightness(0.85); }
   .dcell.today { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
-  .dcell.selected {
+  .dcell.selected, .mcell.selected {
     position: relative;
     z-index: 3;
     transform: scale(1.04);
@@ -172,8 +172,10 @@
     outline-offset: -1px;
     box-shadow: 0 0 0 2px rgba(255,255,255,0.9), 0 4px 12px rgba(234,179,8,0.48) !important;
   }
+  .mcell { transition: transform 0.08s ease, box-shadow 0.12s ease, filter 0.08s ease; }
+  .mcell:not(.empty):active { transform: scale(0.90); filter: brightness(0.85); }
   @media (prefers-color-scheme: dark) {
-    .dcell.selected {
+    .dcell.selected, .mcell.selected {
       border-color: #FACC15 !important;
       outline: 2.5px solid #FACC15;
       box-shadow: 0 0 0 2px rgba(17,21,19,0.92), 0 4px 14px rgba(250,204,21,0.5) !important;
@@ -506,6 +508,7 @@
         </div>
         <div class="cal-grid" id="medCalGrid"></div>
         <div class="muted" style="text-align:center; margin-top:8px;">초록: 약만 · 빨강: 빨간 표시만 · 주황: 둘 다 체크</div>
+        <div id="medDayPanel" style="margin-top:12px;"></div>
       </div>
     </section>
     <!-- TAB 4: 여행 기록 -->
@@ -2700,6 +2703,7 @@
     for (let i=0; i<first; i++) {
       const e = document.createElement("div"); e.className = "mcell empty"; grid.appendChild(e);
     }
+    window.__medSel = window.__medSel || todayStr;
     let mCnt = 0, rCnt = 0;
     for (let d=1; d<=last; d++) {
       const k = `${medY}-${pad(medM+1)}-${pad(d)}`;
@@ -2710,14 +2714,69 @@
       btn.type = "button";
       btn.className = "mcell";
       if (k === todayStr) btn.classList.add("today");
+      if (k === window.__medSel) btn.classList.add("selected");
       if (t) btn.classList.add("taken");
       if (r) btn.classList.add("red");
       btn.innerHTML = `<span>${d}</span><span class="mmark">${t&&r ? "✓●" : t ? "✓" : r ? "●" : "·"}</span>`;
-      btn.addEventListener("click", () => openMedConfirm(k, medMode));
+      btn.addEventListener("click", () => { window.__medSel = k; renderMed(); });
       grid.appendChild(btn);
     }
     document.getElementById("medCalMedCnt").textContent = `${mCnt}일`;
     document.getElementById("medCalRedCnt").textContent = `${rCnt}일`;
+    renderMedDayPanel();
+  }
+
+  function renderMedDayPanel() {
+    const panel = document.getElementById("medDayPanel");
+    if (!panel) return;
+    const d = window.__medSel || todayStr;
+    const hasMed = Boolean(state.meds && state.meds[d]);
+    const hasRed = Boolean(state.med_reds && state.med_reds[d]);
+    const statusTxt = hasMed && hasRed ? "🟠 약 복용 + 빨간 표시 완료" : hasMed ? "🟢 약 복용 완료" : hasRed ? "🔴 빨간 표시됨" : "체크된 항목이 없어요";
+    panel.innerHTML = `
+      <div style="border-top:1px solid var(--line); padding-top:12px;">
+        <div class="row" style="margin-bottom:8px;">
+          <div style="font-size:13px; font-weight:800;">📅 ${esc(d)} 약 체크</div>
+          <span class="muted" style="font-size:12px;">${statusTxt}</span>
+        </div>
+        <div class="stats-2">
+          <button type="button" class="btn ${hasMed ? "primary" : ""}" id="medPanelMedBtn" style="padding:12px 10px; font-size:14px; font-weight:800;">
+            ${hasMed ? "✓ 💊 약 복용 완료" : "💊 약 복용 체크"}
+          </button>
+          <button type="button" class="btn ${hasRed ? "danger" : ""}" id="medPanelRedBtn" style="padding:12px 10px; font-size:14px; font-weight:800;">
+            ${hasRed ? "✓ 🔴 빨간 표시 해제" : "🔴 빨간 표시"}
+          </button>
+        </div>
+      </div>
+    `;
+    const toggleMed = async (kind) => {
+      if (kind === "med") {
+        if (!state.meds) state.meds = {};
+        if (state.meds[d]) delete state.meds[d];
+        else state.meds[d] = "완료";
+      } else {
+        if (!state.med_reds) state.med_reds = {};
+        if (state.med_reds[d]) delete state.med_reds[d];
+        else state.med_reds[d] = "1";
+      }
+      renderMed();
+      renderCalendar();
+      await apiFetch("api/med", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          date: d,
+          kind,
+          val: d === todayStr ? `${pad(now.getHours())}:${pad(now.getMinutes())}` : "완료"
+        }),
+      });
+      showToast(`${d} ${kind === "med" ? "약 복용" : "빨간 표시"} 반영!`);
+      refreshState();
+    };
+    const mBtn = panel.querySelector("#medPanelMedBtn");
+    const rBtn = panel.querySelector("#medPanelRedBtn");
+    if (mBtn) mBtn.addEventListener("click", () => toggleMed("med"));
+    if (rBtn) rBtn.addEventListener("click", () => toggleMed("red"));
   }
 
   document.getElementById("medTodayBtn").addEventListener("click", () => openMedConfirm(todayStr, "med"));
