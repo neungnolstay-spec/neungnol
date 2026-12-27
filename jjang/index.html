@@ -162,6 +162,15 @@
   .dcell.empty { background: transparent; cursor: default; }
   .dcell.today { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
   .dcell.trip-day { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
+  .dcell.daily-day { background: rgba(245,158,11,0.16); border-color: #D97706; color: #B45309; }
+  .kind-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .kind-opt {
+    padding: 10px 8px; border-radius: 12px; font-size: 14px; font-weight: 800;
+    border: 1px solid var(--line); background: var(--surface-2); color: var(--muted);
+    cursor: pointer; font-family: inherit;
+  }
+  .kind-opt.on-trip { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
+  .kind-opt.on-daily { background: rgba(245,158,11,0.18); border-color: #D97706; color: #B45309; }
   .dcell.kids-day { background: rgba(236,72,153,0.14); border-color: #EC4899; color: #BE185D; }
   .dcell.wo-day { background: var(--green-soft); border-color: var(--green); color: var(--green-ink); }
   .dcell.hosp-day { background: rgba(139,92,246,0.14); border-color: #8B5CF6; color: #6D28D9; }
@@ -454,16 +463,17 @@
       <div class="card">
         <div class="row">
           <div>
-            <h2 class="h-title">✈️ 연도별 여행 기록</h2>
-            <div class="muted">매년 언제 · 누구랑 · 어디로 · 며칠간 갔는지 한눈에</div>
+            <h2 class="h-title">✈️ 여행 · ☕ 일상 기록</h2>
+            <div class="muted">언제 · 누구랑 · 어디로 갔는지 여행과 일상을 나눠서 한눈에</div>
           </div>
-          <button type="button" class="btn small primary nowrap" id="openAddTrip">+ 여행 추가</button>
+          <button type="button" class="btn small primary nowrap" id="openAddTrip">+ 기록 추가</button>
         </div>
         <div class="stats-2" style="margin-top:10px;">
-          <div class="stat-pill blue"><span>총 여행</span><strong id="tripTotalCnt">0회</strong></div>
-          <div class="stat-pill green"><span>총 일수</span><strong id="tripTotalDays">0일</strong></div>
+          <div class="stat-pill blue"><span>✈️ 여행</span><strong id="tripOnlyStat">0회 · 0일</strong></div>
+          <div class="stat-pill" style="background:rgba(245,158,11,0.14); color:#B45309; border-radius:12px; padding:10px 12px; display:flex; align-items:center; justify-content:space-between;"><span>☕ 일상</span><strong id="dailyOnlyStat">0회 · 0일</strong></div>
         </div>
-        <div id="tripYearFilters" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;"></div>
+        <div id="tripKindFilters" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;"></div>
+        <div id="tripYearFilters" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;"></div>
       </div>
 
       <div class="card">
@@ -1248,8 +1258,14 @@
         if (!sd) return errResp({ ok: false }, 400);
         await jPost("/trips.json", {
           start_date: sd, end_date: String(body.end_date || sd),
-          who: String(body.who || "").trim(), where_place: String(body.where_place || "").trim(), memo: String(body.memo || "").trim()
+          who: String(body.who || "").trim(), where_place: String(body.where_place || "").trim(), memo: String(body.memo || "").trim(),
+          kind: body.kind === "daily" ? "daily" : "trip"
         });
+        return okResp({ ok: true });
+      }
+      if (ep === "trip" && method === "PATCH") {
+        const nextKind = body.kind === "daily" ? "daily" : "trip";
+        await jPatch(`/trips/${encodeURIComponent(arg)}.json`, { kind: nextKind });
         return okResp({ ok: true });
       }
       if (ep === "trip" && method === "DELETE") {
@@ -1544,6 +1560,10 @@
   }
 
   let tripSelectedDate = todayStr;
+  let tripKindFilter = "all";
+  const isDailyRec = (t) => t && t.kind === "daily";
+  const kindEmoji = (t) => isDailyRec(t) ? "☕" : "✈️";
+  const kindLabel = (t) => isDailyRec(t) ? "일상" : "여행";
 
   function renderTripDayPanel() {
     const panel = document.getElementById("tripDayPanel");
@@ -1553,24 +1573,31 @@
     if (!trips.length) {
       panel.innerHTML = `
         <div style="border-top:1px solid var(--line); padding-top:12px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
-          <div class="muted" style="font-size:13px;">📅 <strong>${esc(d)}</strong> · 저장된 여행이 없어요</div>
+          <div class="muted" style="font-size:13px;">📅 <strong>${esc(d)}</strong> · 저장된 기록이 없어요</div>
           <button type="button" class="btn small primary nowrap" id="tripPanelAddBtn">+ 추가</button>
         </div>
       `;
     } else {
       const cardsHtml = trips.map(t => {
         const dur = tripDaysInfo(t.start_date, t.end_date);
+        const daily = isDailyRec(t);
         const period = (!t.end_date || t.end_date === t.start_date) ? t.start_date : `${t.start_date} ~ ${t.end_date}`;
+        const nextKind = daily ? "trip" : "daily";
+        const switchLabel = daily ? "✈️ 여행으로" : "☕ 일상으로";
+        const badgeStyle = daily
+          ? "background:rgba(245,158,11,0.18); color:#B45309; padding:3px 8px; border-radius:999px; font-size:11px; font-weight:700;"
+          : "background:var(--blue-soft); color:var(--blue); padding:3px 8px; border-radius:999px; font-size:11px; font-weight:700;";
         return `
           <div style="border:1px solid var(--line); background:var(--surface-2); border-radius:14px; padding:12px; margin-top:8px;">
             <div class="row" style="align-items:flex-start; gap:8px;">
-              <div style="font-size:15px; font-weight:800; line-height:1.35;">✈️ ${esc(t.where_place || "여행")}</div>
-              <span class="pill green nowrap" style="flex:0 0 auto;">${esc(dur.label)}</span>
+              <div style="font-size:15px; font-weight:800; line-height:1.35;">${kindEmoji(t)} ${esc(t.where_place || kindLabel(t))}</div>
+              <span class="nowrap" style="flex:0 0 auto; ${badgeStyle}">${kindLabel(t)} · ${esc(dur.label)}</span>
             </div>
             <div class="muted" style="font-size:12px; margin-top:4px;">📅 ${esc(period)}</div>
             ${t.who ? `<div style="font-size:13px; margin-top:5px;">👥 <strong>누구랑</strong> · ${esc(t.who)}</div>` : ""}
             ${t.memo ? `<div style="font-size:13px; margin-top:5px; white-space:pre-wrap; background:var(--surface); padding:8px 10px; border-radius:10px;">📝 ${esc(t.memo)}</div>` : ""}
-            <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+            <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:8px;">
+              <button type="button" class="btn small" data-panel-kind-trip="${esc(t.id)}" data-next-kind="${nextKind}">${switchLabel}</button>
               <button type="button" class="btn small danger" data-panel-del-trip="${esc(t.id)}">삭제</button>
             </div>
           </div>
@@ -1579,7 +1606,7 @@
       panel.innerHTML = `
         <div style="border-top:1px solid var(--line); padding-top:12px;">
           <div class="row" style="align-items:center; gap:8px;">
-            <div style="font-size:13px; font-weight:800;">📅 ${esc(d)} 여행 기록 (${trips.length}건)</div>
+            <div style="font-size:13px; font-weight:800;">📅 ${esc(d)} 기록 (${trips.length}건)</div>
             <button type="button" class="btn small primary nowrap" id="tripPanelAddBtn">+ 추가</button>
           </div>
           ${cardsHtml}
@@ -1588,9 +1615,18 @@
     }
     const addBtn = panel.querySelector("#tripPanelAddBtn");
     if (addBtn) addBtn.addEventListener("click", () => openAddTripForm(d));
+    panel.querySelectorAll("[data-panel-kind-trip]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        await apiFetch(`api/trip/${encodeURIComponent(btn.dataset.panelKindTrip)}`, {
+          method: "PATCH", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ kind: btn.dataset.nextKind })
+        });
+        refreshState();
+      });
+    });
     panel.querySelectorAll("[data-panel-del-trip]").forEach(btn => {
       btn.addEventListener("click", async () => {
-        if (!confirm("이 여행 기록을 삭제할까요?")) return;
+        if (!confirm("이 기록을 삭제할까요?")) return;
         await apiFetch(`api/trip/${encodeURIComponent(btn.dataset.panelDelTrip)}`, { method: "DELETE" });
         refreshState();
       });
@@ -1617,10 +1653,16 @@
       btn.className = "dcell";
       if (k === todayStr) btn.classList.add("today");
       if (k === tripSelectedDate) btn.classList.add("selected");
-      const onTrips = (state.trips || []).filter(t => k >= t.start_date && k <= (t.end_date || t.start_date));
-      if (onTrips.length) btn.classList.add("trip-day");
+      let onTrips = (state.trips || []).filter(t => k >= t.start_date && k <= (t.end_date || t.start_date));
+      if (tripKindFilter === "trip") onTrips = onTrips.filter(t => !isDailyRec(t));
+      else if (tripKindFilter === "daily") onTrips = onTrips.filter(t => isDailyRec(t));
+      if (onTrips.length) {
+        const hasTrip = onTrips.some(t => !isDailyRec(t));
+        btn.classList.add(hasTrip ? "trip-day" : "daily-day");
+      }
+      const firstRec = onTrips[0];
       btn.innerHTML = `<div class="dnum">${d}</div>` +
-        (onTrips.length ? `<div class="mini-tags" style="font-weight:700;">✈️${esc((onTrips[0].where_place || "").slice(0,3))}</div>` : "");
+        (onTrips.length ? `<div class="mini-tags" style="font-weight:700;">${kindEmoji(firstRec)}${esc((firstRec.where_place || "").slice(0,3))}${onTrips.length>1?`+${onTrips.length-1}`:""}</div>` : "");
       btn.addEventListener("click", () => {
         tripSelectedDate = k;
         renderTripCalendar();
@@ -1641,6 +1683,20 @@
     renderTripCalendar();
     const all = (state.trips || []).slice().sort((a, b) => (b.start_date || "").localeCompare(a.start_date || ""));
     const years = Array.from(new Set(all.map(t => String(t.start_date || "").slice(0, 4)).filter(Boolean))).sort().reverse();
+
+    const kWrap = document.getElementById("tripKindFilters");
+    if (kWrap) {
+      kWrap.innerHTML = [
+        ["all", "전체"],
+        ["trip", "✈️ 여행"],
+        ["daily", "☕ 일상"]
+      ].map(([v, lbl]) => `<button type="button" class="btn small ${tripKindFilter===v?"primary":""}" data-tk="${v}">${lbl}</button>`).join("");
+      kWrap.querySelectorAll("[data-tk]").forEach(b => b.addEventListener("click", () => {
+        tripKindFilter = b.dataset.tk;
+        renderTrips();
+      }));
+    }
+
     const fWrap = document.getElementById("tripYearFilters");
     fWrap.innerHTML = `<button type="button" class="btn small ${tripYearFilter==="all"?"primary":""}" data-ty="all">전체</button>` +
       years.map(y => `<button type="button" class="btn small ${tripYearFilter===y?"primary":""}" data-ty="${y}">${y}년</button>`).join("");
@@ -1649,10 +1705,17 @@
       renderTrips();
     }));
 
-    const shown = tripYearFilter === "all" ? all : all.filter(t => String(t.start_date || "").startsWith(tripYearFilter));
-    const totalDays = shown.reduce((acc, t) => acc + tripDaysInfo(t.start_date, t.end_date).days, 0);
-    document.getElementById("tripTotalCnt").textContent = `${shown.length}회`;
-    document.getElementById("tripTotalDays").textContent = `${totalDays}일`;
+    const byYear = tripYearFilter === "all" ? all : all.filter(t => String(t.start_date || "").startsWith(tripYearFilter));
+    const onlyTrips = byYear.filter(t => !isDailyRec(t));
+    const onlyDaily = byYear.filter(t => isDailyRec(t));
+    const tripDays = onlyTrips.reduce((acc, t) => acc + tripDaysInfo(t.start_date, t.end_date).days, 0);
+    const dailyDays = onlyDaily.reduce((acc, t) => acc + tripDaysInfo(t.start_date, t.end_date).days, 0);
+    const tEl = document.getElementById("tripOnlyStat");
+    const dEl = document.getElementById("dailyOnlyStat");
+    if (tEl) tEl.textContent = `${onlyTrips.length}회 · ${tripDays}일`;
+    if (dEl) dEl.textContent = `${onlyDaily.length}회 · ${dailyDays}일`;
+
+    const shown = tripKindFilter === "all" ? byYear : (tripKindFilter === "trip" ? onlyTrips : onlyDaily);
 
     const grouped = {};
     shown.forEach(t => {
@@ -1664,33 +1727,49 @@
     const wrap = document.getElementById("tripListByYear");
     wrap.innerHTML = yOrder.length ? yOrder.map(y => {
       const rows = grouped[y];
-      const yDays = rows.reduce((a, t) => a + tripDaysInfo(t.start_date, t.end_date).days, 0);
+      const yTripDays = rows.filter(t => !isDailyRec(t)).reduce((a, t) => a + tripDaysInfo(t.start_date, t.end_date).days, 0);
+      const yDailyDays = rows.filter(t => isDailyRec(t)).reduce((a, t) => a + tripDaysInfo(t.start_date, t.end_date).days, 0);
       return `
         <div class="card">
           <div class="row" style="margin-bottom:6px;">
             <h3 class="h-title">📅 ${y}년</h3>
-            <span class="muted">${rows.length}회 · 총 ${yDays}일</span>
+            <span class="muted">여행 ${yTripDays}일 · 일상 ${yDailyDays}일</span>
           </div>
           <div class="list-stack">
             ${rows.map(t => {
               const info = tripDaysInfo(t.start_date, t.end_date);
+              const daily = isDailyRec(t);
+              const nextKind = daily ? "trip" : "daily";
+              const bStyle = daily
+                ? "background:rgba(245,158,11,0.18); color:#B45309; padding:2px 7px; border-radius:999px; font-size:11px; font-weight:700; margin-left:6px;"
+                : "background:var(--blue-soft); color:var(--blue); padding:2px 7px; border-radius:999px; font-size:11px; font-weight:700; margin-left:6px;";
               return `
                 <div class="item-row">
                   <div>
-                    <strong>✈️ ${esc(t.where_place || "여행")}</strong>
-                    <span class="badge green" style="margin-left:6px;">${info.label}</span>
+                    <strong>${kindEmoji(t)} ${esc(t.where_place || kindLabel(t))}</strong>
+                    <span style="${bStyle}">${kindLabel(t)} · ${info.label}</span>
                     <div class="muted">${esc(t.start_date)} ~ ${esc(t.end_date || t.start_date)} · ${esc(t.who || "미입력")}</div>
                     ${t.memo ? `<div class="muted">${esc(t.memo)}</div>` : ""}
                   </div>
-                  <button type="button" class="btn small danger nowrap" data-del-trip="${t.id}">삭제</button>
+                  <div style="display:flex; gap:6px; align-items:center;">
+                    <button type="button" class="btn small nowrap" data-kind-trip="${t.id}" data-next-kind="${nextKind}">${daily?"여행":"일상"}</button>
+                    <button type="button" class="btn small danger nowrap" data-del-trip="${t.id}">삭제</button>
+                  </div>
                 </div>
               `;
             }).join("")}
           </div>
         </div>
       `;
-    }).join("") : '<div class="card"><div class="muted">아직 등록된 여행이 없어요. 오른쪽 위 "+ 여행 추가"를 눌러 기록해 보세요!</div></div>';
+    }).join("") : '<div class="card"><div class="muted">아직 등록된 기록이 없어요. 오른쪽 위 "+ 기록 추가"를 눌러 기록해 보세요!</div></div>';
 
+    wrap.querySelectorAll("[data-kind-trip]").forEach(b => b.addEventListener("click", async () => {
+      await apiFetch(`api/trip/${encodeURIComponent(b.dataset.kindTrip)}`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind: b.dataset.nextKind })
+      });
+      refreshState();
+    }));
     wrap.querySelectorAll("[data-del-trip]").forEach(b => b.addEventListener("click", async () => {
       await apiFetch(`api/trip/${b.dataset.delTrip}`, { method: "DELETE" }); refreshState();
     }));
@@ -2074,19 +2153,38 @@
 
   function openAddTripForm(defaultDate) {
     const startVal = defaultDate || todayStr;
-    openForm("✈️ 여행 기록 추가", `
+    let selectedKind = tripKindFilter === "daily" ? "daily" : "trip";
+    openForm("✈️ 여행 · ☕ 일상 기록 추가", `
+      <div class="field">
+        <label>구분</label>
+        <div class="kind-toggle" id="tripKindToggle">
+          <button type="button" class="kind-opt ${selectedKind==="trip"?"on-trip":""}" data-kval="trip">✈️ 여행 기록</button>
+          <button type="button" class="kind-opt ${selectedKind==="daily"?"on-daily":""}" data-kval="daily">☕ 일상 기록</button>
+        </div>
+      </div>
       <div class="grid-2"><div class="field"><label>출발</label><input type="date" id="fStart" value="${startVal}"></div>
       <div class="field"><label>복귀</label><input type="date" id="fEnd" value="${startVal}"></div></div>
-      <div class="field"><label>어디로</label><input id="fWhere" placeholder="예: 울진 덕구온천"></div>
+      <div class="field"><label>어디로</label><input id="fWhere" placeholder="예: 울진 덕구온천 / 광안리 카페"></div>
       <div class="field"><label>누구랑 (버튼 선택 또는 직접 입력)</label>${whoChipsHtml()}<input id="fWho" placeholder="직접 추가도 가능 (예: 진호)"></div>
       <div class="field"><label>메모</label><input id="fMemo" placeholder="숙소·메모"></div>
       <button type="button" class="btn primary" style="width:100%; margin-top:12px;" data-submit>저장</button>
     `, async () => {
       await apiFetch("api/trip", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({
-        start_date: fStart.value, end_date: fEnd.value, where_place: fWhere.value, who: fWho.value, memo: fMemo.value
+        start_date: fStart.value, end_date: fEnd.value, where_place: fWhere.value, who: fWho.value, memo: fMemo.value,
+        kind: selectedKind
       })});
     });
-    bindWhoChips(document.getElementById("formBody"));
+    const fBody = document.getElementById("formBody");
+    bindWhoChips(fBody);
+    fBody.querySelectorAll("[data-kval]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedKind = btn.dataset.kval;
+        fBody.querySelectorAll("[data-kval]").forEach(b => {
+          b.classList.remove("on-trip", "on-daily");
+          if (b.dataset.kval === selectedKind) b.classList.add(selectedKind === "daily" ? "on-daily" : "on-trip");
+        });
+      });
+    });
   }
 
   document.getElementById("openAddTrip").addEventListener("click", () => openAddTripForm(todayStr));
