@@ -345,7 +345,10 @@
       <span class="tsla-price" id="tslaPrice">불러오는 중...</span>
       <span class="tsla-chg" id="tslaChg"></span>
     </div>
-    <button type="button" class="tsla-refresh nowrap" id="globalRefreshBtn">↻ 전체 새로고침</button>
+    <div style="display:flex; gap:5px; flex:0 0 auto;">
+      <button type="button" class="tsla-refresh nowrap" id="globalSaveBtn" style="background:#16A34A; border-color:#16A34A; color:#fff; font-weight:800;">💾 전체 저장</button>
+      <button type="button" class="tsla-refresh nowrap" id="globalRefreshBtn">↻ 새로고침</button>
+    </div>
   </header>
 
   <main class="wrap">
@@ -1478,6 +1481,58 @@
     cEl.textContent = `${sign}${d.toFixed(2)} (${sign}${pct.toFixed(2)}%)`;
     cEl.className = "tsla-chg " + (d >= 0 ? "up" : "down");
   }
+
+  document.getElementById("globalSaveBtn").addEventListener("click", async () => {
+    const btn = document.getElementById("globalSaveBtn");
+    btn.textContent = "저장 중...";
+    btn.disabled = true;
+    try {
+      const dateRe = /^\d{4}-\d{2}-\d{2}$/;
+      const medsOut = {};
+      Object.entries(state.meds || {}).forEach(([k, v]) => { if (dateRe.test(k) && v) medsOut[k] = v; });
+      const redsOut = {};
+      Object.entries(state.reds || {}).forEach(([k, v]) => { if (dateRe.test(k) && v) redsOut[k] = "1"; });
+
+      const jPatchData = {
+        workouts: state.workouts || {},
+        marks: state.marks || {},
+        saved_at: new Date().toISOString()
+      };
+      const tasks = [
+        rtReq("PATCH", FB_J + ".json", jPatchData)
+      ];
+      if (Object.keys(medsOut).length) {
+        tasks.push(rtReq("PATCH", FB_BASE + "/med_sync_v1/meds.json", medsOut));
+      }
+      if (Object.keys(redsOut).length) {
+        tasks.push(rtReq("PATCH", FB_BASE + "/med_sync_v1/reds.json", redsOut));
+      }
+      await Promise.all(tasks);
+      try {
+        localStorage.setItem("jjang_backup_v1", JSON.stringify({
+          workouts: state.workouts || {},
+          marks: state.marks || {},
+          trips: state.trips || [],
+          appointments: state.appointments || [],
+          hospitals: state.hospitals || [],
+          meetings: state.meetings || [],
+          weights: state.weights || [],
+          meds: medsOut,
+          reds: redsOut,
+          saved_at: jPatchData.saved_at
+        }));
+      } catch (e) {}
+      await refreshState();
+      btn.textContent = "저장됨 ✓";
+      showToast("전체 사항 저장 완료 ✓");
+    } catch (e) {
+      btn.textContent = "저장 실패";
+      showToast("저장에 실패했어요 — 네트워크를 확인해 주세요");
+    } finally {
+      btn.disabled = false;
+      setTimeout(() => { btn.textContent = "💾 전체 저장"; }, 1800);
+    }
+  });
 
   document.getElementById("globalRefreshBtn").addEventListener("click", async () => {
     const btn = document.getElementById("globalRefreshBtn");
