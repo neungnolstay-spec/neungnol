@@ -2604,6 +2604,8 @@
           <button type="button" class="btn" data-ag="동생네" style="padding:12px 4px; font-size:14px; font-weight:800;">🏠 동생네</button>
           <button type="button" class="btn" data-ag="친구들" style="padding:12px 4px; font-size:14px; font-weight:800;">🍻 친구들</button>
         </div>
+        <label style="font-size:12px; color:var(--muted);">함께한 인원 (버튼 선택 또는 직접 입력)</label>
+        ${whoChipsHtml()}
         <input id="fWho" placeholder="직접 입력도 가능 (예: 진호)">
       </div>
       <div class="field"><label>장소</label><input id="fPlace" placeholder="예: 해운대 OO식당"></div>
@@ -2617,12 +2619,20 @@
     });
     const fBody = document.getElementById("formBody");
     const whoInput = fBody.querySelector("#fWho");
+    bindWhoChips(fBody);
     fBody.querySelectorAll("[data-ag]").forEach(btn => {
       btn.addEventListener("click", () => {
         const val = btn.dataset.ag;
-        fBody.querySelectorAll("[data-ag]").forEach(b => b.classList.remove("primary"));
-        btn.classList.add("primary");
-        whoInput.value = val;
+        const list = whoInput.value.split(",").map(s => s.trim()).filter(Boolean);
+        const idx = list.indexOf(val);
+        if (idx >= 0) {
+          list.splice(idx, 1);
+          btn.classList.remove("primary");
+        } else {
+          list.unshift(val);
+          btn.classList.add("primary");
+        }
+        whoInput.value = list.join(", ");
       });
     });
   });
