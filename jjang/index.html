@@ -160,7 +160,24 @@
     cursor: pointer; font-family: inherit;
   }
   .dcell.empty { background: transparent; cursor: default; }
+  .dcell { transition: transform 0.08s ease, box-shadow 0.12s ease, filter 0.08s ease; }
+  .dcell:not(.empty):active { transform: scale(0.90); filter: brightness(0.85); }
   .dcell.today { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
+  .dcell.selected {
+    position: relative;
+    z-index: 3;
+    transform: scale(1.04);
+    border-color: var(--green) !important;
+    outline: 2.5px solid #22C55E;
+    outline-offset: -1px;
+    box-shadow: 0 0 0 2px rgba(255,255,255,0.85), 0 4px 12px rgba(34,197,94,0.42) !important;
+  }
+  @media (prefers-color-scheme: dark) {
+    .dcell.selected {
+      outline: 2.5px solid #4ADE80;
+      box-shadow: 0 0 0 2px rgba(17,21,19,0.9), 0 4px 14px rgba(74,222,128,0.45) !important;
+    }
+  }
   .dcell.trip-day { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
   .dcell.daily-day { background: rgba(245,158,11,0.16); border-color: #D97706; color: #B45309; }
   .kind-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -2712,7 +2729,7 @@
       if (k === todayStr) btn.classList.add("today");
       const dayItems = allFiltered.filter(x => x.date === k);
       if (dayItems.length) btn.classList.add("kids-day");
-      if (kidsSelectedDate === k) btn.style.boxShadow = "inset 0 0 0 2px #EC4899";
+      if (kidsSelectedDate === k) btn.classList.add("selected");
       const emojis = Array.from(new Set(dayItems.map(x => kidsEmojiOf(kidsCatOf(x.title))))).slice(0, 3).join("");
       btn.innerHTML = `<div class="dnum">${d}</div>` + (emojis ? `<div class="mini-tags">${emojis}</div>` : "");
       btn.addEventListener("click", () => { kidsSelectedDate = k; renderKidsTab(); });
@@ -3053,9 +3070,10 @@
       btn.type = "button";
       btn.className = "dcell";
       if (k === todayStr) btn.classList.add("today");
+      if (k === window.__hospSel) btn.classList.add("selected");
       if (hits.length) btn.classList.add("hosp-day");
       btn.innerHTML = `<div class="dnum">${d}</div>` + (hits.length ? `<div class="mini-tags">🏥${hits.length}</div>` : "");
-      btn.addEventListener("click", () => openAddHospForm(k));
+      btn.addEventListener("click", () => { window.__hospSel = k; renderHospTab(); openAddHospForm(k); });
       grid.appendChild(btn);
     }
   }
@@ -3084,9 +3102,10 @@
       btn.type = "button";
       btn.className = "dcell";
       if (k === todayStr) btn.classList.add("today");
+      if (k === window.__meetSel) btn.classList.add("selected");
       if (hits.length) btn.classList.add("meet-day");
       btn.innerHTML = `<div class="dnum">${d}</div>` + (hits.length ? `<div class="mini-tags">💼${hits.length}</div>` : "");
-      btn.addEventListener("click", () => openAddMeetForm(k));
+      btn.addEventListener("click", () => { window.__meetSel = k; renderMeetTab(); openAddMeetForm(k); });
       grid.appendChild(btn);
     }
   }
