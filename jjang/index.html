@@ -1360,6 +1360,14 @@
         }
         return okResp({ ok: true, id: key || "", photo: photo ? key : "", photo_note: photoNote });
       }
+      if (ep === "meal" && method === "PATCH") {
+        const patch = {};
+        if ("date" in body) patch.date = String(body.date || "");
+        if ("slot" in body) patch.slot = String(body.slot || "아침");
+        if ("memo" in body) patch.memo = String(body.memo || "").trim();
+        await jPatch(`/meals/${encodeURIComponent(arg)}.json`, patch);
+        return okResp({ ok: true });
+      }
       if (ep === "meal" && method === "DELETE") {
         const patch = {};
         patch[`meals/${arg}`] = null;
@@ -1394,8 +1402,14 @@
         return okResp({ ok: true });
       }
       if (ep === "trip" && method === "PATCH") {
-        const nextKind = body.kind === "home" ? "home" : (body.kind === "daily" ? "daily" : "trip");
-        await jPatch(`/trips/${encodeURIComponent(arg)}.json`, { kind: nextKind });
+        const patch = {};
+        if ("kind" in body) patch.kind = body.kind === "home" ? "home" : (body.kind === "daily" ? "daily" : "trip");
+        if ("start_date" in body) patch.start_date = String(body.start_date || "");
+        if ("end_date" in body) patch.end_date = String(body.end_date || body.start_date || "");
+        if ("who" in body) patch.who = String(body.who || "").trim();
+        if ("where_place" in body) patch.where_place = String(body.where_place || "").trim();
+        if ("memo" in body) patch.memo = String(body.memo || "").trim();
+        await jPatch(`/trips/${encodeURIComponent(arg)}.json`, patch);
         return okResp({ ok: true });
       }
       if (ep === "trip" && method === "DELETE") {
@@ -1412,6 +1426,17 @@
         });
         return okResp({ ok: true });
       }
+      if (ep === "appointment" && method === "PATCH") {
+        const patch = {};
+        if ("date" in body) patch.date = String(body.date || "");
+        if ("time" in body) patch.time = String(body.time || "").trim();
+        if ("who" in body) patch.who = String(body.who || "").trim();
+        if ("place" in body) patch.place = String(body.place || "").trim();
+        if ("food" in body) patch.food = String(body.food || "").trim();
+        if ("memo" in body) patch.memo = String(body.memo || "").trim();
+        await jPatch(`/appointments/${encodeURIComponent(arg)}.json`, patch);
+        return okResp({ ok: true });
+      }
       if (ep === "appointment" && method === "DELETE") {
         await jDel(`/appointments/${encodeURIComponent(arg)}.json`);
         return okResp({ ok: true });
@@ -1423,6 +1448,17 @@
           date: d, time: String(body.time || "").trim(), hospital: String(body.hospital || "").trim(),
           dept: String(body.dept || "").trim(), diagnosis: String(body.diagnosis || "").trim(), memo: String(body.memo || "").trim()
         });
+        return okResp({ ok: true });
+      }
+      if (ep === "hospital" && method === "PATCH") {
+        const patch = {};
+        if ("date" in body) patch.date = String(body.date || "");
+        if ("time" in body) patch.time = String(body.time || "").trim();
+        if ("hospital" in body) patch.hospital = String(body.hospital || "").trim();
+        if ("dept" in body) patch.dept = String(body.dept || "").trim();
+        if ("diagnosis" in body) patch.diagnosis = String(body.diagnosis || "").trim();
+        if ("memo" in body) patch.memo = String(body.memo || "").trim();
+        await jPatch(`/hospitals/${encodeURIComponent(arg)}.json`, patch);
         return okResp({ ok: true });
       }
       if (ep === "hospital" && method === "DELETE") {
@@ -1443,6 +1479,17 @@
           date: d, time: String(body.time || "").trim(), title: String(body.title || "").trim(),
           who: String(body.who || "").trim(), place: String(body.place || "").trim(), memo: String(body.memo || "").trim(), done: false
         });
+        return okResp({ ok: true });
+      }
+      if (ep === "meeting" && method === "PATCH") {
+        const patch = {};
+        if ("date" in body) patch.date = String(body.date || "");
+        if ("time" in body) patch.time = String(body.time || "").trim();
+        if ("title" in body) patch.title = String(body.title || "").trim();
+        if ("who" in body) patch.who = String(body.who || "").trim();
+        if ("place" in body) patch.place = String(body.place || "").trim();
+        if ("memo" in body) patch.memo = String(body.memo || "").trim();
+        await jPatch(`/meetings/${encodeURIComponent(arg)}.json`, patch);
         return okResp({ ok: true });
       }
       if (ep === "meeting" && method === "DELETE") {
@@ -1475,6 +1522,14 @@
         await jPost("/kidsnote.json", {
           date: d, title: String(body.title || "").trim(), content: String(body.content || "").trim(), photo: ""
         });
+        return okResp({ ok: true });
+      }
+      if (ep === "kidsnote" && method === "PATCH") {
+        const patch = {};
+        if ("date" in body) patch.date = String(body.date || "");
+        if ("title" in body) patch.title = String(body.title || "").trim();
+        if ("content" in body) patch.content = String(body.content || "").trim();
+        await jPatch(`/kidsnote/${encodeURIComponent(arg)}.json`, patch);
         return okResp({ ok: true });
       }
       if (ep === "kidsnote" && method === "DELETE") {
@@ -1916,6 +1971,7 @@
             ${t.who ? `<div style="font-size:13px; margin-top:5px;">👥 <strong>누구랑</strong> · ${esc(t.who)}</div>` : ""}
             ${t.memo ? `<div style="font-size:13px; margin-top:5px; white-space:pre-wrap; background:var(--surface); padding:8px 10px; border-radius:10px;">📝 ${esc(t.memo)}</div>` : ""}
             <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:8px;">
+              <button type="button" class="btn small" data-panel-edit-trip="${esc(t.id)}">수정</button>
               <button type="button" class="btn small" data-panel-kind-trip="${esc(t.id)}" data-next-kind="${nk}">${switchLabel}</button>
               <button type="button" class="btn small danger" data-panel-del-trip="${esc(t.id)}">삭제</button>
             </div>
@@ -1934,6 +1990,12 @@
     }
     const addBtn = panel.querySelector("#tripPanelAddBtn");
     if (addBtn) addBtn.addEventListener("click", () => openAddTripForm(d));
+    panel.querySelectorAll("[data-panel-edit-trip]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = (state.trips || []).find(t => String(t.id) === String(btn.dataset.panelEditTrip));
+        if (target) openAddTripForm(target.start_date, target);
+      });
+    });
     panel.querySelectorAll("[data-panel-kind-trip]").forEach(btn => {
       btn.addEventListener("click", async () => {
         await apiFetch(`api/trip/${encodeURIComponent(btn.dataset.panelKindTrip)}`, {
@@ -2076,6 +2138,7 @@
                     ${t.memo ? `<div class="muted">${esc(t.memo)}</div>` : ""}
                   </div>
                   <div style="display:flex; gap:6px; align-items:center;">
+                    <button type="button" class="btn small nowrap" data-edit-trip="${t.id}">수정</button>
                     <button type="button" class="btn small nowrap" data-kind-trip="${t.id}" data-next-kind="${nk}">${nextLbl}</button>
                     <button type="button" class="btn small danger nowrap" data-del-trip="${t.id}">삭제</button>
                   </div>
@@ -2087,6 +2150,10 @@
       `;
     }).join("") : '<div class="card"><div class="muted">아직 등록된 기록이 없어요. 오른쪽 위 "+ 기록 추가"를 눌러 기록해 보세요!</div></div>';
 
+    wrap.querySelectorAll("[data-edit-trip]").forEach(b => b.addEventListener("click", () => {
+      const target = (state.trips || []).find(t => String(t.id) === String(b.dataset.editTrip));
+      if (target) openAddTripForm(target.start_date, target);
+    }));
     wrap.querySelectorAll("[data-kind-trip]").forEach(b => b.addEventListener("click", async () => {
       await apiFetch(`api/trip/${encodeURIComponent(b.dataset.kindTrip)}`, {
         method: "PATCH", headers: { "Content-Type": "application/json" },
@@ -2132,7 +2199,8 @@
               ${a.place ? `<div style="font-size:13px; margin-top:4px;">📍 ${esc(a.place)}</div>` : ""}
               ${a.food ? `<div style="font-size:13px; margin-top:4px;">🍽 ${esc(a.food)}</div>` : ""}
               ${a.memo ? `<div class="muted" style="font-size:13px; margin-top:4px; white-space:pre-wrap;">📝 ${esc(a.memo)}</div>` : ""}
-              <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+              <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:8px;">
+                <button type="button" class="btn small" data-panel-edit-appt="${esc(a.id)}">수정</button>
                 <button type="button" class="btn small danger" data-panel-del-appt="${esc(a.id)}">삭제</button>
               </div>
             </div>
@@ -2141,9 +2209,12 @@
       `;
     }
     const addBtn = panel.querySelector("#apptPanelAddBtn");
-    if (addBtn) addBtn.addEventListener("click", () => {
-      document.getElementById("openAddAppt").click();
-      setTimeout(() => { const fd = document.getElementById("fDate"); if (fd) fd.value = d; }, 20);
+    if (addBtn) addBtn.addEventListener("click", () => openAddApptForm(d));
+    panel.querySelectorAll("[data-panel-edit-appt]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = (state.appointments || []).find(a => String(a.id) === String(btn.dataset.panelEditAppt));
+        if (target) openAddApptForm(target.date, target);
+      });
     });
     panel.querySelectorAll("[data-panel-del-appt]").forEach(btn => {
       btn.addEventListener("click", async () => {
@@ -2204,9 +2275,16 @@
           <strong>🤝 ${esc(a.who || "약속")} ${a.food ? `· ${esc(a.food)}` : ""}</strong>
           <div class="muted">${esc(a.date)} ${esc(a.time)} ${a.place ? `· 📍${esc(a.place)}` : ""} ${a.memo ? `· ${esc(a.memo)}` : ""}</div>
         </div>
-        <button type="button" class="btn small danger" data-del-appt="${a.id}">삭제</button>
+        <div style="display:flex; gap:4px; flex-shrink:0;">
+          <button type="button" class="btn small nowrap" data-edit-appt="${a.id}">수정</button>
+          <button type="button" class="btn small danger nowrap" data-del-appt="${a.id}">삭제</button>
+        </div>
       </div>
     `).join("") : '<div class="muted">아직 등록된 약속이 없어요.</div>';
+    aEl.querySelectorAll("[data-edit-appt]").forEach(b => b.addEventListener("click", () => {
+      const target = (state.appointments || []).find(a => String(a.id) === String(b.dataset.editAppt));
+      if (target) openAddApptForm(target.date, target);
+    }));
     aEl.querySelectorAll("[data-del-appt]").forEach(b => b.addEventListener("click", async () => {
       await apiFetch(`api/appointment/${b.dataset.delAppt}`, { method: "DELETE" }); refreshState();
     }));
@@ -2221,10 +2299,15 @@
         </div>
         <div style="display:flex; gap:4px; flex-shrink:0;">
           <button type="button" class="btn small nowrap ${m.done ? "primary" : ""}" data-tog-meet="${m.id}">${m.done ? "완료✓" : "체크"}</button>
+          <button type="button" class="btn small nowrap" data-edit-meet="${m.id}">수정</button>
           <button type="button" class="btn small danger nowrap" data-del-meet="${m.id}">삭제</button>
         </div>
       </div>
     `).join("") : '<div class="muted">아직 등록된 회사 미팅이 없어요.</div>';
+    mtEl.querySelectorAll("[data-edit-meet]").forEach(b => b.addEventListener("click", () => {
+      const target = (state.meetings || []).find(m => String(m.id) === String(b.dataset.editMeet));
+      if (target) openAddMeetForm(target.date, target);
+    }));
     mtEl.querySelectorAll("[data-tog-meet]").forEach(b => b.addEventListener("click", async () => {
       await apiFetch(`api/meeting/${b.dataset.togMeet}/toggle`, { method: "POST" }); refreshState();
     }));
@@ -2240,9 +2323,16 @@
           <div class="muted">${esc(h.date)} ${esc(h.time)} · ${esc(h.diagnosis || "병명 미입력")}</div>
           ${h.memo ? `<div class="muted">${esc(h.memo)}</div>` : ""}
         </div>
-        <button type="button" class="btn small danger" data-del-hosp="${h.id}">삭제</button>
+        <div style="display:flex; gap:4px; flex-shrink:0;">
+          <button type="button" class="btn small nowrap" data-edit-hosp="${h.id}">수정</button>
+          <button type="button" class="btn small danger nowrap" data-del-hosp="${h.id}">삭제</button>
+        </div>
       </div>
     `).join("") : '<div class="muted">아직 등록된 병원 기록이 없어요.</div>';
+    hEl.querySelectorAll("[data-edit-hosp]").forEach(b => b.addEventListener("click", () => {
+      const target = (state.hospitals || []).find(h => String(h.id) === String(b.dataset.editHosp));
+      if (target) openAddHospForm(target.date, target);
+    }));
     hEl.querySelectorAll("[data-del-hosp]").forEach(b => b.addEventListener("click", async () => {
       await apiFetch(`api/hospital/${b.dataset.delHosp}`, { method: "DELETE" }); refreshState();
     }));
@@ -2570,10 +2660,12 @@
     syncChips();
   }
 
-  function openAddTripForm(defaultDate) {
-    const startVal = defaultDate || todayStr;
-    let selectedKind = tripKindFilter === "daily" ? "daily" : (tripKindFilter === "home" ? "home" : "trip");
-    openForm("✈️ 여행 · 🍽 외식 · 🏠 집밥 추가", `
+  function openAddTripForm(defaultDate, existing) {
+    const isEdit = Boolean(existing && existing.id);
+    const startVal = isEdit ? (existing.start_date || defaultDate || todayStr) : (defaultDate || todayStr);
+    const endVal = isEdit ? (existing.end_date || startVal) : startVal;
+    let selectedKind = isEdit ? normTripKind(existing) : (tripKindFilter === "daily" ? "daily" : (tripKindFilter === "home" ? "home" : "trip"));
+    openForm(isEdit ? "✏️ 여행 · 외식 · 집밥 수정" : "✈️ 여행 · 🍽 외식 · 🏠 집밥 추가", `
       <div class="field">
         <label>구분</label>
         <div class="kind-toggle" id="tripKindToggle">
@@ -2582,17 +2674,23 @@
           <button type="button" class="kind-opt ${selectedKind==="home"?"on-home":""}" data-kval="home">🏠 집밥</button>
         </div>
       </div>
-      <div class="grid-2"><div class="field"><label>출발</label><input type="date" id="fStart" value="${startVal}"></div>
-      <div class="field"><label>복귀</label><input type="date" id="fEnd" value="${startVal}"></div></div>
-      <div class="field"><label>어디로 / 메뉴</label><input id="fWhere" placeholder="예: 울진 덕구온천 / 삼겹살 / 집밥"></div>
-      <div class="field"><label>누구랑 (버튼 선택 또는 직접 입력)</label>${whoChipsHtml()}<input id="fWho" placeholder="직접 추가도 가능 (예: 진호)"></div>
-      <div class="field"><label>메모</label><input id="fMemo" placeholder="숙소·메모"></div>
-      <button type="button" class="btn primary" style="width:100%; margin-top:12px;" data-submit>저장</button>
+      <div class="grid-2"><div class="field"><label>출발</label><input type="date" id="fStart" value="${esc(startVal)}"></div>
+      <div class="field"><label>복귀</label><input type="date" id="fEnd" value="${esc(endVal)}"></div></div>
+      <div class="field"><label>어디로 / 메뉴</label><input id="fWhere" placeholder="예: 울진 덕구온천 / 삼겹살 / 집밥" value="${isEdit ? esc(existing.where_place || "") : ""}"></div>
+      <div class="field"><label>누구랑 (버튼 선택 또는 직접 입력)</label>${whoChipsHtml()}<input id="fWho" placeholder="직접 추가도 가능 (예: 진호)" value="${isEdit ? esc(existing.who || "") : ""}"></div>
+      <div class="field"><label>메모</label><input id="fMemo" placeholder="숙소·메모" value="${isEdit ? esc(existing.memo || "") : ""}"></div>
+      <button type="button" class="btn primary" style="width:100%; margin-top:12px;" data-submit>${isEdit ? "수정 저장" : "저장"}</button>
     `, async () => {
-      await apiFetch("api/trip", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({
+      const payload = {
         start_date: fStart.value, end_date: fEnd.value, where_place: fWhere.value, who: fWho.value, memo: fMemo.value,
         kind: selectedKind
-      })});
+      };
+      if (isEdit) {
+        await apiFetch(`api/trip/${encodeURIComponent(existing.id)}`, { method:"PATCH", headers:{"Content-Type":"application/json"}, body: JSON.stringify(payload) });
+        showToast("수정됐어요 ✓");
+      } else {
+        await apiFetch("api/trip", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(payload) });
+      }
     });
     const fBody = document.getElementById("formBody");
     bindWhoChips(fBody);
@@ -2609,10 +2707,12 @@
 
   document.getElementById("openAddTrip").addEventListener("click", () => openAddTripForm(todayStr));
 
-  document.getElementById("openAddAppt").addEventListener("click", () => {
-    openForm("🤝 약속 기록 추가", `
-      <div class="grid-2"><div class="field"><label>날짜</label><input type="date" id="fDate" value="${todayStr}"></div>
-      <div class="field"><label>시간</label><input type="time" id="fTime"></div></div>
+  function openAddApptForm(defaultDate, existing) {
+    const isEdit = Boolean(existing && existing.id);
+    const dVal = isEdit ? (existing.date || defaultDate || todayStr) : (defaultDate || todayStr);
+    openForm(isEdit ? "✏️ 약속 기록 수정" : "🤝 약속 기록 추가", `
+      <div class="grid-2"><div class="field"><label>날짜</label><input type="date" id="fDate" value="${esc(dVal)}"></div>
+      <div class="field"><label>시간</label><input type="time" id="fTime" value="${isEdit ? esc(existing.time || "") : ""}"></div></div>
       <div class="field">
         <label>모임 선택</label>
         <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:8px;" id="apptGroupBtns">
@@ -2622,20 +2722,32 @@
         </div>
         <label style="font-size:12px; color:var(--muted);">함께한 인원 (버튼 선택 또는 직접 입력)</label>
         ${whoChipsHtml()}
-        <input id="fWho" placeholder="직접 입력도 가능 (예: 진호)">
+        <input id="fWho" placeholder="직접 입력도 가능 (예: 진호)" value="${isEdit ? esc(existing.who || "") : ""}">
       </div>
-      <div class="field"><label>장소</label><input id="fPlace" placeholder="예: 해운대 OO식당"></div>
-      <div class="field"><label>뭐 먹었는지</label><input id="fFood" placeholder="예: 삼겹살, 커피"></div>
-      <div class="field"><label>메모</label><input id="fMemo"></div>
-      <button type="button" class="btn primary" style="width:100%; margin-top:12px;" data-submit>저장</button>
+      <div class="field"><label>장소</label><input id="fPlace" placeholder="예: 해운대 OO식당" value="${isEdit ? esc(existing.place || "") : ""}"></div>
+      <div class="field"><label>뭐 먹었는지</label><input id="fFood" placeholder="예: 삼겹살, 커피" value="${isEdit ? esc(existing.food || "") : ""}"></div>
+      <div class="field"><label>메모</label><input id="fMemo" value="${isEdit ? esc(existing.memo || "") : ""}"></div>
+      <button type="button" class="btn primary" style="width:100%; margin-top:12px;" data-submit>${isEdit ? "수정 저장" : "저장"}</button>
     `, async () => {
-      await apiFetch("api/appointment", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({
+      const payload = {
         date: fDate.value, time: fTime.value, who: fWho.value, place: fPlace.value, food: fFood.value, memo: fMemo.value
-      })});
+      };
+      if (isEdit) {
+        await apiFetch(`api/appointment/${encodeURIComponent(existing.id)}`, { method:"PATCH", headers:{"Content-Type":"application/json"}, body: JSON.stringify(payload) });
+        showToast("수정됐어요 ✓");
+      } else {
+        await apiFetch("api/appointment", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(payload) });
+      }
     });
     const fBody = document.getElementById("formBody");
     const whoInput = fBody.querySelector("#fWho");
     bindWhoChips(fBody);
+    const syncGroups = () => {
+      const list = whoInput.value.split(",").map(s => s.trim()).filter(Boolean);
+      fBody.querySelectorAll("[data-ag]").forEach(b => {
+        b.classList.toggle("primary", list.includes(b.dataset.ag));
+      });
+    };
     fBody.querySelectorAll("[data-ag]").forEach(btn => {
       btn.addEventListener("click", () => {
         const val = btn.dataset.ag;
@@ -2651,40 +2763,57 @@
         whoInput.value = list.join(", ");
       });
     });
-  });
+    whoInput.addEventListener("input", syncGroups);
+    syncGroups();
+  }
+  document.getElementById("openAddAppt").addEventListener("click", () => openAddApptForm(apptSelectedDate || todayStr));
 
-  function openAddMeetForm(defaultDate) {
-    const dVal = defaultDate || todayStr;
-    openForm("💼 회사 미팅 추가", `
-      <div class="grid-2"><div class="field"><label>날짜</label><input type="date" id="fDate" value="${dVal}"></div>
-      <div class="field"><label>시간</label><input type="time" id="fTime"></div></div>
-      <div class="field"><label>미팅 제목</label><input id="fTitle" placeholder="예: 현장 실측, 디자인 미팅"></div>
-      <div class="field"><label>상대/업체</label><input id="fWho" placeholder="예: OO대표님"></div>
-      <div class="field"><label>장소</label><input id="fPlace" placeholder="예: 사무실, 현장"></div>
-      <div class="field"><label>메모</label><input id="fMemo"></div>
-      <button type="button" class="btn primary" style="width:100%; margin-top:12px;" data-submit>저장</button>
+  function openAddMeetForm(defaultDate, existing) {
+    const isEdit = Boolean(existing && existing.id);
+    const dVal = isEdit ? (existing.date || defaultDate || todayStr) : (defaultDate || todayStr);
+    openForm(isEdit ? "✏️ 회사 미팅 수정" : "💼 회사 미팅 추가", `
+      <div class="grid-2"><div class="field"><label>날짜</label><input type="date" id="fDate" value="${esc(dVal)}"></div>
+      <div class="field"><label>시간</label><input type="time" id="fTime" value="${isEdit ? esc(existing.time || "") : ""}"></div></div>
+      <div class="field"><label>미팅 제목</label><input id="fTitle" placeholder="예: 현장 실측, 디자인 미팅" value="${isEdit ? esc(existing.title || "") : ""}"></div>
+      <div class="field"><label>상대/업체</label><input id="fWho" placeholder="예: OO대표님" value="${isEdit ? esc(existing.who || "") : ""}"></div>
+      <div class="field"><label>장소</label><input id="fPlace" placeholder="예: 사무실, 현장" value="${isEdit ? esc(existing.place || "") : ""}"></div>
+      <div class="field"><label>메모</label><input id="fMemo" value="${isEdit ? esc(existing.memo || "") : ""}"></div>
+      <button type="button" class="btn primary" style="width:100%; margin-top:12px;" data-submit>${isEdit ? "수정 저장" : "저장"}</button>
     `, async () => {
-      await apiFetch("api/meeting", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({
+      const payload = {
         date: fDate.value, time: fTime.value, title: fTitle.value, who: fWho.value, place: fPlace.value, memo: fMemo.value
-      })});
+      };
+      if (isEdit) {
+        await apiFetch(`api/meeting/${encodeURIComponent(existing.id)}`, { method:"PATCH", headers:{"Content-Type":"application/json"}, body: JSON.stringify(payload) });
+        showToast("수정됐어요 ✓");
+      } else {
+        await apiFetch("api/meeting", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(payload) });
+      }
     });
   }
   document.getElementById("openAddMeet").addEventListener("click", () => openAddMeetForm(todayStr));
 
-  function openAddHospForm(defaultDate) {
-    const dVal = defaultDate || todayStr;
-    openForm("🏥 병원 기록 추가", `
-      <div class="grid-2"><div class="field"><label>날짜</label><input type="date" id="fDate" value="${dVal}"></div>
-      <div class="field"><label>시간</label><input type="time" id="fTime"></div></div>
-      <div class="field"><label>병원명</label><input id="fHosp" placeholder="예: 해운대 OO병원"></div>
-      <div class="field"><label>진료과</label><input id="fDept" placeholder="예: 내과, 이비인후과"></div>
-      <div class="field"><label>병명</label><input id="fDiag" placeholder="예: 감기, 정기검진"></div>
-      <div class="field"><label>메모</label><input id="fMemo"></div>
-      <button type="button" class="btn primary" style="width:100%; margin-top:12px;" data-submit>저장</button>
+  function openAddHospForm(defaultDate, existing) {
+    const isEdit = Boolean(existing && existing.id);
+    const dVal = isEdit ? (existing.date || defaultDate || todayStr) : (defaultDate || todayStr);
+    openForm(isEdit ? "✏️ 병원 기록 수정" : "🏥 병원 기록 추가", `
+      <div class="grid-2"><div class="field"><label>날짜</label><input type="date" id="fDate" value="${esc(dVal)}"></div>
+      <div class="field"><label>시간</label><input type="time" id="fTime" value="${isEdit ? esc(existing.time || "") : ""}"></div></div>
+      <div class="field"><label>병원명</label><input id="fHosp" placeholder="예: 해운대 OO병원" value="${isEdit ? esc(existing.hospital || "") : ""}"></div>
+      <div class="field"><label>진료과</label><input id="fDept" placeholder="예: 내과, 이비인후과" value="${isEdit ? esc(existing.dept || "") : ""}"></div>
+      <div class="field"><label>병명</label><input id="fDiag" placeholder="예: 감기, 정기검진" value="${isEdit ? esc(existing.diagnosis || "") : ""}"></div>
+      <div class="field"><label>메모</label><input id="fMemo" value="${isEdit ? esc(existing.memo || "") : ""}"></div>
+      <button type="button" class="btn primary" style="width:100%; margin-top:12px;" data-submit>${isEdit ? "수정 저장" : "저장"}</button>
     `, async () => {
-      await apiFetch("api/hospital", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({
+      const payload = {
         date: fDate.value, time: fTime.value, hospital: fHosp.value, dept: fDept.value, diagnosis: fDiag.value, memo: fMemo.value
-      })});
+      };
+      if (isEdit) {
+        await apiFetch(`api/hospital/${encodeURIComponent(existing.id)}`, { method:"PATCH", headers:{"Content-Type":"application/json"}, body: JSON.stringify(payload) });
+        showToast("수정됐어요 ✓");
+      } else {
+        await apiFetch("api/hospital", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(payload) });
+      }
     });
   }
   document.getElementById("openAddHosp").addEventListener("click", () => openAddHospForm(todayStr));
@@ -2895,25 +3024,84 @@
     return { cloth: "👕", meal: "🍱", supply: "🎒", event: "🎉" }[cat] || "🧒";
   }
 
-  function openAddKidsForm(defaultDate) {
-    const dVal = defaultDate || todayStr;
-    openForm("🧒 키즈노트 기록 추가", `
+  function openAddKidsForm(defaultDate, existing) {
+    const isEdit = Boolean(existing && existing.id);
+    const dVal = isEdit ? (existing.date || defaultDate || todayStr) : (defaultDate || todayStr);
+    const rawTitle = isEdit ? String(existing.title || "") : "";
+    let catPrefix = "[행사] ";
+    let titleBody = rawTitle;
+    const mPrefix = rawTitle.match(/^(\[(행사|복장|식단|준비물)\]\s*)/);
+    if (mPrefix) {
+      catPrefix = mPrefix[1].trim() + " ";
+      titleBody = rawTitle.slice(mPrefix[0].length);
+    }
+    openForm(isEdit ? "✏️ 키즈노트 기록 수정" : "🧒 키즈노트 기록 추가", `
       <div class="grid-2">
-        <div class="field"><label>날짜</label><input type="date" id="fKDate" value="${dVal}"></div>
+        <div class="field"><label>날짜</label><input type="date" id="fKDate" value="${esc(dVal)}"></div>
         <div class="field"><label>구분</label><select id="fKCat">
-          <option value="[행사] ">🎉 행사</option>
-          <option value="[복장] ">👕 입고 가는 옷</option>
-          <option value="[식단] ">🍱 식단표</option>
-          <option value="[준비물] ">🎒 준비물</option>
+          <option value="[행사] " ${catPrefix==="[행사] "?"selected":""}>🎉 행사</option>
+          <option value="[복장] " ${catPrefix==="[복장] "?"selected":""}>👕 입고 가는 옷</option>
+          <option value="[식단] " ${catPrefix==="[식단] "?"selected":""}>🍱 식단표</option>
+          <option value="[준비물] " ${catPrefix==="[준비물] "?"selected":""}>🎒 준비물</option>
         </select></div>
       </div>
-      <div class="field"><label>제목</label><input id="fKTitle" placeholder="예: 활동복 착용, 도서 반납"></div>
-      <div class="field"><label>내용</label><textarea id="fKContent" rows="3" placeholder="상세 내용"></textarea></div>
-      <button type="button" class="btn primary" style="width:100%; margin-top:12px;" data-submit>저장</button>
+      <div class="field"><label>제목</label><input id="fKTitle" placeholder="예: 활동복 착용, 도서 반납" value="${esc(titleBody)}"></div>
+      <div class="field"><label>내용</label><textarea id="fKContent" rows="3" placeholder="상세 내용">${isEdit ? esc(existing.content || "") : ""}</textarea></div>
+      <button type="button" class="btn primary" style="width:100%; margin-top:12px;" data-submit>${isEdit ? "수정 저장" : "저장"}</button>
     `, async () => {
-      await apiFetch("api/kidsnote", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({
+      const payload = {
         date: fKDate.value, title: fKCat.value + (fKTitle.value || "메모"), content: fKContent.value
-      })});
+      };
+      if (isEdit) {
+        await apiFetch(`api/kidsnote/${encodeURIComponent(existing.id)}`, { method:"PATCH", headers:{"Content-Type":"application/json"}, body: JSON.stringify(payload) });
+        showToast("수정됐어요 ✓");
+      } else {
+        await apiFetch("api/kidsnote", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(payload) });
+      }
+    });
+  }
+
+  function openEditWeightForm(item) {
+    if (!item) return;
+    const origDate = item.date;
+    openForm("✏️ 몸무게 기록 수정", `
+      <div class="grid-2">
+        <div class="field"><label>날짜</label><input type="date" id="fWDate" value="${esc(origDate)}"></div>
+        <div class="field"><label>몸무게 (kg)</label><input type="number" step="0.1" id="fWKg" value="${esc(String(item.kg))}"></div>
+      </div>
+      <div class="field"><label>메모</label><input id="fWMemo" value="${esc(item.memo || "")}"></div>
+      <button type="button" class="btn primary" style="width:100%; margin-top:12px;" data-submit>수정 저장</button>
+    `, async () => {
+      const nd = fWDate.value || origDate;
+      if (nd !== origDate) {
+        await apiFetch(`api/weight/${encodeURIComponent(origDate)}`, { method: "DELETE" });
+      }
+      await apiFetch("api/weight", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({
+        date: nd, kg: fWKg.value, memo: fWMemo.value
+      }) });
+      showToast("몸무게 수정됐어요 ✓");
+    });
+  }
+
+  function openEditMealForm(item) {
+    if (!item) return;
+    openForm("✏️ 식단 기록 수정", `
+      <div class="grid-2">
+        <div class="field"><label>날짜</label><input type="date" id="fMDate" value="${esc(item.date || todayStr)}"></div>
+        <div class="field"><label>끼니</label><select id="fMSlot">
+          <option value="아침" ${item.slot==="아침"?"selected":""}>아침</option>
+          <option value="점심" ${item.slot==="점심"?"selected":""}>점심</option>
+          <option value="저녁" ${item.slot==="저녁"?"selected":""}>저녁</option>
+          <option value="간식" ${item.slot==="간식"?"selected":""}>간식</option>
+        </select></div>
+      </div>
+      <div class="field"><label>메모</label><input id="fMMemo" value="${esc(item.memo || "")}"></div>
+      <button type="button" class="btn primary" style="width:100%; margin-top:12px;" data-submit>수정 저장</button>
+    `, async () => {
+      await apiFetch(`api/meal/${encodeURIComponent(item.id)}`, { method:"PATCH", headers:{"Content-Type":"application/json"}, body: JSON.stringify({
+        date: fMDate.value, slot: fMSlot.value, memo: fMMemo.value
+      }) });
+      showToast("식단 수정됐어요 ✓");
     });
   }
   document.getElementById("openAddKids").addEventListener("click", () => openAddKidsForm(kidsSelectedDate || todayStr));
@@ -2988,10 +3176,17 @@
             <div class="muted">${esc(k.date)}</div>
             ${k.content ? `<div style="font-size:13px; margin-top:2px;">${esc(k.content)}</div>` : ""}
           </div>
-          <button type="button" class="btn small danger nowrap" data-kt-del="${k.id}">삭제</button>
+          <div style="display:flex; gap:4px; flex-shrink:0;">
+            <button type="button" class="btn small nowrap" data-kt-edit="${k.id}">수정</button>
+            <button type="button" class="btn small danger nowrap" data-kt-del="${k.id}">삭제</button>
+          </div>
         </div>
       `;
     }).join("") : '<div class="muted">해당 조건의 키즈노트 기록이 없어요.</div>';
+    listEl.querySelectorAll("[data-kt-edit]").forEach(b => b.addEventListener("click", () => {
+      const target = (state.kidsnote || []).find(x => String(x.id) === String(b.dataset.ktEdit));
+      if (target) openAddKidsForm(target.date, target);
+    }));
     listEl.querySelectorAll("[data-kt-del]").forEach(b => b.addEventListener("click", async () => {
       await apiFetch(`api/kidsnote/${b.dataset.ktDel}`, { method: "DELETE" }); refreshState();
     }));
@@ -3186,10 +3381,14 @@
               <strong>${esc(item.date)} · ${Number(item.kg).toFixed(1)} kg</strong>
               ${item.memo ? `<div class="muted">${esc(item.memo)}</div>` : ""}
             </div>
-            <button type="button" class="btn small danger nowrap">삭제</button>
+            <div style="display:flex; gap:4px; flex-shrink:0;">
+              <button type="button" class="btn small nowrap" data-w-edit>수정</button>
+              <button type="button" class="btn small danger nowrap" data-w-del>삭제</button>
+            </div>
           </div>
         `;
-        row.querySelector("button").addEventListener("click", async () => {
+        row.querySelector("[data-w-edit]").addEventListener("click", () => openEditWeightForm(item));
+        row.querySelector("[data-w-del]").addEventListener("click", async () => {
           await apiFetch(`api/weight/${encodeURIComponent(item.date)}`, { method: "DELETE" });
           showToast("몸무게 삭제됨");
           refreshState();
@@ -3216,11 +3415,15 @@
               <span class="badge blue">${esc(m.date)} · ${esc(m.slot)}</span>
               ${m.memo ? `<div style="margin-top:4px;">${esc(m.memo)}</div>` : ""}
             </div>
-            <button type="button" class="btn small danger nowrap">삭제</button>
+            <div style="display:flex; gap:4px; flex-shrink:0;">
+              <button type="button" class="btn small nowrap" data-m-edit>수정</button>
+              <button type="button" class="btn small danger nowrap" data-m-del>삭제</button>
+            </div>
           </div>
           ${photoSrc(m.photo) ? `<img src="${photoSrc(m.photo)}" style="width:100%; border-radius:10px; margin-top:8px; max-height:220px; object-fit:cover;" />` : ""}
         `;
-        row.querySelector("button").addEventListener("click", async () => {
+        row.querySelector("[data-m-edit]").addEventListener("click", () => openEditMealForm(m));
+        row.querySelector("[data-m-del]").addEventListener("click", async () => {
           await apiFetch(`api/meal/${m.id}`, { method: "DELETE" });
           showToast("식단 삭제됨");
           refreshState();
@@ -3303,10 +3506,11 @@
           </div>
           ${items.map(h => `
             <div style="border:1px solid var(--line); background:var(--surface-2); border-radius:14px; padding:12px; margin-top:8px;">
-              <div style="font-size:15px; font-weight:800;">🏥 ${esc(h.hospital_name || "병원")} ${h.dept ? `<span class="muted" style="font-size:12px;">(${esc(h.dept)})</span>` : ""} ${h.time ? `<span class="muted" style="font-size:12px;">· ${esc(h.time)}</span>` : ""}</div>
+              <div style="font-size:15px; font-weight:800;">🏥 ${esc(h.hospital || h.hospital_name || "병원")} ${h.dept ? `<span class="muted" style="font-size:12px;">(${esc(h.dept)})</span>` : ""} ${h.time ? `<span class="muted" style="font-size:12px;">· ${esc(h.time)}</span>` : ""}</div>
               ${h.diagnosis ? `<div style="font-size:13px; margin-top:4px;">${esc(h.diagnosis)}</div>` : ""}
               ${h.memo ? `<div class="muted" style="font-size:13px; margin-top:4px; white-space:pre-wrap;">📝 ${esc(h.memo)}</div>` : ""}
-              <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+              <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:8px;">
+                <button type="button" class="btn small" data-panel-edit-hosp="${esc(h.id)}">수정</button>
                 <button type="button" class="btn small danger" data-panel-del-hosp="${esc(h.id)}">삭제</button>
               </div>
             </div>
@@ -3316,6 +3520,12 @@
     }
     const addBtn = panel.querySelector("#hospPanelAddBtn");
     if (addBtn) addBtn.addEventListener("click", () => openAddHospForm(d));
+    panel.querySelectorAll("[data-panel-edit-hosp]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = (state.hospitals || []).find(h => String(h.id) === String(btn.dataset.panelEditHosp));
+        if (target) openAddHospForm(target.date, target);
+      });
+    });
     panel.querySelectorAll("[data-panel-del-hosp]").forEach(btn => {
       btn.addEventListener("click", async () => {
         if (!confirm("이 병원 기록을 삭제할까요?")) return;
@@ -3386,6 +3596,7 @@
               ${(m.who || m.place) ? `<div class="muted" style="font-size:13px; margin-top:4px;">${esc([m.who, m.place].filter(Boolean).join(" · "))}</div>` : ""}
               ${m.memo ? `<div class="muted" style="font-size:13px; margin-top:4px; white-space:pre-wrap;">📝 ${esc(m.memo)}</div>` : ""}
               <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:8px;">
+                <button type="button" class="btn small" data-panel-edit-meet="${esc(m.id)}">수정</button>
                 <button type="button" class="btn small ${m.done ? "primary" : ""}" data-panel-tog-meet="${esc(m.id)}">${m.done ? "완료✓" : "체크"}</button>
                 <button type="button" class="btn small danger" data-panel-del-meet="${esc(m.id)}">삭제</button>
               </div>
@@ -3396,6 +3607,12 @@
     }
     const addBtn = panel.querySelector("#meetPanelAddBtn");
     if (addBtn) addBtn.addEventListener("click", () => openAddMeetForm(d));
+    panel.querySelectorAll("[data-panel-edit-meet]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = (state.meetings || []).find(m => String(m.id) === String(btn.dataset.panelEditMeet));
+        if (target) openAddMeetForm(target.date, target);
+      });
+    });
     panel.querySelectorAll("[data-panel-tog-meet]").forEach(btn => {
       btn.addEventListener("click", async () => {
         await apiFetch(`api/meeting/${encodeURIComponent(btn.dataset.panelTogMeet)}/toggle`, { method: "POST" });
