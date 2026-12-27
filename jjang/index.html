@@ -366,14 +366,46 @@
           <span><i class="dot meet"></i>미팅</span>
           <span><i class="dot hosp"></i>병원</span>
         </div>
+        <div class="muted" style="text-align:center; margin-top:8px;">날짜를 누르면 모든 탭 기록을 아래에서 한눈에 볼 수 있어요 (보기 전용)</div>
       </div>
 
-      <!-- Quick summaries -->
+      <div id="mainDayPanel"></div>
+    </section>
+
+    <!-- TAB: 약속 전용 -->
+    <section class="tab-panel" id="tab-appt">
       <div class="card">
         <div class="row">
-          <h3 class="h-title">🤝 약속 기록</h3>
-          <button type="button" class="btn small primary" id="openAddAppt">+ 약속 추가</button>
+          <div>
+            <h2 class="h-title">🤝 약속 기록</h2>
+            <div class="muted">언제 · 누구랑 · 뭘 먹었는지 한눈에 관리</div>
+          </div>
+          <button type="button" class="btn small primary nowrap" id="openAddAppt">+ 약속 추가</button>
         </div>
+        <div class="stats-2" style="margin-top:10px;">
+          <div class="stat-pill blue"><span>이달 약속</span><strong id="apptMonthCnt">0회</strong></div>
+          <div class="stat-pill green"><span>전체 약속</span><strong id="apptTotalCnt">0회</strong></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <h3 class="h-title" id="apptCalTitle">2026년 12월</h3>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn small" id="apptCalPrev">이전</button>
+            <button type="button" class="btn small" id="apptCalNext">다음</button>
+          </div>
+        </div>
+        <div class="weekdays">
+          <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+        </div>
+        <div class="cal-grid" id="apptCalGrid"></div>
+        <div class="muted" style="text-align:center; margin-top:8px;">날짜를 누르면 아래에서 바로 확인·추가할 수 있어요</div>
+        <div id="apptDayPanel" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="h-title" style="margin-bottom:8px;">📋 전체 약속 목록</h3>
         <div class="list-stack" id="apptList"></div>
       </div>
     </section>
@@ -777,6 +809,7 @@
     <button type="button" class="tbtn active" data-tab="tab-cal"><span class="ico">📅</span><span>달력</span></button>
     <button type="button" class="tbtn" data-tab="tab-kids"><span class="ico">🧒</span><span>키즈</span></button>
     <button type="button" class="tbtn" data-tab="tab-trip"><span class="ico">✈️</span><span>여행</span></button>
+    <button type="button" class="tbtn" data-tab="tab-appt"><span class="ico">🤝</span><span>약속</span></button>
     <button type="button" class="tbtn" data-tab="tab-workout"><span class="ico">💪</span><span>헬스</span></button>
     <button type="button" class="tbtn" data-tab="tab-hosp"><span class="ico">🏥</span><span>병원</span></button>
     <button type="button" class="tbtn" data-tab="tab-meet"><span class="ico">💼</span><span>미팅</span></button>
@@ -1539,9 +1572,139 @@
         btn.appendChild(mt);
       }
 
-      btn.addEventListener("click", () => openDaySheet(k));
+      if (k === selectedDate) btn.classList.add("selected");
+      btn.addEventListener("click", () => {
+        selectedDate = k;
+        renderCalendar();
+      });
       grid.appendChild(btn);
     }
+    renderMainDayPanel();
+  }
+
+  function renderMainDayPanel() {
+    const panel = document.getElementById("mainDayPanel");
+    if (!panel) return;
+    const d = selectedDate || todayStr;
+    const [yy, mm, dd] = d.split("-").map(Number);
+    const dow = WEEKDAYS[new Date(yy, mm - 1, dd).getDay()];
+    const sections = [];
+    const cardRow = (icon, title, bodyHtml) => `
+      <div style="border-top:1px solid var(--line); padding-top:10px; margin-top:10px;">
+        <div style="font-size:13px; font-weight:800; margin-bottom:4px;">${icon} ${title}</div>
+        ${bodyHtml}
+      </div>
+    `;
+
+    // 생일
+    const bdays = bdaysOn(d);
+    if (bdays.length) {
+      sections.push(cardRow("🎂", "가족 생일", bdays.map(b => `<div style="font-size:13px;">${esc(b.label)}</div>`).join("")));
+    }
+    // 특정일 메모
+    if (state.marks && state.marks[d] !== undefined) {
+      sections.push(cardRow("🔴", "특정일", `<div style="font-size:13px;">${esc(state.marks[d] || "체크됨")}</div>`));
+    }
+    // 약
+    const medVal = (state.meds || {})[d];
+    const redVal = (state.reds || {})[d];
+    if (medVal || redVal) {
+      const parts = [];
+      if (medVal) parts.push(`💊 약 복용 (${esc(medVal)})`);
+      if (redVal) parts.push(`🔴 빨간 표시`);
+      sections.push(cardRow("💊", "약 체크", `<div style="font-size:13px;">${parts.join(" · ")}</div>`));
+    }
+    // 여행 / 일상
+    const dayTrips = (state.trips || []).filter(t => d >= t.start_date && d <= (t.end_date || t.start_date));
+    if (dayTrips.length) {
+      sections.push(cardRow("✈️", `여행·일상 (${dayTrips.length}건)`, dayTrips.map(t => {
+        const dur = tripDaysInfo(t.start_date, t.end_date);
+        const daily = isDailyRec(t);
+        return `<div style="background:var(--surface-2); border-radius:10px; padding:8px 10px; margin-top:4px; font-size:13px;">
+          <strong>${daily ? "☕ [일상]" : "✈️ [여행]"} ${esc(t.where_place || "")}</strong> · <span class="muted">${esc(dur.label)}</span>
+          ${t.who ? `<div class="muted">👥 ${esc(t.who)}</div>` : ""}
+          ${t.memo ? `<div class="muted">📝 ${esc(t.memo)}</div>` : ""}
+        </div>`;
+      }).join("")));
+    }
+    // 약속
+    const dayAppts = (state.appointments || []).filter(a => a.date === d);
+    if (dayAppts.length) {
+      sections.push(cardRow("🤝", `약속 (${dayAppts.length}건)`, dayAppts.map(a => `
+        <div style="background:var(--surface-2); border-radius:10px; padding:8px 10px; margin-top:4px; font-size:13px;">
+          <strong>${esc(a.who || "약속")}</strong> ${a.time ? `<span class="muted">${esc(a.time)}</span>` : ""}
+          ${a.food ? `<div>🍽 ${esc(a.food)}</div>` : ""}
+          ${a.memo ? `<div class="muted">📝 ${esc(a.memo)}</div>` : ""}
+        </div>
+      `).join("")));
+    }
+    // 운동 / 몸무게 / 식단
+    const wo = (state.workouts || {})[d];
+    const wt = (state.weights || []).find(w => w.date === d);
+    const ms = (state.meals || []).filter(m => m.date === d);
+    if ((wo && (wo.gym || wo.swim)) || wt || ms.length) {
+      const lines = [];
+      if (wo && (wo.gym || wo.swim)) lines.push(`<div>${wo.gym ? "💪 헬스 완료" : ""}${wo.gym && wo.swim ? " · " : ""}${wo.swim ? "🏊 수영 완료" : ""}</div>`);
+      if (wt) lines.push(`<div>⚖️ 몸무게 <strong>${Number(wt.kg).toFixed(1)} kg</strong>${wt.memo ? ` <span class="muted">· ${esc(wt.memo)}</span>` : ""}</div>`);
+      const sMap = { breakfast: "아침", lunch: "점심", dinner: "저녁" };
+      ms.forEach(m => {
+        lines.push(`<div style="background:var(--surface-2); border-radius:10px; padding:6px 9px; margin-top:4px;">
+          <strong>🍚 ${sMap[m.slot] || esc(m.slot || "식단")}</strong>${m.memo ? ` · ${esc(m.memo)}` : ""}
+          ${m.photo ? `<img src="${esc(m.photo)}" style="width:100%; max-height:150px; object-fit:cover; border-radius:8px; margin-top:4px;">` : ""}
+        </div>`);
+      });
+      sections.push(cardRow("💪", "헬스·몸무게·식단", `<div style="font-size:13px;">${lines.join("")}</div>`));
+    }
+    // 병원
+    const dayHosp = (state.hospitals || []).filter(h => h.date === d);
+    if (dayHosp.length) {
+      sections.push(cardRow("🏥", `병원 (${dayHosp.length}건)`, dayHosp.map(h => `
+        <div style="background:var(--surface-2); border-radius:10px; padding:8px 10px; margin-top:4px; font-size:13px;">
+          <strong>${esc(h.hospital_name || "병원")}</strong> ${h.dept ? `(${esc(h.dept)})` : ""} ${h.time ? `<span class="muted">${esc(h.time)}</span>` : ""}
+          ${h.diagnosis ? `<div>${esc(h.diagnosis)}</div>` : ""}
+          ${h.memo ? `<div class="muted">${esc(h.memo)}</div>` : ""}
+        </div>
+      `).join("")));
+    }
+    // 미팅
+    const dayMeets = (state.meetings || []).filter(m => m.date === d);
+    if (dayMeets.length) {
+      sections.push(cardRow("💼", `회사 미팅 (${dayMeets.length}건)`, dayMeets.map(m => `
+        <div style="background:var(--surface-2); border-radius:10px; padding:8px 10px; margin-top:4px; font-size:13px;">
+          <strong style="${m.done ? "text-decoration:line-through; opacity:0.7;" : ""}">${m.done ? "✓ " : ""}${esc(m.title || "미팅")}</strong> ${m.time ? `<span class="muted">${esc(m.time)}</span>` : ""}
+          ${m.who || m.place ? `<div class="muted">${esc([m.who, m.place].filter(Boolean).join(" · "))}</div>` : ""}
+          ${m.memo ? `<div class="muted">${esc(m.memo)}</div>` : ""}
+        </div>
+      `).join("")));
+    }
+    // 키즈노트
+    const dayKids = (state.kidsnote || []).filter(n => n.date === d);
+    if (dayKids.length) {
+      sections.push(cardRow("🧒", `키즈노트 (${dayKids.length}건)`, dayKids.map(n => `
+        <div style="background:var(--surface-2); border-radius:10px; padding:8px 10px; margin-top:4px; font-size:13px;">
+          <strong>${esc(n.title || "키즈노트")}</strong>
+          ${n.content ? `<div class="muted" style="white-space:pre-wrap;">${esc(n.content)}</div>` : ""}
+        </div>
+      `).join("")));
+    }
+    // 학원
+    const acads = typeof academyItemsForDate === "function" ? academyItemsForDate(d) : [];
+    if (acads.length) {
+      sections.push(cardRow("🏫", "서진이 학원", acads.map(a => {
+        const stTxt = a.status === "attended" ? "출석✓" : (a.status === "absent" ? "안 갔음" : (a.status === "makeup" ? "보충" : "예정"));
+        return `<div style="font-size:13px;">${esc(a.subject)} ${esc(a.time || "")} · <strong>${stTxt}</strong></div>`;
+      }).join("")));
+    }
+
+    panel.innerHTML = `
+      <div class="card">
+        <div class="row">
+          <h3 class="h-title">📅 ${yy}년 ${mm}월 ${dd}일 (${dow})</h3>
+          <span class="muted" style="font-size:11px;">보기 전용 · 수정은 각 탭에서</span>
+        </div>
+        ${sections.length ? sections.join("") : `<div class="muted" style="margin-top:10px; font-size:13px;">이 날은 저장된 기록이 없어요.</div>`}
+      </div>
+    `;
   }
 
   document.getElementById("calPrev").addEventListener("click", () => {
@@ -1776,8 +1939,102 @@
     }));
   }
 
+  let apptY = calY, apptM = calM, apptSelectedDate = todayStr;
+  document.getElementById("apptCalPrev").addEventListener("click", () => {
+    apptM--; if (apptM < 0) { apptM = 11; apptY--; } renderApptTab();
+  });
+  document.getElementById("apptCalNext").addEventListener("click", () => {
+    apptM++; if (apptM > 11) { apptM = 0; apptY++; } renderApptTab();
+  });
+
+  function renderApptDayPanel() {
+    const panel = document.getElementById("apptDayPanel");
+    if (!panel) return;
+    const d = apptSelectedDate || todayStr;
+    const items = (state.appointments || []).filter(a => a.date === d);
+    if (!items.length) {
+      panel.innerHTML = `
+        <div style="border-top:1px solid var(--line); padding-top:12px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <div class="muted" style="font-size:13px;">📅 <strong>${esc(d)}</strong> · 저장된 약속이 없어요</div>
+          <button type="button" class="btn small primary nowrap" id="apptPanelAddBtn">+ 추가</button>
+        </div>
+      `;
+    } else {
+      panel.innerHTML = `
+        <div style="border-top:1px solid var(--line); padding-top:12px;">
+          <div class="row" style="align-items:center; gap:8px;">
+            <div style="font-size:13px; font-weight:800;">📅 ${esc(d)} 약속 (${items.length}건)</div>
+            <button type="button" class="btn small primary nowrap" id="apptPanelAddBtn">+ 추가</button>
+          </div>
+          ${items.map(a => `
+            <div style="border:1px solid var(--line); background:var(--surface-2); border-radius:14px; padding:12px; margin-top:8px;">
+              <div style="font-size:15px; font-weight:800;">🤝 ${esc(a.who || "약속")} ${a.time ? `<span class="muted" style="font-size:12px;">· ${esc(a.time)}</span>` : ""}</div>
+              ${a.food ? `<div style="font-size:13px; margin-top:4px;">🍽 ${esc(a.food)}</div>` : ""}
+              ${a.memo ? `<div class="muted" style="font-size:13px; margin-top:4px; white-space:pre-wrap;">📝 ${esc(a.memo)}</div>` : ""}
+              <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+                <button type="button" class="btn small danger" data-panel-del-appt="${esc(a.id)}">삭제</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+    const addBtn = panel.querySelector("#apptPanelAddBtn");
+    if (addBtn) addBtn.addEventListener("click", () => {
+      document.getElementById("openAddAppt").click();
+      setTimeout(() => { const fd = document.getElementById("fDate"); if (fd) fd.value = d; }, 20);
+    });
+    panel.querySelectorAll("[data-panel-del-appt]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        if (!confirm("이 약속을 삭제할까요?")) return;
+        await apiFetch(`api/appointment/${encodeURIComponent(btn.dataset.panelDelAppt)}`, { method: "DELETE" });
+        refreshState();
+      });
+    });
+  }
+
+  function renderApptTab() {
+    const titleEl = document.getElementById("apptCalTitle");
+    const grid = document.getElementById("apptCalGrid");
+    if (!titleEl || !grid) return;
+    titleEl.textContent = `${apptY}년 ${apptM+1}월`;
+    const all = state.appointments || [];
+    const ym = `${apptY}-${pad(apptM+1)}-`;
+    const mCnt = all.filter(a => (a.date || "").startsWith(ym)).length;
+    const mEl = document.getElementById("apptMonthCnt");
+    const tEl = document.getElementById("apptTotalCnt");
+    if (mEl) mEl.textContent = `${mCnt}회`;
+    if (tEl) tEl.textContent = `${all.length}회`;
+
+    grid.innerHTML = "";
+    const first = new Date(apptY, apptM, 1).getDay();
+    const last = new Date(apptY, apptM + 1, 0).getDate();
+    for (let i = 0; i < first; i++) {
+      const e = document.createElement("div"); e.className = "dcell empty"; grid.appendChild(e);
+    }
+    for (let d = 1; d <= last; d++) {
+      const k = `${apptY}-${pad(apptM+1)}-${pad(d)}`;
+      const onDay = all.filter(a => a.date === k);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "dcell";
+      if (k === todayStr) btn.classList.add("today");
+      if (k === apptSelectedDate) btn.classList.add("selected");
+      if (onDay.length) btn.classList.add("daily-day");
+      btn.innerHTML = `<div class="dnum">${d}</div>` +
+        (onDay.length ? `<div class="mini-tags" style="font-weight:700;">🤝${esc((onDay[0].who || "").slice(0,3))}${onDay.length>1?`+${onDay.length-1}`:""}</div>` : "");
+      btn.addEventListener("click", () => {
+        apptSelectedDate = k;
+        renderApptTab();
+      });
+      grid.appendChild(btn);
+    }
+    renderApptDayPanel();
+  }
+
   function renderLists() {
     renderTrips();
+    renderApptTab();
 
     const aEl = document.getElementById("apptList");
     aEl.innerHTML = (state.appointments || []).length ? state.appointments.map(a => `
