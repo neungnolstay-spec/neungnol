@@ -2630,7 +2630,7 @@
   }
   document.getElementById("closeFormSheet").addEventListener("click", () => document.getElementById("formBackdrop").classList.remove("open"));
 
-  const WHO_PRESETS = ["나","마누라","아들","장모님","동생","재수씨","채미","채연","아버지","어머니"];
+  const WHO_PRESETS = ["나","마누라","아들","장모님","동생","재수씨","채미","채연","아버지","어머니","이든네","진호","경구","동호","곗올라인","건축학계론"];
   function whoChipsHtml() {
     return `<div class="who-chips" id="whoChips">${WHO_PRESETS.map(n => `<button type="button" class="who-chip" data-who="${n}">${n}</button>`).join("")}</div>`;
   }
