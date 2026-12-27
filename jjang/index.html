@@ -688,7 +688,8 @@
           <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
         </div>
         <div class="cal-grid" id="hospCalGrid"></div>
-        <div class="muted" style="text-align:center; margin-top:8px;">날짜를 누르면 그날 병원 기록을 바로 추가할 수 있어요</div>
+        <div class="muted" style="text-align:center; margin-top:8px;">날짜를 누르면 아래에서 바로 확인·추가할 수 있어요</div>
+        <div id="hospDayPanel" style="margin-top:12px;"></div>
       </div>
       <div class="card">
         <h3 class="h-title">방문 내역</h3>
@@ -723,7 +724,8 @@
           <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
         </div>
         <div class="cal-grid" id="meetCalGrid"></div>
-        <div class="muted" style="text-align:center; margin-top:8px;">날짜를 누르면 그날 회사 미팅을 바로 추가할 수 있어요</div>
+        <div class="muted" style="text-align:center; margin-top:8px;">날짜를 누르면 아래에서 바로 확인·추가할 수 있어요</div>
+        <div id="meetDayPanel" style="margin-top:12px;"></div>
       </div>
       <div class="card">
         <h3 class="h-title">미팅 내역</h3>
@@ -3120,8 +3122,52 @@
   });
 
   // TAB 7: Hospital
+  window.__hospSel = window.__hospSel || todayStr;
   document.getElementById("hospCalPrev").addEventListener("click", () => { hospM--; if(hospM<0){hospM=11;hospY--;} renderHospTab(); });
   document.getElementById("hospCalNext").addEventListener("click", () => { hospM++; if(hospM>11){hospM=0;hospY++;} renderHospTab(); });
+
+  function renderHospDayPanel() {
+    const panel = document.getElementById("hospDayPanel");
+    if (!panel) return;
+    const d = window.__hospSel || todayStr;
+    const items = (state.hospitals || []).filter(x => x.date === d);
+    if (!items.length) {
+      panel.innerHTML = `
+        <div style="border-top:1px solid var(--line); padding-top:12px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <div class="muted" style="font-size:13px;">📅 <strong>${esc(d)}</strong> · 저장된 병원 기록이 없어요</div>
+          <button type="button" class="btn small primary nowrap" id="hospPanelAddBtn">+ 추가</button>
+        </div>
+      `;
+    } else {
+      panel.innerHTML = `
+        <div style="border-top:1px solid var(--line); padding-top:12px;">
+          <div class="row" style="align-items:center; gap:8px;">
+            <div style="font-size:13px; font-weight:800;">📅 ${esc(d)} 병원 기록 (${items.length}건)</div>
+            <button type="button" class="btn small primary nowrap" id="hospPanelAddBtn">+ 추가</button>
+          </div>
+          ${items.map(h => `
+            <div style="border:1px solid var(--line); background:var(--surface-2); border-radius:14px; padding:12px; margin-top:8px;">
+              <div style="font-size:15px; font-weight:800;">🏥 ${esc(h.hospital_name || "병원")} ${h.dept ? `<span class="muted" style="font-size:12px;">(${esc(h.dept)})</span>` : ""} ${h.time ? `<span class="muted" style="font-size:12px;">· ${esc(h.time)}</span>` : ""}</div>
+              ${h.diagnosis ? `<div style="font-size:13px; margin-top:4px;">${esc(h.diagnosis)}</div>` : ""}
+              ${h.memo ? `<div class="muted" style="font-size:13px; margin-top:4px; white-space:pre-wrap;">📝 ${esc(h.memo)}</div>` : ""}
+              <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+                <button type="button" class="btn small danger" data-panel-del-hosp="${esc(h.id)}">삭제</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+    const addBtn = panel.querySelector("#hospPanelAddBtn");
+    if (addBtn) addBtn.addEventListener("click", () => openAddHospForm(d));
+    panel.querySelectorAll("[data-panel-del-hosp]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        if (!confirm("이 병원 기록을 삭제할까요?")) return;
+        await apiFetch(`api/hospital/${encodeURIComponent(btn.dataset.panelDelHosp)}`, { method: "DELETE" });
+        refreshState();
+      });
+    });
+  }
 
   function renderHospTab() {
     document.getElementById("hospCalTitle").textContent = `${hospY}년 ${hospM+1}월`;
@@ -3148,14 +3194,66 @@
       if (k === window.__hospSel) btn.classList.add("selected");
       if (hits.length) btn.classList.add("hosp-day");
       btn.innerHTML = `<div class="dnum">${d}</div>` + (hits.length ? `<div class="mini-tags">🏥${hits.length}</div>` : "");
-      btn.addEventListener("click", () => { window.__hospSel = k; renderHospTab(); openAddHospForm(k); });
+      btn.addEventListener("click", () => { window.__hospSel = k; renderHospTab(); });
       grid.appendChild(btn);
     }
+    renderHospDayPanel();
   }
 
   // TAB 8: Meeting
+  window.__meetSel = window.__meetSel || todayStr;
   document.getElementById("meetCalPrev").addEventListener("click", () => { meetM--; if(meetM<0){meetM=11;meetY--;} renderMeetTab(); });
   document.getElementById("meetCalNext").addEventListener("click", () => { meetM++; if(meetM>11){meetM=0;meetY++;} renderMeetTab(); });
+
+  function renderMeetDayPanel() {
+    const panel = document.getElementById("meetDayPanel");
+    if (!panel) return;
+    const d = window.__meetSel || todayStr;
+    const items = (state.meetings || []).filter(x => x.date === d);
+    if (!items.length) {
+      panel.innerHTML = `
+        <div style="border-top:1px solid var(--line); padding-top:12px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <div class="muted" style="font-size:13px;">📅 <strong>${esc(d)}</strong> · 저장된 미팅이 없어요</div>
+          <button type="button" class="btn small primary nowrap" id="meetPanelAddBtn">+ 추가</button>
+        </div>
+      `;
+    } else {
+      panel.innerHTML = `
+        <div style="border-top:1px solid var(--line); padding-top:12px;">
+          <div class="row" style="align-items:center; gap:8px;">
+            <div style="font-size:13px; font-weight:800;">📅 ${esc(d)} 미팅 (${items.length}건)</div>
+            <button type="button" class="btn small primary nowrap" id="meetPanelAddBtn">+ 추가</button>
+          </div>
+          ${items.map(m => `
+            <div style="border:1px solid var(--line); background:var(--surface-2); border-radius:14px; padding:12px; margin-top:8px;">
+              <div style="font-size:15px; font-weight:800; ${m.done ? "text-decoration:line-through; opacity:0.7;" : ""}">💼 ${esc(m.title || "회사 미팅")} ${m.time ? `<span class="muted" style="font-size:12px;">· ${esc(m.time)}</span>` : ""}</div>
+              ${(m.who || m.place) ? `<div class="muted" style="font-size:13px; margin-top:4px;">${esc([m.who, m.place].filter(Boolean).join(" · "))}</div>` : ""}
+              ${m.memo ? `<div class="muted" style="font-size:13px; margin-top:4px; white-space:pre-wrap;">📝 ${esc(m.memo)}</div>` : ""}
+              <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:8px;">
+                <button type="button" class="btn small ${m.done ? "primary" : ""}" data-panel-tog-meet="${esc(m.id)}">${m.done ? "완료✓" : "체크"}</button>
+                <button type="button" class="btn small danger" data-panel-del-meet="${esc(m.id)}">삭제</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+    const addBtn = panel.querySelector("#meetPanelAddBtn");
+    if (addBtn) addBtn.addEventListener("click", () => openAddMeetForm(d));
+    panel.querySelectorAll("[data-panel-tog-meet]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        await apiFetch(`api/meeting/${encodeURIComponent(btn.dataset.panelTogMeet)}/toggle`, { method: "POST" });
+        refreshState();
+      });
+    });
+    panel.querySelectorAll("[data-panel-del-meet]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        if (!confirm("이 미팅을 삭제할까요?")) return;
+        await apiFetch(`api/meeting/${encodeURIComponent(btn.dataset.panelDelMeet)}`, { method: "DELETE" });
+        refreshState();
+      });
+    });
+  }
 
   function renderMeetTab() {
     document.getElementById("meetCalTitle").textContent = `${meetY}년 ${meetM+1}월`;
@@ -3180,9 +3278,10 @@
       if (k === window.__meetSel) btn.classList.add("selected");
       if (hits.length) btn.classList.add("meet-day");
       btn.innerHTML = `<div class="dnum">${d}</div>` + (hits.length ? `<div class="mini-tags">💼${hits.length}</div>` : "");
-      btn.addEventListener("click", () => { window.__meetSel = k; renderMeetTab(); openAddMeetForm(k); });
+      btn.addEventListener("click", () => { window.__meetSel = k; renderMeetTab(); });
       grid.appendChild(btn);
     }
+    renderMeetDayPanel();
   }
 
   function renderAll() {
