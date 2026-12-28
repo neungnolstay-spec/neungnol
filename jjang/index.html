@@ -191,6 +191,12 @@
   .dcell.trip-day { background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
   .dcell.daily-day { background: rgba(245,158,11,0.16); border-color: #D97706; color: #B45309; }
   .dcell.home-day { background: rgba(16,185,129,0.16); border-color: #059669; color: #047857; }
+  .dcell.diet-home { background: rgba(16,185,129,0.14); border-color: #059669; color: #047857; }
+  .dcell.diet-out { background: rgba(245,158,11,0.16); border-color: #D97706; color: #B45309; }
+  .dcell.diet-trip { background: rgba(59,130,246,0.15); border-color: #2563EB; color: #1D4ED8; }
+  .kind-opt.on-home { background: rgba(16,185,129,0.18); border-color: #059669; color: #047857; }
+  .kind-opt.on-out { background: rgba(245,158,11,0.18); border-color: #D97706; color: #B45309; }
+  .kind-opt.on-trip_meal { background: rgba(59,130,246,0.18); border-color: #2563EB; color: #1D4ED8; }
   .kind-toggle { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .kind-opt {
     padding: 10px 8px; border-radius: 12px; font-size: 14px; font-weight: 800;
@@ -324,15 +330,15 @@
   .tabbar {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
     background: var(--card); border-top: 1px solid var(--line);
-    display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px;
-    padding: 5px 4px calc(8px + env(safe-area-inset-bottom));
+    display: grid; grid-template-columns: repeat(9, 1fr); gap: 1px;
+    padding: 5px 3px calc(8px + env(safe-area-inset-bottom));
   }
   .tabbar::-webkit-scrollbar { display: none; }
   .tbtn {
     border: none; background: transparent; color: var(--muted);
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-    font-size: 10px; font-weight: 700; padding: 6px 1px; cursor: pointer; border-radius: 10px;
-    min-width: 0; white-space: nowrap; letter-spacing: -0.02em;
+    font-size: 9.5px; font-weight: 700; padding: 6px 0px; cursor: pointer; border-radius: 10px;
+    min-width: 0; white-space: nowrap; letter-spacing: -0.03em;
   }
   .tbtn.active { color: var(--green); background: var(--green-soft); }
   .tbtn .ico { font-size: 16px; line-height: 1.1; }
@@ -540,18 +546,15 @@
       <div class="card">
         <div class="row">
           <div>
-            <h2 class="h-title">✈️ 여행 · 🍽 외식 · 🏠 집밥</h2>
-            <div class="muted">여행·외식·집밥을 나눠서 기록하고 횟수·일수를 한눈에</div>
+            <h2 class="h-title">✈️ 여행 기록</h2>
+            <div class="muted">연도별 여행 횟수 · 일수 · 누구랑 갔는지 한눈에</div>
           </div>
-          <button type="button" class="btn small primary nowrap" id="openAddTrip">+ 기록 추가</button>
+          <button type="button" class="btn small primary nowrap" id="openAddTrip">+ 여행 추가</button>
         </div>
-        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:10px;">
-          <div style="background:var(--blue-soft); color:var(--blue); border-radius:12px; padding:8px 8px; text-align:center;"><div style="font-size:11px; font-weight:700;">✈️ 여행</div><strong id="tripOnlyStat" style="font-size:12px;">0회 · 0일</strong></div>
-          <div style="background:rgba(245,158,11,0.14); color:#B45309; border-radius:12px; padding:8px 8px; text-align:center;"><div style="font-size:11px; font-weight:700;">🍽 외식</div><strong id="dailyOnlyStat" style="font-size:12px;">0회 · 0일</strong></div>
-          <div style="background:rgba(16,185,129,0.14); color:#047857; border-radius:12px; padding:8px 8px; text-align:center;"><div style="font-size:11px; font-weight:700;">🏠 집밥</div><strong id="homeOnlyStat" style="font-size:12px;">0회 · 0일</strong></div>
+        <div style="display:grid; grid-template-columns:1fr; gap:6px; margin-top:10px;">
+          <div style="background:var(--blue-soft); color:var(--blue); border-radius:12px; padding:10px 12px; text-align:center;"><div style="font-size:11px; font-weight:700;">✈️ 여행 합계</div><strong id="tripOnlyStat" style="font-size:15px;">0회 · 0일</strong></div>
         </div>
-        <div id="tripKindFilters" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;"></div>
-        <div id="tripYearFilters" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;"></div>
+        <div id="tripYearFilters" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;"></div>
       </div>
 
       <div class="card">
@@ -566,7 +569,7 @@
           <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
         </div>
         <div class="cal-grid" id="tripCalGrid"></div>
-        <div class="muted" style="text-align:center; margin-top:8px;">날짜를 누르면 아래에서 바로 확인·추가할 수 있어요</div>
+        <div class="muted" style="text-align:center; margin-top:8px;">날짜를 누르면 아래에서 바로 확인·추가·수정할 수 있어요</div>
         <div id="tripDayPanel" style="margin-top:12px;"></div>
       </div>
 
@@ -639,12 +642,12 @@
         <div id="woDayPanel" style="margin-top:12px;"></div>
       </div>
 
-      <!-- 몸무게 기록 카드 -->
+      <!-- 몸무게 기록 카드 (식단 탭과 실시간 연동) -->
       <div class="card">
         <div class="row">
           <div>
             <h3 class="h-title">⚖️ 몸무게 기록</h3>
-            <div class="muted">날짜별 kg 기록 및 직전 대비 변화</div>
+            <div class="muted">식단 탭과 실시간 연동 · 어느 쪽에서 입력해도 같아져요</div>
           </div>
           <div style="text-align:right;">
             <strong id="latestWeightTxt" style="font-size:17px;">-</strong>
@@ -661,31 +664,71 @@
         </div>
         <div class="list-stack" id="weightList" style="margin-top:10px;"></div>
       </div>
+    </section>
 
-      <!-- 식단 관리 카드 -->
+    <!-- TAB 6-2: 식단 전용 -->
+    <section class="tab-panel" id="tab-diet">
+      <!-- 맨 위 몸무게 기록 카드 (헬스 탭과 실시간 연동) -->
       <div class="card">
         <div class="row">
           <div>
-            <h3 class="h-title">🍚 식단 관리</h3>
-            <div class="muted">아침 · 점심 · 저녁 사진과 메뉴 메모</div>
+            <h3 class="h-title">⚖️ 몸무게 기록</h3>
+            <div class="muted">헬스 탭과 실시간 연동 · 어느 쪽에서 입력해도 같아져요</div>
+          </div>
+          <div style="text-align:right;">
+            <strong id="dietLatestWeightTxt" style="font-size:17px;">-</strong>
+            <div class="muted" id="dietWeightDiffTxt" style="font-size:11px;">기록 없음</div>
           </div>
         </div>
         <div class="grid-2" style="margin-top:10px;">
-          <input type="date" id="woMealDateInput" />
-          <select id="woMealSlot">
-            <option value="아침">아침</option>
-            <option value="점심">점심</option>
-            <option value="저녁">저녁</option>
-          </select>
-        </div>
-        <div style="margin-top:8px;">
-          <input type="file" id="woMealPhotoInput" accept="image/*" style="width:100%;" />
+          <input type="date" id="dietWeightDateInput" />
+          <input type="number" step="0.1" id="dietWeightKgInput" placeholder="몸무게 (예: 74.5)" />
         </div>
         <div style="display:flex; gap:6px; margin-top:8px;">
-          <input type="text" id="woMealMemoInput" placeholder="먹은 메뉴 메모" style="flex:1; min-width:0;" />
-          <button type="button" class="btn small primary nowrap" id="saveWoMealBtn">식단 저장</button>
+          <input type="text" id="dietWeightMemoInput" placeholder="메모 (예: 아침 공복)" style="flex:1; min-width:0;" />
+          <button type="button" class="btn small primary nowrap" id="saveDietWeightBtn">저장</button>
         </div>
-        <div class="list-stack" id="woMealList" style="margin-top:10px;"></div>
+        <div class="list-stack" id="dietWeightList" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <div>
+            <h2 class="h-title">🍚 식단 기록</h2>
+            <div class="muted">집밥 · 외식 · 여행식사와 함께한 사람을 한눈에</div>
+          </div>
+          <button type="button" class="btn small primary nowrap" id="openAddDiet">+ 식단 추가</button>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:10px;">
+          <div style="background:rgba(16,185,129,0.14); color:#047857; border-radius:12px; padding:8px 8px; text-align:center;"><div style="font-size:11px; font-weight:700;">🏠 집밥</div><strong id="dietHomeStat" style="font-size:12px;">0회</strong></div>
+          <div style="background:rgba(245,158,11,0.14); color:#B45309; border-radius:12px; padding:8px 8px; text-align:center;"><div style="font-size:11px; font-weight:700;">🍽 외식</div><strong id="dietOutStat" style="font-size:12px;">0회</strong></div>
+          <div style="background:var(--blue-soft); color:var(--blue); border-radius:12px; padding:8px 8px; text-align:center;"><div style="font-size:11px; font-weight:700;">🧳 여행식사</div><strong id="dietTripStat" style="font-size:12px;">0회</strong></div>
+        </div>
+        <div id="dietKindFilters" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <h3 class="h-title" id="dietCalTitle">2026년 12월</h3>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn small" id="dietCalPrev">이전</button>
+            <button type="button" class="btn small" id="dietCalNext">다음</button>
+          </div>
+        </div>
+        <div class="weekdays">
+          <div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div>
+        </div>
+        <div class="cal-grid" id="dietCalGrid"></div>
+        <div class="muted" style="text-align:center; margin-top:8px;">날짜를 누르면 아래에서 바로 확인·추가·수정할 수 있어요</div>
+        <div id="dietDayPanel" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="margin-bottom:6px;">
+          <h3 class="h-title">최근 식단 목록</h3>
+          <span class="muted" id="dietListCnt">0건</span>
+        </div>
+        <div class="list-stack" id="dietList"></div>
       </div>
     </section>
 
@@ -874,6 +917,7 @@
     <button type="button" class="tbtn" data-tab="tab-trip"><span class="ico">✈️</span><span>여행</span></button>
     <button type="button" class="tbtn" data-tab="tab-appt"><span class="ico">🤝</span><span>약속</span></button>
     <button type="button" class="tbtn" data-tab="tab-workout"><span class="ico">💪</span><span>헬스</span></button>
+    <button type="button" class="tbtn" data-tab="tab-diet"><span class="ico">🍚</span><span>식단</span></button>
     <button type="button" class="tbtn" data-tab="tab-hosp"><span class="ico">🏥</span><span>병원</span></button>
     <button type="button" class="tbtn" data-tab="tab-meet"><span class="ico">💼</span><span>미팅</span></button>
     <button type="button" class="tbtn" data-tab="tab-med"><span class="ico">💊</span><span>약</span></button>
@@ -987,6 +1031,9 @@
   let kidsSelectedDate = "";
   let woY = now.getFullYear(), woM = now.getMonth();
   let woMode = "gym";
+  let dietY = now.getFullYear(), dietM = now.getMonth();
+  let dietSelectedDate = todayStr;
+  let dietKindFilter = "all";
   let hospY = now.getFullYear(), hospM = now.getMonth();
   let meetY = now.getFullYear(), meetM = now.getMonth();
   let medY = now.getFullYear(), medM = now.getMonth();
@@ -1349,7 +1396,14 @@
         const n2 = new Date();
         const created = `${fmt(n2)} ${pad(n2.getHours())}:${pad(n2.getMinutes())}`;
         const res = await jPost("/meals.json", {
-          date: d, slot: String(body.slot || "아침"), memo: String(body.memo || "").trim(), photo: "", created_at: created
+          date: d,
+          kind: (body.kind === "home" || body.kind === "out" || body.kind === "trip_meal") ? body.kind : "home",
+          slot: String(body.slot || "점심"),
+          menu: String(body.menu || "").trim(),
+          who: String(body.who || "").trim(),
+          memo: String(body.memo || "").trim(),
+          photo: "",
+          created_at: created
         });
         const key = res && res.name;
         if (key && photo) {
@@ -1363,8 +1417,17 @@
       if (ep === "meal" && method === "PATCH") {
         const patch = {};
         if ("date" in body) patch.date = String(body.date || "");
-        if ("slot" in body) patch.slot = String(body.slot || "아침");
+        if ("kind" in body) patch.kind = (body.kind === "home" || body.kind === "out" || body.kind === "trip_meal") ? body.kind : "home";
+        if ("slot" in body) patch.slot = String(body.slot || "점심");
+        if ("menu" in body) patch.menu = String(body.menu || "").trim();
+        if ("who" in body) patch.who = String(body.who || "").trim();
         if ("memo" in body) patch.memo = String(body.memo || "").trim();
+        if ("photo" in body && body.photo && String(body.photo).indexOf("data:image/") === 0 && String(body.photo).length <= PHOTO_MAX_CHARS) {
+          try {
+            await jPut(`/meal_photos/${encodeURIComponent(arg)}.json`, String(body.photo));
+            mealPhotoMap[arg] = String(body.photo);
+          } catch (e) {}
+        }
         await jPatch(`/meals/${encodeURIComponent(arg)}.json`, patch);
         return okResp({ ok: true });
       }
@@ -1816,15 +1879,13 @@
       if (redVal) parts.push(`🔴 빨간 표시`);
       sections.push(cardRow("💊", "약 체크", `<div style="font-size:13px;">${parts.join(" · ")}</div>`));
     }
-    // 여행 / 외식 / 집밥
-    const dayTrips = (state.trips || []).filter(t => d >= t.start_date && d <= (t.end_date || t.start_date));
+    // 여행
+    const dayTrips = (state.trips || []).filter(t => d >= t.start_date && d <= (t.end_date || t.start_date) && (!t.kind || t.kind === "trip"));
     if (dayTrips.length) {
-      sections.push(cardRow("✈️", `여행·외식·집밥 (${dayTrips.length}건)`, dayTrips.map(t => {
+      sections.push(cardRow("✈️", `여행 (${dayTrips.length}건)`, dayTrips.map(t => {
         const dur = tripDaysInfo(t.start_date, t.end_date);
-        const k = normTripKind(t);
-        const tag = k === "home" ? "🏠 [집밥]" : (k === "daily" ? "🍽 [외식]" : "✈️ [여행]");
         return `<div style="background:var(--surface-2); border-radius:10px; padding:8px 10px; margin-top:4px; font-size:13px;">
-          <strong>${tag} ${esc(t.where_place || "")}</strong> · <span class="muted">${esc(dur.label)}</span>
+          <strong>✈️ ${esc(t.where_place || "여행")}</strong> · <span class="muted">${esc(dur.label)}</span>
           ${t.who ? `<div class="muted">👥 ${esc(t.who)}</div>` : ""}
           ${t.memo ? `<div class="muted">📝 ${esc(t.memo)}</div>` : ""}
         </div>`;
@@ -1852,9 +1913,14 @@
       if (wt) lines.push(`<div>⚖️ 몸무게 <strong>${Number(wt.kg).toFixed(1)} kg</strong>${wt.memo ? ` <span class="muted">· ${esc(wt.memo)}</span>` : ""}</div>`);
       const sMap = { breakfast: "아침", lunch: "점심", dinner: "저녁" };
       ms.forEach(m => {
+        const mk = normMealKind(m);
+        const mTag = mk === "out" ? "🍽 [외식]" : (mk === "trip_meal" ? "🧳 [여행식사]" : "🏠 [집밥]");
+        const titleTxt = m.menu ? `${m.menu}` : (sMap[m.slot] || m.slot || "식단");
         lines.push(`<div style="background:var(--surface-2); border-radius:10px; padding:6px 9px; margin-top:4px;">
-          <strong>🍚 ${sMap[m.slot] || esc(m.slot || "식단")}</strong>${m.memo ? ` · ${esc(m.memo)}` : ""}
-          ${m.photo ? `<img src="${esc(m.photo)}" style="width:100%; max-height:150px; object-fit:cover; border-radius:8px; margin-top:4px;">` : ""}
+          <strong>${mTag} ${esc(titleTxt)}</strong>${m.slot ? ` <span class="muted">· ${esc(sMap[m.slot] || m.slot)}</span>` : ""}
+          ${m.who ? `<div class="muted">👥 ${esc(m.who)}</div>` : ""}
+          ${m.memo ? `<div class="muted">📝 ${esc(m.memo)}</div>` : ""}
+          ${photoSrc(m.photo) ? `<img src="${photoSrc(m.photo)}" style="width:100%; max-height:150px; object-fit:cover; border-radius:8px; margin-top:4px;">` : ""}
         </div>`);
       });
       sections.push(cardRow("💪", "헬스·몸무게·식단", `<div style="font-size:13px;">${lines.join("")}</div>`));
@@ -1928,51 +1994,51 @@
   }
 
   let tripSelectedDate = todayStr;
-  let tripKindFilter = "all";
-  const normTripKind = (t) => (t && t.kind === "home") ? "home" : ((t && t.kind === "daily") ? "daily" : "trip");
-  const isDailyRec = (t) => normTripKind(t) === "daily";
-  const kindEmoji = (t) => ({ trip: "✈️", daily: "🍽", home: "🏠" }[normTripKind(t)]);
-  const kindLabel = (t) => ({ trip: "여행", daily: "외식", home: "집밥" }[normTripKind(t)]);
-  const kindBadgeStyle = (k, ml) => {
-    const m = ml ? " margin-left:6px;" : "";
-    if (k === "home") return `background:rgba(16,185,129,0.18); color:#047857; padding:3px 8px; border-radius:999px; font-size:11px; font-weight:700;${m}`;
-    if (k === "daily") return `background:rgba(245,158,11,0.18); color:#B45309; padding:3px 8px; border-radius:999px; font-size:11px; font-weight:700;${m}`;
-    return `background:var(--blue-soft); color:var(--blue); padding:3px 8px; border-radius:999px; font-size:11px; font-weight:700;${m}`;
+  const normMealKind = (m) => {
+    const k = m && m.kind;
+    if (k === "out" || k === "daily") return "out";
+    if (k === "trip_meal") return "trip_meal";
+    if (k === "home") return "home";
+    const s = String((m && m.slot) || "");
+    if (s === "외식") return "out";
+    if (s === "여행식사") return "trip_meal";
+    return "home";
   };
-  const nextCycleKind = (k) => k === "trip" ? "daily" : (k === "daily" ? "home" : "trip");
+  const mealKindEmoji = (m) => ({ home: "🏠", out: "🍽", trip_meal: "🧳" }[normMealKind(m)]);
+  const mealKindLabel = (m) => ({ home: "집밥", out: "외식", trip_meal: "여행식사" }[normMealKind(m)]);
+  const mealKindBadgeStyle = (k) => {
+    if (k === "out") return "background:rgba(245,158,11,0.18); color:#B45309; padding:3px 8px; border-radius:999px; font-size:11px; font-weight:700;";
+    if (k === "trip_meal") return "background:var(--blue-soft); color:var(--blue); padding:3px 8px; border-radius:999px; font-size:11px; font-weight:700;";
+    return "background:rgba(16,185,129,0.18); color:#047857; padding:3px 8px; border-radius:999px; font-size:11px; font-weight:700;";
+  };
 
   function renderTripDayPanel() {
     const panel = document.getElementById("tripDayPanel");
     if (!panel) return;
     const d = tripSelectedDate || todayStr;
-    const trips = (state.trips || []).filter(t => d >= t.start_date && d <= (t.end_date || t.start_date));
+    const trips = (state.trips || []).filter(t => (!t.kind || t.kind === "trip") && d >= t.start_date && d <= (t.end_date || t.start_date));
     if (!trips.length) {
       panel.innerHTML = `
         <div style="border-top:1px solid var(--line); padding-top:12px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
-          <div class="muted" style="font-size:13px;">📅 <strong>${esc(d)}</strong> · 저장된 기록이 없어요</div>
+          <div class="muted" style="font-size:13px;">📅 <strong>${esc(d)}</strong> · 저장된 여행 기록이 없어요</div>
           <button type="button" class="btn small primary nowrap" id="tripPanelAddBtn">+ 추가</button>
         </div>
       `;
     } else {
       const cardsHtml = trips.map(t => {
         const dur = tripDaysInfo(t.start_date, t.end_date);
-        const k = normTripKind(t);
         const period = (!t.end_date || t.end_date === t.start_date) ? t.start_date : `${t.start_date} ~ ${t.end_date}`;
-        const nk = nextCycleKind(k);
-        const switchLabel = nk === "daily" ? "🍽 외식으로" : (nk === "home" ? "🏠 집밥으로" : "✈️ 여행으로");
-        const badgeStyle = kindBadgeStyle(k, false);
         return `
           <div style="border:1px solid var(--line); background:var(--surface-2); border-radius:14px; padding:12px; margin-top:8px;">
             <div class="row" style="align-items:flex-start; gap:8px;">
-              <div style="font-size:15px; font-weight:800; line-height:1.35;">${kindEmoji(t)} ${esc(t.where_place || kindLabel(t))}</div>
-              <span class="nowrap" style="flex:0 0 auto; ${badgeStyle}">${kindLabel(t)} · ${esc(dur.label)}</span>
+              <div style="font-size:15px; font-weight:800; line-height:1.35;">✈️ ${esc(t.where_place || "여행")}</div>
+              <span class="nowrap" style="flex:0 0 auto; background:var(--blue-soft); color:var(--blue); padding:3px 8px; border-radius:999px; font-size:11px; font-weight:700;">${esc(dur.label)}</span>
             </div>
             <div class="muted" style="font-size:12px; margin-top:4px;">📅 ${esc(period)}</div>
             ${t.who ? `<div style="font-size:13px; margin-top:5px;">👥 <strong>누구랑</strong> · ${esc(t.who)}</div>` : ""}
             ${t.memo ? `<div style="font-size:13px; margin-top:5px; white-space:pre-wrap; background:var(--surface); padding:8px 10px; border-radius:10px;">📝 ${esc(t.memo)}</div>` : ""}
             <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:8px;">
               <button type="button" class="btn small" data-panel-edit-trip="${esc(t.id)}">수정</button>
-              <button type="button" class="btn small" data-panel-kind-trip="${esc(t.id)}" data-next-kind="${nk}">${switchLabel}</button>
               <button type="button" class="btn small danger" data-panel-del-trip="${esc(t.id)}">삭제</button>
             </div>
           </div>
@@ -1981,7 +2047,7 @@
       panel.innerHTML = `
         <div style="border-top:1px solid var(--line); padding-top:12px;">
           <div class="row" style="align-items:center; gap:8px;">
-            <div style="font-size:13px; font-weight:800;">📅 ${esc(d)} 기록 (${trips.length}건)</div>
+            <div style="font-size:13px; font-weight:800;">📅 ${esc(d)} 여행 기록 (${trips.length}건)</div>
             <button type="button" class="btn small primary nowrap" id="tripPanelAddBtn">+ 추가</button>
           </div>
           ${cardsHtml}
@@ -1996,18 +2062,9 @@
         if (target) openAddTripForm(target.start_date, target);
       });
     });
-    panel.querySelectorAll("[data-panel-kind-trip]").forEach(btn => {
-      btn.addEventListener("click", async () => {
-        await apiFetch(`api/trip/${encodeURIComponent(btn.dataset.panelKindTrip)}`, {
-          method: "PATCH", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ kind: btn.dataset.nextKind })
-        });
-        refreshState();
-      });
-    });
     panel.querySelectorAll("[data-panel-del-trip]").forEach(btn => {
       btn.addEventListener("click", async () => {
-        if (!confirm("이 기록을 삭제할까요?")) return;
+        if (!confirm("이 여행 기록을 삭제할까요?")) return;
         await apiFetch(`api/trip/${encodeURIComponent(btn.dataset.panelDelTrip)}`, { method: "DELETE" });
         refreshState();
       });
@@ -2034,16 +2091,11 @@
       btn.className = "dcell";
       if (k === todayStr) btn.classList.add("today");
       if (k === tripSelectedDate) btn.classList.add("selected");
-      let onTrips = (state.trips || []).filter(t => k >= t.start_date && k <= (t.end_date || t.start_date));
-      if (tripKindFilter !== "all") onTrips = onTrips.filter(t => normTripKind(t) === tripKindFilter);
-      if (onTrips.length) {
-        const hasTrip = onTrips.some(t => normTripKind(t) === "trip");
-        const hasDaily = onTrips.some(t => normTripKind(t) === "daily");
-        btn.classList.add(hasTrip ? "trip-day" : (hasDaily ? "daily-day" : "home-day"));
-      }
+      const onTrips = (state.trips || []).filter(t => (!t.kind || t.kind === "trip") && k >= t.start_date && k <= (t.end_date || t.start_date));
+      if (onTrips.length) btn.classList.add("trip-day");
       const firstRec = onTrips[0];
       btn.innerHTML = `<div class="dnum">${d}</div>` +
-        (onTrips.length ? `<div class="mini-tags" style="font-weight:700;">${kindEmoji(firstRec)}${esc((firstRec.where_place || "").slice(0,3))}${onTrips.length>1?`+${onTrips.length-1}`:""}</div>` : "");
+        (onTrips.length ? `<div class="mini-tags" style="font-weight:700;">✈️${esc((firstRec.where_place || "").slice(0,3))}${onTrips.length>1?`+${onTrips.length-1}`:""}</div>` : "");
       btn.addEventListener("click", () => {
         tripSelectedDate = k;
         renderTripCalendar();
@@ -2062,22 +2114,8 @@
 
   function renderTrips() {
     renderTripCalendar();
-    const all = (state.trips || []).slice().sort((a, b) => (b.start_date || "").localeCompare(a.start_date || ""));
+    const all = (state.trips || []).filter(t => !t.kind || t.kind === "trip").slice().sort((a, b) => (b.start_date || "").localeCompare(a.start_date || ""));
     const years = Array.from(new Set(all.map(t => String(t.start_date || "").slice(0, 4)).filter(Boolean))).sort().reverse();
-
-    const kWrap = document.getElementById("tripKindFilters");
-    if (kWrap) {
-      kWrap.innerHTML = [
-        ["all", "전체"],
-        ["trip", "✈️ 여행"],
-        ["daily", "🍽 외식"],
-        ["home", "🏠 집밥"]
-      ].map(([v, lbl]) => `<button type="button" class="btn small ${tripKindFilter===v?"primary":""}" data-tk="${v}">${lbl}</button>`).join("");
-      kWrap.querySelectorAll("[data-tk]").forEach(b => b.addEventListener("click", () => {
-        tripKindFilter = b.dataset.tk;
-        renderTrips();
-      }));
-    }
 
     const fWrap = document.getElementById("tripYearFilters");
     fWrap.innerHTML = `<button type="button" class="btn small ${tripYearFilter==="all"?"primary":""}" data-ty="all">전체</button>` +
@@ -2087,21 +2125,10 @@
       renderTrips();
     }));
 
-    const byYear = tripYearFilter === "all" ? all : all.filter(t => String(t.start_date || "").startsWith(tripYearFilter));
-    const onlyTrips = byYear.filter(t => normTripKind(t) === "trip");
-    const onlyDaily = byYear.filter(t => normTripKind(t) === "daily");
-    const onlyHome = byYear.filter(t => normTripKind(t) === "home");
-    const tripDays = onlyTrips.reduce((acc, t) => acc + tripDaysInfo(t.start_date, t.end_date).days, 0);
-    const dailyDays = onlyDaily.reduce((acc, t) => acc + tripDaysInfo(t.start_date, t.end_date).days, 0);
-    const homeDays = onlyHome.reduce((acc, t) => acc + tripDaysInfo(t.start_date, t.end_date).days, 0);
+    const shown = tripYearFilter === "all" ? all : all.filter(t => String(t.start_date || "").startsWith(tripYearFilter));
+    const tripDays = shown.reduce((acc, t) => acc + tripDaysInfo(t.start_date, t.end_date).days, 0);
     const tEl = document.getElementById("tripOnlyStat");
-    const dEl = document.getElementById("dailyOnlyStat");
-    const hEl = document.getElementById("homeOnlyStat");
-    if (tEl) tEl.textContent = `${onlyTrips.length}회 · ${tripDays}일`;
-    if (dEl) dEl.textContent = `${onlyDaily.length}회 · ${dailyDays}일`;
-    if (hEl) hEl.textContent = `${onlyHome.length}회 · ${homeDays}일`;
-
-    const shown = tripKindFilter === "all" ? byYear : (tripKindFilter === "trip" ? onlyTrips : (tripKindFilter === "daily" ? onlyDaily : onlyHome));
+    if (tEl) tEl.textContent = `${shown.length}회 · ${tripDays}일`;
 
     const grouped = {};
     shown.forEach(t => {
@@ -2113,33 +2140,26 @@
     const wrap = document.getElementById("tripListByYear");
     wrap.innerHTML = yOrder.length ? yOrder.map(y => {
       const rows = grouped[y];
-      const yTripDays = rows.filter(t => normTripKind(t) === "trip").reduce((a, t) => a + tripDaysInfo(t.start_date, t.end_date).days, 0);
-      const yDailyDays = rows.filter(t => normTripKind(t) === "daily").reduce((a, t) => a + tripDaysInfo(t.start_date, t.end_date).days, 0);
-      const yHomeDays = rows.filter(t => normTripKind(t) === "home").reduce((a, t) => a + tripDaysInfo(t.start_date, t.end_date).days, 0);
+      const yTripDays = rows.reduce((a, t) => a + tripDaysInfo(t.start_date, t.end_date).days, 0);
       return `
         <div class="card">
           <div class="row" style="margin-bottom:6px;">
             <h3 class="h-title">📅 ${y}년</h3>
-            <span class="muted">여행 ${yTripDays} · 외식 ${yDailyDays} · 집밥 ${yHomeDays}</span>
+            <span class="muted">${rows.length}회 · ${yTripDays}일</span>
           </div>
           <div class="list-stack">
             ${rows.map(t => {
               const info = tripDaysInfo(t.start_date, t.end_date);
-              const k = normTripKind(t);
-              const nk = nextCycleKind(k);
-              const bStyle = kindBadgeStyle(k, true);
-              const nextLbl = nk === "daily" ? "외식" : (nk === "home" ? "집밥" : "여행");
               return `
                 <div class="item-row">
                   <div>
-                    <strong>${kindEmoji(t)} ${esc(t.where_place || kindLabel(t))}</strong>
-                    <span style="${bStyle}">${kindLabel(t)} · ${info.label}</span>
+                    <strong>✈️ ${esc(t.where_place || "여행")}</strong>
+                    <span style="background:var(--blue-soft); color:var(--blue); padding:3px 8px; border-radius:999px; font-size:11px; font-weight:700; margin-left:6px;">${info.label}</span>
                     <div class="muted">${esc(t.start_date)} ~ ${esc(t.end_date || t.start_date)} · ${esc(t.who || "미입력")}</div>
                     ${t.memo ? `<div class="muted">${esc(t.memo)}</div>` : ""}
                   </div>
                   <div style="display:flex; gap:6px; align-items:center;">
                     <button type="button" class="btn small nowrap" data-edit-trip="${t.id}">수정</button>
-                    <button type="button" class="btn small nowrap" data-kind-trip="${t.id}" data-next-kind="${nk}">${nextLbl}</button>
                     <button type="button" class="btn small danger nowrap" data-del-trip="${t.id}">삭제</button>
                   </div>
                 </div>
@@ -2148,18 +2168,11 @@
           </div>
         </div>
       `;
-    }).join("") : '<div class="card"><div class="muted">아직 등록된 기록이 없어요. 오른쪽 위 "+ 기록 추가"를 눌러 기록해 보세요!</div></div>';
+    }).join("") : '<div class="card"><div class="muted">아직 등록된 여행 기록이 없어요. 오른쪽 위 "+ 여행 추가"를 눌러 기록해 보세요!</div></div>';
 
     wrap.querySelectorAll("[data-edit-trip]").forEach(b => b.addEventListener("click", () => {
       const target = (state.trips || []).find(t => String(t.id) === String(b.dataset.editTrip));
       if (target) openAddTripForm(target.start_date, target);
-    }));
-    wrap.querySelectorAll("[data-kind-trip]").forEach(b => b.addEventListener("click", async () => {
-      await apiFetch(`api/trip/${encodeURIComponent(b.dataset.kindTrip)}`, {
-        method: "PATCH", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind: b.dataset.nextKind })
-      });
-      refreshState();
     }));
     wrap.querySelectorAll("[data-del-trip]").forEach(b => b.addEventListener("click", async () => {
       await apiFetch(`api/trip/${b.dataset.delTrip}`, { method: "DELETE" }); refreshState();
@@ -2664,26 +2677,17 @@
     const isEdit = Boolean(existing && existing.id);
     const startVal = isEdit ? (existing.start_date || defaultDate || todayStr) : (defaultDate || todayStr);
     const endVal = isEdit ? (existing.end_date || startVal) : startVal;
-    let selectedKind = isEdit ? normTripKind(existing) : (tripKindFilter === "daily" ? "daily" : (tripKindFilter === "home" ? "home" : "trip"));
-    openForm(isEdit ? "✏️ 여행 · 외식 · 집밥 수정" : "✈️ 여행 · 🍽 외식 · 🏠 집밥 추가", `
-      <div class="field">
-        <label>구분</label>
-        <div class="kind-toggle" id="tripKindToggle">
-          <button type="button" class="kind-opt ${selectedKind==="trip"?"on-trip":""}" data-kval="trip">✈️ 여행</button>
-          <button type="button" class="kind-opt ${selectedKind==="daily"?"on-daily":""}" data-kval="daily">🍽 외식</button>
-          <button type="button" class="kind-opt ${selectedKind==="home"?"on-home":""}" data-kval="home">🏠 집밥</button>
-        </div>
-      </div>
+    openForm(isEdit ? "✏️ 여행 기록 수정" : "✈️ 여행 기록 추가", `
       <div class="grid-2"><div class="field"><label>출발</label><input type="date" id="fStart" value="${esc(startVal)}"></div>
       <div class="field"><label>복귀</label><input type="date" id="fEnd" value="${esc(endVal)}"></div></div>
-      <div class="field"><label>어디로 / 메뉴</label><input id="fWhere" placeholder="예: 울진 덕구온천 / 삼겹살 / 집밥" value="${isEdit ? esc(existing.where_place || "") : ""}"></div>
+      <div class="field"><label>어디로</label><input id="fWhere" placeholder="예: 울진 덕구온천, 청송" value="${isEdit ? esc(existing.where_place || "") : ""}"></div>
       <div class="field"><label>누구랑 (버튼 선택 또는 직접 입력)</label>${whoChipsHtml()}<input id="fWho" placeholder="직접 추가도 가능 (예: 진호)" value="${isEdit ? esc(existing.who || "") : ""}"></div>
       <div class="field"><label>메모</label><input id="fMemo" placeholder="숙소·메모" value="${isEdit ? esc(existing.memo || "") : ""}"></div>
       <button type="button" class="btn primary" style="width:100%; margin-top:12px;" data-submit>${isEdit ? "수정 저장" : "저장"}</button>
     `, async () => {
       const payload = {
         start_date: fStart.value, end_date: fEnd.value, where_place: fWhere.value, who: fWho.value, memo: fMemo.value,
-        kind: selectedKind
+        kind: "trip"
       };
       if (isEdit) {
         await apiFetch(`api/trip/${encodeURIComponent(existing.id)}`, { method:"PATCH", headers:{"Content-Type":"application/json"}, body: JSON.stringify(payload) });
@@ -2694,15 +2698,6 @@
     });
     const fBody = document.getElementById("formBody");
     bindWhoChips(fBody);
-    fBody.querySelectorAll("[data-kval]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        selectedKind = btn.dataset.kval;
-        fBody.querySelectorAll("[data-kval]").forEach(b => {
-          b.classList.remove("on-trip", "on-daily", "on-home");
-          if (b.dataset.kval === selectedKind) b.classList.add(`on-${selectedKind}`);
-        });
-      });
-    });
   }
 
   document.getElementById("openAddTrip").addEventListener("click", () => openAddTripForm(todayStr));
@@ -3083,27 +3078,75 @@
     });
   }
 
-  function openEditMealForm(item) {
-    if (!item) return;
-    openForm("✏️ 식단 기록 수정", `
+  function openMealForm(defaultDate, existing) {
+    const isEdit = Boolean(existing && existing.id);
+    const dVal = isEdit ? (existing.date || defaultDate || todayStr) : (defaultDate || todayStr);
+    let selectedKind = isEdit ? normMealKind(existing) : (dietKindFilter !== "all" ? dietKindFilter : "home");
+    const slotVal = isEdit ? (existing.slot || "점심") : "점심";
+    const menuVal = isEdit ? (existing.menu || "") : "";
+    const whoVal = isEdit ? (existing.who || "") : "";
+    const memoVal = isEdit ? (existing.memo || "") : "";
+    openForm(isEdit ? "✏️ 식단 기록 수정" : "🍚 식단 기록 추가", `
+      <div class="field">
+        <label>구분</label>
+        <div class="kind-toggle" id="mealKindToggle">
+          <button type="button" class="kind-opt ${selectedKind==="home"?"on-home":""}" data-mk="home">🏠 집밥</button>
+          <button type="button" class="kind-opt ${selectedKind==="out"?"on-out":""}" data-mk="out">🍽 외식</button>
+          <button type="button" class="kind-opt ${selectedKind==="trip_meal"?"on-trip_meal":""}" data-mk="trip_meal">🧳 여행식사</button>
+        </div>
+      </div>
       <div class="grid-2">
-        <div class="field"><label>날짜</label><input type="date" id="fMDate" value="${esc(item.date || todayStr)}"></div>
+        <div class="field"><label>날짜</label><input type="date" id="fMDate" value="${esc(dVal)}"></div>
         <div class="field"><label>끼니</label><select id="fMSlot">
-          <option value="아침" ${item.slot==="아침"?"selected":""}>아침</option>
-          <option value="점심" ${item.slot==="점심"?"selected":""}>점심</option>
-          <option value="저녁" ${item.slot==="저녁"?"selected":""}>저녁</option>
-          <option value="간식" ${item.slot==="간식"?"selected":""}>간식</option>
+          <option value="아침" ${slotVal==="아침"?"selected":""}>아침</option>
+          <option value="점심" ${slotVal==="점심"?"selected":""}>점심</option>
+          <option value="저녁" ${slotVal==="저녁"?"selected":""}>저녁</option>
+          <option value="간식" ${slotVal==="간식"?"selected":""}>간식</option>
+          <option value="외식" ${slotVal==="외식"?"selected":""}>외식</option>
+          <option value="여행식사" ${slotVal==="여행식사"?"selected":""}>여행식사</option>
         </select></div>
       </div>
-      <div class="field"><label>메모</label><input id="fMMemo" value="${esc(item.memo || "")}"></div>
-      <button type="button" class="btn primary" style="width:100%; margin-top:12px;" data-submit>수정 저장</button>
+      <div class="field"><label>메뉴 / 식당</label><input id="fMMenu" placeholder="예: 김치찌개, 아웃백, 라마다호텔조식" value="${esc(menuVal)}"></div>
+      <div class="field"><label>누구랑 (버튼 선택 또는 직접 입력)</label>${whoChipsHtml()}<input id="fWho" placeholder="직접 입력도 가능 (예: 진호)" value="${esc(whoVal)}"></div>
+      <div class="field"><label>메모</label><input id="fMMemo" placeholder="맛, 가격, 메모" value="${esc(memoVal)}"></div>
+      <div class="field"><label>사진 첨부 (선택)</label><input type="file" id="fMPhoto" accept="image/*" style="width:100%;"></div>
+      <button type="button" class="btn primary" style="width:100%; margin-top:12px;" data-submit>${isEdit ? "수정 저장" : "저장"}</button>
     `, async () => {
-      await apiFetch(`api/meal/${encodeURIComponent(item.id)}`, { method:"PATCH", headers:{"Content-Type":"application/json"}, body: JSON.stringify({
-        date: fMDate.value, slot: fMSlot.value, memo: fMMemo.value
-      }) });
-      showToast("식단 수정됐어요 ✓");
+      const fPhoto = document.getElementById("fMPhoto");
+      let photo = "";
+      if (fPhoto && fPhoto.files && fPhoto.files[0]) {
+        photo = await resizeImageToDataUrl(fPhoto.files[0]);
+      }
+      const payload = {
+        date: fMDate.value,
+        kind: selectedKind,
+        slot: fMSlot.value,
+        menu: fMMenu.value,
+        who: fWho.value,
+        memo: fMMemo.value
+      };
+      if (photo) payload.photo = photo;
+      if (isEdit) {
+        await apiFetch(`api/meal/${encodeURIComponent(existing.id)}`, { method:"PATCH", headers:{"Content-Type":"application/json"}, body: JSON.stringify(payload) });
+        showToast("식단 수정됐어요 ✓");
+      } else {
+        await apiFetch("api/meal", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(payload) });
+        showToast("식단 저장됐어요 ✓");
+      }
+    });
+    const fBody = document.getElementById("formBody");
+    bindWhoChips(fBody);
+    fBody.querySelectorAll("[data-mk]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedKind = btn.dataset.mk;
+        fBody.querySelectorAll("[data-mk]").forEach(b => {
+          b.classList.remove("on-home", "on-out", "on-trip_meal");
+          if (b.dataset.mk === selectedKind) b.classList.add(`on-${selectedKind}`);
+        });
+      });
     });
   }
+  function openEditMealForm(item) { openMealForm(item && item.date, item); }
   document.getElementById("openAddKids").addEventListener("click", () => openAddKidsForm(kidsSelectedDate || todayStr));
   document.getElementById("kidsShowAllBtn").addEventListener("click", () => { kidsSelectedDate = ""; renderKidsTab(); });
   document.getElementById("kidsCalPrev").addEventListener("click", () => {
@@ -3340,80 +3383,258 @@
         woSelectedDate = k;
         const wDateEl = document.getElementById("weightDateInput");
         if (wDateEl) wDateEl.value = k;
-        const mDateEl = document.getElementById("woMealDateInput");
-        if (mDateEl) mDateEl.value = k;
+        const dwDateEl = document.getElementById("dietWeightDateInput");
+        if (dwDateEl) dwDateEl.value = k;
         renderWorkoutTab();
       });
       grid.appendChild(btn);
     }
     renderWorkoutDayPanel();
+    renderSharedWeights();
+  }
 
-    // Weight list
-    const wDateEl = document.getElementById("weightDateInput");
-    if (wDateEl && !wDateEl.value) wDateEl.value = todayStr;
+  function renderSharedWeights() {
     const wList = state.weights || [];
-    const latestEl = document.getElementById("latestWeightTxt");
-    const diffEl = document.getElementById("weightDiffTxt");
-    if (wList.length) {
-      latestEl.textContent = `${Number(wList[0].kg).toFixed(1)} kg`;
-      if (wList.length >= 2) {
-        const diff = Number(wList[0].kg) - Number(wList[1].kg);
-        const sign = diff > 0 ? "+" : "";
-        diffEl.textContent = `직전 대비 ${sign}${diff.toFixed(1)} kg`;
-      } else {
-        diffEl.textContent = wList[0].date;
+    const pairs = [
+      { dateId: "weightDateInput", latestId: "latestWeightTxt", diffId: "weightDiffTxt", listId: "weightList" },
+      { dateId: "dietWeightDateInput", latestId: "dietLatestWeightTxt", diffId: "dietWeightDiffTxt", listId: "dietWeightList" }
+    ];
+    pairs.forEach(p => {
+      const dateEl = document.getElementById(p.dateId);
+      if (dateEl && !dateEl.value) dateEl.value = todayStr;
+      const latestEl = document.getElementById(p.latestId);
+      const diffEl = document.getElementById(p.diffId);
+      if (latestEl && diffEl) {
+        if (wList.length) {
+          latestEl.textContent = `${Number(wList[0].kg).toFixed(1)} kg`;
+          if (wList.length >= 2) {
+            const diff = Number(wList[0].kg) - Number(wList[1].kg);
+            diffEl.textContent = `직전 대비 ${diff > 0 ? "+" : ""}${diff.toFixed(1)} kg`;
+          } else {
+            diffEl.textContent = wList[0].date;
+          }
+        } else {
+          latestEl.textContent = "-";
+          diffEl.textContent = "기록 없음";
+        }
       }
-    } else {
-      latestEl.textContent = "-";
-      diffEl.textContent = "기록 없음";
-    }
-    const wBox = document.getElementById("weightList");
-    wBox.innerHTML = "";
-    if (!wList.length) {
-      wBox.innerHTML = `<div class="muted" style="text-align:center; padding:8px;">아직 몸무게 기록이 없어요.</div>`;
-    } else {
-      wList.slice(0, 20).forEach(item => {
-        const row = document.createElement("div");
-        row.className = "item";
-        row.innerHTML = `
-          <div class="row">
-            <div>
-              <strong>${esc(item.date)} · ${Number(item.kg).toFixed(1)} kg</strong>
-              ${item.memo ? `<div class="muted">${esc(item.memo)}</div>` : ""}
+      const box = document.getElementById(p.listId);
+      if (!box) return;
+      box.innerHTML = "";
+      if (!wList.length) {
+        box.innerHTML = `<div class="muted" style="text-align:center; padding:8px;">아직 몸무게 기록이 없어요.</div>`;
+      } else {
+        wList.slice(0, 15).forEach(item => {
+          const row = document.createElement("div");
+          row.className = "item";
+          row.innerHTML = `
+            <div class="row">
+              <div>
+                <strong>${esc(item.date)} · ${Number(item.kg).toFixed(1)} kg</strong>
+                ${item.memo ? `<div class="muted">${esc(item.memo)}</div>` : ""}
+              </div>
+              <div style="display:flex; gap:4px; flex-shrink:0;">
+                <button type="button" class="btn small nowrap" data-w-edit>수정</button>
+                <button type="button" class="btn small danger nowrap" data-w-del>삭제</button>
+              </div>
             </div>
-            <div style="display:flex; gap:4px; flex-shrink:0;">
-              <button type="button" class="btn small nowrap" data-w-edit>수정</button>
-              <button type="button" class="btn small danger nowrap" data-w-del>삭제</button>
+          `;
+          row.querySelector("[data-w-edit]").addEventListener("click", () => openEditWeightForm(item));
+          row.querySelector("[data-w-del]").addEventListener("click", async () => {
+            await apiFetch(`api/weight/${encodeURIComponent(item.date)}`, { method: "DELETE" });
+            showToast("몸무게 삭제됨 (헬스·식단 연동)");
+            refreshState();
+          });
+          box.appendChild(row);
+        });
+      }
+    });
+  }
+
+  async function saveWeightFrom(dateId, kgId, memoId) {
+    const dt = document.getElementById(dateId).value || todayStr;
+    const kg = document.getElementById(kgId).value;
+    const memo = document.getElementById(memoId).value.trim();
+    if (!kg) { showToast("몸무게(kg)를 입력해 주세요"); return; }
+    const res = await apiFetch("api/weight", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ date: dt, kg, memo }),
+    });
+    if (res.ok) {
+      document.getElementById(kgId).value = "";
+      document.getElementById(memoId).value = "";
+      const wD = document.getElementById("weightDateInput");
+      const dwD = document.getElementById("dietWeightDateInput");
+      if (wD) wD.value = dt;
+      if (dwD) dwD.value = dt;
+      showToast(`${dt} 몸무게 ${Number(kg).toFixed(1)}kg 저장! (헬스·식단 연동)`);
+      refreshState();
+    } else {
+      showToast("저장에 실패했어요");
+    }
+  }
+  document.getElementById("saveWeightBtn").addEventListener("click", () => saveWeightFrom("weightDateInput", "weightKgInput", "weightMemoInput"));
+  const saveDietWBtn = document.getElementById("saveDietWeightBtn");
+  if (saveDietWBtn) saveDietWBtn.addEventListener("click", () => saveWeightFrom("dietWeightDateInput", "dietWeightKgInput", "dietWeightMemoInput"));
+
+  // TAB 6-2: 식단 전용
+  const openAddDietBtn = document.getElementById("openAddDiet");
+  if (openAddDietBtn) openAddDietBtn.addEventListener("click", () => openMealForm(dietSelectedDate || todayStr));
+  const dietCalPrev = document.getElementById("dietCalPrev");
+  if (dietCalPrev) dietCalPrev.addEventListener("click", () => { dietM--; if(dietM<0){dietM=11;dietY--;} renderDietTab(); });
+  const dietCalNext = document.getElementById("dietCalNext");
+  if (dietCalNext) dietCalNext.addEventListener("click", () => { dietM++; if(dietM>11){dietM=0;dietY++;} renderDietTab(); });
+
+  function renderDietDayPanel() {
+    const panel = document.getElementById("dietDayPanel");
+    if (!panel) return;
+    const d = dietSelectedDate || todayStr;
+    const items = (state.meals || []).filter(m => m.date === d);
+    if (!items.length) {
+      panel.innerHTML = `
+        <div style="border-top:1px solid var(--line); padding-top:12px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+          <div class="muted" style="font-size:13px;">📅 <strong>${esc(d)}</strong> · 저장된 식단이 없어요</div>
+          <button type="button" class="btn small primary nowrap" id="dietPanelAddBtn">+ 추가</button>
+        </div>
+      `;
+    } else {
+      const cardsHtml = items.map(m => {
+        const k = normMealKind(m);
+        const title = m.menu ? m.menu : (m.memo || m.slot || mealKindLabel(m));
+        return `
+          <div style="border:1px solid var(--line); background:var(--surface-2); border-radius:14px; padding:12px; margin-top:8px;">
+            <div class="row" style="align-items:flex-start; gap:8px;">
+              <div style="font-size:15px; font-weight:800; line-height:1.35;">${mealKindEmoji(m)} ${esc(title)}</div>
+              <span class="nowrap" style="flex:0 0 auto; ${mealKindBadgeStyle(k)}">${mealKindLabel(m)}${m.slot && m.slot !== mealKindLabel(m) ? ` · ${esc(m.slot)}` : ""}</span>
+            </div>
+            ${m.who ? `<div style="font-size:13px; margin-top:5px;">👥 <strong>누구랑</strong> · ${esc(m.who)}</div>` : ""}
+            ${m.memo && m.memo !== title ? `<div style="font-size:13px; margin-top:5px; white-space:pre-wrap; background:var(--surface); padding:8px 10px; border-radius:10px;">📝 ${esc(m.memo)}</div>` : ""}
+            ${photoSrc(m.photo) ? `<img src="${photoSrc(m.photo)}" style="width:100%; border-radius:10px; margin-top:8px; max-height:220px; object-fit:cover;" />` : ""}
+            <div style="display:flex; justify-content:flex-end; gap:6px; margin-top:8px;">
+              <button type="button" class="btn small" data-dp-edit="${esc(m.id)}">수정</button>
+              <button type="button" class="btn small danger" data-dp-del="${esc(m.id)}">삭제</button>
             </div>
           </div>
         `;
-        row.querySelector("[data-w-edit]").addEventListener("click", () => openEditWeightForm(item));
-        row.querySelector("[data-w-del]").addEventListener("click", async () => {
-          await apiFetch(`api/weight/${encodeURIComponent(item.date)}`, { method: "DELETE" });
-          showToast("몸무게 삭제됨");
-          refreshState();
-        });
-        wBox.appendChild(row);
+      }).join("");
+      panel.innerHTML = `
+        <div style="border-top:1px solid var(--line); padding-top:12px;">
+          <div class="row" style="align-items:center; gap:8px;">
+            <div style="font-size:13px; font-weight:800;">📅 ${esc(d)} 식단 (${items.length}건)</div>
+            <button type="button" class="btn small primary nowrap" id="dietPanelAddBtn">+ 추가</button>
+          </div>
+          ${cardsHtml}
+        </div>
+      `;
+    }
+    const addBtn = panel.querySelector("#dietPanelAddBtn");
+    if (addBtn) addBtn.addEventListener("click", () => openMealForm(d));
+    panel.querySelectorAll("[data-dp-edit]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = (state.meals || []).find(x => String(x.id) === String(btn.dataset.dpEdit));
+        if (target) openMealForm(target.date, target);
       });
+    });
+    panel.querySelectorAll("[data-dp-del]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        if (!confirm("이 식단 기록을 삭제할까요?")) return;
+        await apiFetch(`api/meal/${encodeURIComponent(btn.dataset.dpDel)}`, { method: "DELETE" });
+        showToast("식단 삭제됨");
+        refreshState();
+      });
+    });
+  }
+
+  function renderDietTab() {
+    const titleEl = document.getElementById("dietCalTitle");
+    const grid = document.getElementById("dietCalGrid");
+    if (!titleEl || !grid) return;
+
+    const all = (state.meals || []).slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    const ymPrefix = `${dietY}-${pad(dietM+1)}-`;
+    const monthMeals = all.filter(m => String(m.date || "").startsWith(ymPrefix));
+    const homeCnt = monthMeals.filter(m => normMealKind(m) === "home").length;
+    const outCnt = monthMeals.filter(m => normMealKind(m) === "out").length;
+    const tripCnt = monthMeals.filter(m => normMealKind(m) === "trip_meal").length;
+    const hs = document.getElementById("dietHomeStat");
+    const os = document.getElementById("dietOutStat");
+    const ts = document.getElementById("dietTripStat");
+    if (hs) hs.textContent = `${homeCnt}회`;
+    if (os) os.textContent = `${outCnt}회`;
+    if (ts) ts.textContent = `${tripCnt}회`;
+
+    const fWrap = document.getElementById("dietKindFilters");
+    if (fWrap) {
+      fWrap.innerHTML = [
+        ["all", "전체"],
+        ["home", "🏠 집밥"],
+        ["out", "🍽 외식"],
+        ["trip_meal", "🧳 여행식사"]
+      ].map(([v, lbl]) => `<button type="button" class="btn small ${dietKindFilter===v?"primary":""}" data-dk="${v}">${lbl}</button>`).join("");
+      fWrap.querySelectorAll("[data-dk]").forEach(b => b.addEventListener("click", () => {
+        dietKindFilter = b.dataset.dk;
+        renderDietTab();
+      }));
     }
 
-    // Meal list in Workout tab
-    const mDateEl = document.getElementById("woMealDateInput");
-    if (mDateEl && !mDateEl.value) mDateEl.value = todayStr;
-    const mBox = document.getElementById("woMealList");
-    mBox.innerHTML = "";
-    const meals = state.meals || [];
-    if (!meals.length) {
-      mBox.innerHTML = `<div class="muted" style="text-align:center; padding:8px;">아직 식단 기록이 없어요.</div>`;
+    titleEl.textContent = `${dietY}년 ${dietM+1}월`;
+    grid.innerHTML = "";
+    const first = new Date(dietY, dietM, 1).getDay();
+    const last = new Date(dietY, dietM+1, 0).getDate();
+    for (let i=0; i<first; i++) {
+      const e = document.createElement("div"); e.className = "dcell empty"; grid.appendChild(e);
+    }
+    for (let d=1; d<=last; d++) {
+      const k = `${dietY}-${pad(dietM+1)}-${pad(d)}`;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "dcell";
+      if (k === todayStr) btn.classList.add("today");
+      if (k === dietSelectedDate) btn.classList.add("selected");
+      let dayItems = all.filter(m => m.date === k);
+      if (dietKindFilter !== "all") dayItems = dayItems.filter(m => normMealKind(m) === dietKindFilter);
+      if (dayItems.length) {
+        const hasTrip = dayItems.some(m => normMealKind(m) === "trip_meal");
+        const hasOut = dayItems.some(m => normMealKind(m) === "out");
+        btn.classList.add(hasTrip ? "diet-trip" : (hasOut ? "diet-out" : "diet-home"));
+      }
+      const emojis = Array.from(new Set(dayItems.map(m => mealKindEmoji(m)))).slice(0, 3).join("");
+      btn.innerHTML = `<div class="dnum">${d}</div>` + (emojis ? `<div class="mini-tags">${emojis}</div>` : "");
+      btn.addEventListener("click", () => {
+        dietSelectedDate = k;
+        const dwDateEl = document.getElementById("dietWeightDateInput");
+        if (dwDateEl) dwDateEl.value = k;
+        const wDateEl = document.getElementById("weightDateInput");
+        if (wDateEl) wDateEl.value = k;
+        renderDietTab();
+      });
+      grid.appendChild(btn);
+    }
+    renderDietDayPanel();
+
+    const shown = dietKindFilter === "all" ? all : all.filter(m => normMealKind(m) === dietKindFilter);
+    const cntEl = document.getElementById("dietListCnt");
+    if (cntEl) cntEl.textContent = `${shown.length}건`;
+    const listBox = document.getElementById("dietList");
+    if (!listBox) return;
+    listBox.innerHTML = "";
+    if (!shown.length) {
+      listBox.innerHTML = `<div class="muted" style="text-align:center; padding:8px;">아직 등록된 식단이 없어요.</div>`;
     } else {
-      meals.slice(0, 30).forEach(m => {
+      shown.slice(0, 40).forEach(m => {
+        const k = normMealKind(m);
+        const title = m.menu ? m.menu : (m.memo || m.slot || mealKindLabel(m));
         const row = document.createElement("div");
         row.className = "item";
         row.innerHTML = `
           <div class="row">
             <div>
-              <span class="badge blue">${esc(m.date)} · ${esc(m.slot)}</span>
-              ${m.memo ? `<div style="margin-top:4px;">${esc(m.memo)}</div>` : ""}
+              <span style="${mealKindBadgeStyle(k)}">${mealKindEmoji(m)} ${mealKindLabel(m)}</span>
+              <span class="muted" style="font-size:12px; margin-left:6px;">${esc(m.date)}${m.slot && m.slot !== mealKindLabel(m) ? ` · ${esc(m.slot)}` : ""}</span>
+              <div style="font-weight:700; margin-top:4px;">${esc(title)}</div>
+              ${m.who ? `<div class="muted" style="font-size:12px;">👥 ${esc(m.who)}</div>` : ""}
+              ${m.memo && m.memo !== title ? `<div class="muted" style="font-size:12px;">📝 ${esc(m.memo)}</div>` : ""}
             </div>
             <div style="display:flex; gap:4px; flex-shrink:0;">
               <button type="button" class="btn small nowrap" data-m-edit>수정</button>
@@ -3422,63 +3643,18 @@
           </div>
           ${photoSrc(m.photo) ? `<img src="${photoSrc(m.photo)}" style="width:100%; border-radius:10px; margin-top:8px; max-height:220px; object-fit:cover;" />` : ""}
         `;
-        row.querySelector("[data-m-edit]").addEventListener("click", () => openEditMealForm(m));
+        row.querySelector("[data-m-edit]").addEventListener("click", () => openMealForm(m.date, m));
         row.querySelector("[data-m-del]").addEventListener("click", async () => {
-          await apiFetch(`api/meal/${m.id}`, { method: "DELETE" });
+          if (!confirm("이 식단 기록을 삭제할까요?")) return;
+          await apiFetch(`api/meal/${encodeURIComponent(m.id)}`, { method: "DELETE" });
           showToast("식단 삭제됨");
           refreshState();
         });
-        mBox.appendChild(row);
+        listBox.appendChild(row);
       });
     }
+    renderSharedWeights();
   }
-
-  document.getElementById("saveWeightBtn").addEventListener("click", async () => {
-    const dt = document.getElementById("weightDateInput").value || todayStr;
-    const kg = document.getElementById("weightKgInput").value;
-    const memo = document.getElementById("weightMemoInput").value.trim();
-    if (!kg) { showToast("몸무게(kg)를 입력해 주세요"); return; }
-    const res = await apiFetch("api/weight", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ date: dt, kg, memo }),
-    });
-    if (res.ok) {
-      document.getElementById("weightKgInput").value = "";
-      document.getElementById("weightMemoInput").value = "";
-      showToast(`${dt} 몸무게 ${Number(kg).toFixed(1)}kg 저장!`);
-      refreshState();
-    } else {
-      showToast("저장에 실패했어요");
-    }
-  });
-
-  document.getElementById("saveWoMealBtn").addEventListener("click", async () => {
-    const dt = document.getElementById("woMealDateInput").value || todayStr;
-    const slot = document.getElementById("woMealSlot").value;
-    const memo = document.getElementById("woMealMemoInput").value.trim();
-    const fInput = document.getElementById("woMealPhotoInput");
-    let photo = "";
-    if (fInput.files && fInput.files[0]) {
-      photo = await resizeImageToDataUrl(fInput.files[0]);
-    }
-    const res = await apiFetch("api/meal", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ date: dt, slot, memo, photo }),
-    });
-    if (res.ok) {
-      const saved = await res.json().catch(() => ({}));
-      document.getElementById("woMealMemoInput").value = "";
-      fInput.value = "";
-      if (saved && saved.photo_note === "too_large") showToast("사진이 너무 커서 사진 없이 메모만 저장했어요");
-      else if (saved && saved.photo_note === "photo_failed") showToast("메모는 저장됐고 사진은 올리지 못했어요");
-      else showToast(`${slot} 식단 저장!`);
-      refreshState();
-    } else {
-      showToast("식단 저장에 실패했어요");
-    }
-  });
 
   // TAB 7: Hospital
   window.__hospSel = window.__hospSel || todayStr;
@@ -3711,6 +3887,7 @@
     bind("tripCalTitle", () => [tripY, tripM], (y, m) => { tripY = y; tripM = m; renderTripCalendar(); });
     bind("apptCalTitle", () => [apptY, apptM], (y, m) => { apptY = y; apptM = m; renderApptTab(); });
     bind("woCalTitle", () => [woY, woM], (y, m) => { woY = y; woM = m; renderWorkoutTab(); });
+    bind("dietCalTitle", () => [dietY, dietM], (y, m) => { dietY = y; dietM = m; renderDietTab(); });
     bind("hospCalTitle", () => [hospY, hospM], (y, m) => { hospY = y; hospM = m; renderHospTab(); });
     bind("meetCalTitle", () => [meetY, meetM], (y, m) => { meetY = y; meetM = m; renderMeetTab(); });
     bind("medCalTitle", () => [medY, medM], (y, m) => { medY = y; medM = m; renderMed(); });
@@ -3728,6 +3905,7 @@
       if (typeof tripSelectedDate !== "undefined" && tripSelectedDate === prevToday) tripSelectedDate = freshToday;
       if (typeof apptSelectedDate !== "undefined" && apptSelectedDate === prevToday) apptSelectedDate = freshToday;
       if (typeof woSelectedDate !== "undefined" && woSelectedDate === prevToday) woSelectedDate = freshToday;
+      if (typeof dietSelectedDate !== "undefined" && dietSelectedDate === prevToday) dietSelectedDate = freshToday;
       if (window.__hospSel === prevToday) window.__hospSel = freshToday;
       if (window.__meetSel === prevToday) window.__meetSel = freshToday;
       if (window.__medSel === prevToday) window.__medSel = freshToday;
@@ -3743,6 +3921,7 @@
     renderLists();
     renderKidsTab();
     renderWorkoutTab();
+    renderDietTab();
     renderHospTab();
     renderMeetTab();
     renderReservations();
